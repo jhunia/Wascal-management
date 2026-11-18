@@ -1,15 +1,14 @@
 /* ==========================================================================
    SETTINGS  (/settings): language, appearance, notification preferences.
-   Plus a "Prototype tools" box (switch persona, reset demo data) that
+   Plus a "Prototype tools" box (sign in as someone else, reset demo data) that
    should be removed once the real backend + sign-in are live.
    ========================================================================== */
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/auth/AuthContext';
 import { usePrefs, type Prefs } from '@/settings/PrefsContext';
-import { resetDemo } from '@/api/db';
-import { people } from '@/mocks/people';
-import { Avatar, Button, Card, PageHeader, Segmented, Select } from '@/ui';
+import { resetDemoData } from '@/api/endpoints';
+import { Avatar, Button, Card, PageHeader, Segmented } from '@/ui';
 import l from '@/features/shared/layout.module.css';
 import s from './SettingsPage.module.css';
 
@@ -18,7 +17,7 @@ const LEAD_OPTIONS = [60, 30, 14, 7, 3, 1];
 export function SettingsPage() {
   const { t } = useTranslation();
   const { prefs, setPrefs } = usePrefs();
-  const { user, switchTo } = useAuth();
+  const { user, signOut } = useAuth();
   const qc = useQueryClient();
 
   const toggleChannel = (k: keyof Prefs['channels']) => setPrefs({ channels: { ...prefs.channels, [k]: !prefs.channels[k] } });
@@ -98,20 +97,14 @@ export function SettingsPage() {
 
           <Card title={t('settings.proto')} className={s.proto}>
             <p className={s.hint}>{t('settings.protoHint')}</p>
-            <label className={s.h3} htmlFor="persona">{t('settings.persona')}</label>
-            <Select id="persona" value={user!.id} onChange={(e) => switchTo(e.target.value)}>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} · {t(`roles.${p.role}`)}</option>
-              ))}
-            </Select>
             <div className={s.reset}>
+              <Button onClick={signOut}>{t('settings.persona')}</Button>
               <Button
                 variant="secondary"
-                onClick={() => {
+                onClick={async () => {
                   if (confirm(t('settings.resetConfirm'))) {
-                    resetDemo();
-                    qc.clear();
-                    location.reload();
+                    await resetDemoData();
+                    await qc.invalidateQueries();
                   }
                 }}
               >

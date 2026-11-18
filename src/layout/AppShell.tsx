@@ -9,7 +9,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bell, DotsThreeOutline, NotePencil, SignOut } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
-import { useAlerts } from '@/api/hooks';
+import { useAlerts, useProjects } from '@/api/hooks';
 import { NAV } from './nav';
 import { ComposerProvider, useComposer } from './Composer';
 import { ItemPanelProvider } from './ItemPanel';
@@ -44,10 +44,13 @@ function Frame() {
   const { user, signOut } = useAuth();
   const { openComposer } = useComposer();
   const { data: alerts } = useAlerts();
+  const { data: projects } = useProjects();
+  // "Post update" only for people on at least one live project (bug fix: it used to save to nowhere)
+  const canPost = (projects ?? []).some((p) => p.can.postUpdate);
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const unread = alerts?.filter((a) => !a.read).length ?? 0;
-  const visible = NAV.filter((n) => !n.roles || (user && n.roles.includes(user.role)));
+  const visible = NAV.filter((n) => !n.show || (user && n.show(user)));
   const now = today();
 
   return (
@@ -103,9 +106,11 @@ function Frame() {
               <Bell size={20} weight={location.pathname === '/alerts' ? 'fill' : 'regular'} />
               {unread > 0 && <em className={s.dot}>{unread > 9 ? '9+' : unread}</em>}
             </Link>
-            <Button variant="accent" icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()} className={s.postBtn}>
-              <span className={s.postLabel}>{t('updates.post')}</span>
-            </Button>
+            {canPost && (
+              <Button variant="accent" icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()} className={s.postBtn}>
+                <span className={s.postLabel}>{t('updates.post')}</span>
+              </Button>
+            )}
           </div>
         </header>
 

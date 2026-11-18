@@ -26,12 +26,16 @@ export function OverviewTab({ project: p }: { project: Project }) {
       <div className={l.stats}>
         <Stat label={t('project.progress')} value={`${progress}%`} tone="neutral" hint={t('project.avgDeliverables')} />
         <Stat label={t('project.timeElapsed')} value={`${elapsed}%`} tone="ochre" hint={t('project.ofDuration')} />
-        <Stat
-          label={t('project.budgetSpent')}
-          value={`${spent}%`}
-          tone={spent - elapsed > 15 ? 'warn' : 'ok'}
-          hint={`${money(p.spentEUR)} / ${money(p.budgetEUR)}`}
-        />
+        {p.can.seeBudget ? (
+          <Stat
+            label={t('project.budgetSpent')}
+            value={`${spent}%`}
+            tone={spent - elapsed > 15 ? 'warn' : 'ok'}
+            hint={`${money(p.spentEUR)} / ${money(p.budgetEUR)}`}
+          />
+        ) : (
+          <Stat label={t('project.deliverablesDone')} value={p.deliverables.filter((d) => d.status === 'done').length} tone="ok" hint={t('project.ofN', { n: p.deliverables.length })} />
+        )}
         <Stat label={t('bucket.overdue')} value={late} tone={late ? 'risk' : 'ok'} hint={t('project.openItems', { count: open.length })} />
       </div>
 

@@ -117,5 +117,8 @@
   border-style: dashed;
 }
 .reset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: var(--s-4);
 }

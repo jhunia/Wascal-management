@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Icon } from '@phosphor-icons/react';
-import { ArrowFatLinesUp, BellSimpleSlash, Checks, Clock, FileText, Heartbeat, Hourglass, SealCheck, UserPlus, WarningOctagon } from '@phosphor-icons/react';
+import { ArrowFatLinesUp, ArrowUUpLeft, BellSimpleSlash, CalendarX, Checks, Clock, FileText, Heartbeat, Hourglass, Lightbulb, SealCheck, UserPlus, WarningOctagon } from '@phosphor-icons/react';
 import type { Alert } from '@/types/domain';
-import { useAlerts, useMarkAlertsRead } from '@/api/hooks';
+import { useAlerts, useLookup, useMarkAlertsRead } from '@/api/hooks';
 import { formatShort } from '@/lib/dates';
 import { Button, Card, EmptyState, PageHeader, Segmented, SkeletonRows } from '@/ui';
 import { cx } from '@/lib/cx';
@@ -23,12 +23,16 @@ const ICON: Record<Alert['kind'], Icon> = {
   stale: Hourglass,
   assigned: UserPlus,
   signoff: SealCheck,
+  returned: ArrowUUpLeft,
+  due_changed: CalendarX,
+  request: Lightbulb,
 };
 
 export function AlertsPage() {
   const { t } = useTranslation();
   const { data, isLoading } = useAlerts();
   const markRead = useMarkAlertsRead();
+  const { person } = useLookup();
   const [view, setView] = useState<'unread' | 'all'>('unread');
 
   const all = data ?? [];
@@ -81,14 +85,14 @@ export function AlertsPage() {
                   <div className={s.body}>
                     <div className={s.kind}>{t(`alerts.kind.${a.kind}`)}</div>
                     <Link
-                      to={`/projects/${a.projectId}${a.itemId ? '/deliverables' : ''}`}
+                      to={a.kind === 'request' ? '/requests' : `/projects/${a.projectId}${a.itemId ? '/deliverables' : ''}`}
                       className={s.title}
                       onClick={() => !a.read && markRead.mutate([a.id])}
                     >
                       {a.title}
                     </Link>
                     <div className={s.detail}>
-                      {t(`alerts.detail.${a.kind}`, { detail: a.detail })}
+                      {t(`alerts.detail.${a.kind}`, { detail: a.kind === 'request' ? person(a.detail)?.name ?? '' : a.detail })}
                     </div>
                   </div>
                   <span className={`mono ${s.when}`}>{formatShort(a.createdAt)}</span>

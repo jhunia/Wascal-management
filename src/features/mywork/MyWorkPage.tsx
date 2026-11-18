@@ -15,7 +15,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useDeadlines, useLookup, useProjects, useUpdates } from '@/api/hooks';
 import { daysUntil, formatShort } from '@/lib/dates';
 import { isItemOpen } from '@/lib/health';
-import { canManageProject } from '@/lib/permissions';
+import { canSignOff } from '@/lib/permissions';
 import { Avatar, Card, EmptyState, PageHeader, Segmented, SkeletonRows } from '@/ui';
 import { DeadlineLedger, bucketOf, type Bucket } from '@/features/shared/DeadlineLedger';
 import { ProjectCard } from '@/features/shared/ProjectCard';
@@ -40,13 +40,13 @@ export function MyWorkPage() {
   const [scope, setScope] = useState<Scope>('mine');
 
   const myProjects = useMemo(
-    () => (projects ?? []).filter((p) => p.leadId === user!.id || p.teamIds.includes(user!.id)),
+    () => (projects ?? []).filter((p) => !!p.myRole), // projects I'm on (lead / deputy / member)
     [projects, user],
   );
   const myProjectIds = new Set(myProjects.map((p) => p.id));
 
   const items = useMemo(() => {
-    const all = deadlines ?? [];
+    const all = (deadlines ?? []).filter((i) => !i.limited); // only items from projects I can see in full
     const ids = new Set(myProjects.map((p) => p.id));
     return scope === 'mine' ? all.filter((i) => i.ownerId === user!.id) : all.filter((i) => ids.has(i.projectId));
   }, [deadlines, scope, user, myProjects]);
@@ -56,7 +56,7 @@ export function MyWorkPage() {
   const toSignOff = (deadlines ?? []).filter((i) => {
     if (i.status !== 'review') return false;
     const p = projects?.find((x) => x.id === i.projectId);
-    return !!p && canManageProject(user!, p) && i.ownerId !== user!.id;
+    return !!p && canSignOff(user!, p, i.ownerId);
   });
   const count = (b: Bucket) => open.filter((i) => bucketOf(i) === b).length;
   const urgent = count('overdue') + count('week');

@@ -1,38 +1,49 @@
 /* ==========================================================================
    SIGN-IN SCREEN  (/sign-in)
-   Mock: type any @wascal.org address. The "Demo personas" list lets you
-   try the app as different roles. Remove that block when real Microsoft
-   sign-in is wired up (see src/auth/AuthContext.tsx).
+   Development: type any @wascal.org address (the server checks it). The
+   "Demo personas" list (from the server, dev only) lets you try the app as
+   different roles. Remove that block when Microsoft sign-in is wired up.
+   The left panel describes the app in general terms only: no project names
+   or deadlines are shown before someone has signed in.
    ========================================================================== */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, MicrosoftOutlookLogo } from '@phosphor-icons/react';
+import { ArrowRight, BellRinging, DeviceMobile, LockKey, MicrosoftOutlookLogo, SealCheck } from '@phosphor-icons/react';
+import type { Person } from '@/types/domain';
 import { useAuth, ALLOWED_DOMAIN } from '@/auth/AuthContext';
-import { people } from '@/mocks/people';
+import { getDemoUsers } from '@/api/endpoints';
 import { Avatar, Button, Field, TextInput } from '@/ui';
 import { usePrefs } from '@/settings/PrefsContext';
 import s from './SignInPage.module.css';
 
-const DEMO = ['u-ama', 'u-ibrahim', 'u-fatou', 'u-kwame', 'u-kossi'];
-
 export function SignInPage() {
   const { t } = useTranslation();
-  const { user, signIn, switchTo } = useAuth();
+  const { user, signIn } = useAuth();
   const { prefs, setPrefs } = usePrefs();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [demo, setDemo] = useState<Person[]>([]);
+  useEffect(() => {
+    getDemoUsers().then(setDemo).catch(() => setDemo([]));
+  }, []);
   const from = (location.state as { from?: string } | null)?.from ?? '/my-work';
 
   if (user) return <Navigate to={from} replace />;
 
+  const go = async (address: string) => {
+    setBusy(true);
+    const res = await signIn(address);
+    setBusy(false);
+    if (!res.ok) setError(t(`auth.err.${res.reason}`, { defaultValue: t('errors.generic') }));
+    else navigate(from, { replace: true });
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const res = signIn(email);
-    if (!res.ok) setError(t(res.reason === 'domain' ? 'auth.errDomain' : 'auth.errFormat'));
-    else navigate(from, { replace: true });
+    go(email);
   };
 
   return (
@@ -46,12 +57,13 @@ export function SignInPage() {
           <h1 className={s.headline}>{t('auth.headline')}</h1>
           <p className={s.sub}>{t('auth.sub')}</p>
 
-          {/* What the app does, at a glance */}
-          <ol className={s.ticker} aria-hidden>
-            <li><b className={s.tLate}>{t('due.lateShort', { count: 9 })}</b><span>NIGERIA4H2 · {t('auth.tick3')}</span></li>
-            <li><b>{t('due.tomorrowShort')}</b><span>WISE-2026 · {t('auth.tick1')}</span></li>
-            <li><b>{t('due.inShort', { count: 7 })}</b><span>iGST-WA · {t('auth.tick2')}</span></li>
-          </ol>
+          {/* What the app does, in general terms (no real project data before sign-in) */}
+          <ul className={s.features}>
+            <li><BellRinging size={20} weight="duotone" /><span>{t('auth.f1')}</span></li>
+            <li><SealCheck size={20} weight="duotone" /><span>{t('auth.f2')}</span></li>
+            <li><LockKey size={20} weight="duotone" /><span>{t('auth.f3')}</span></li>
+            <li><DeviceMobile size={20} weight="duotone" /><span>{t('auth.f4')}</span></li>
+          </ul>
           <p className={s.countries}>Bénin · Burkina Faso · Cabo Verde · Côte d’Ivoire · The Gambia · Ghana · Guinea · Mali · Niger · Nigeria · Senegal · Sierra Leone · Togo</p>
         </div>
       </section>
@@ -84,20 +96,20 @@ export function SignInPage() {
             />
           </Field>
 
-          <Button type="submit" variant="primary" block icon={<MicrosoftOutlookLogo size={18} weight="fill" />}>
-            {t('auth.continue')}
+          <Button type="submit" variant="primary" block disabled={busy} icon={<MicrosoftOutlookLogo size={18} weight="fill" />}>
+            {busy ? t('common.loading') : t('auth.continue')}
           </Button>
           <p className={s.fine}>{t('auth.fine')}</p>
         </form>
 
+        {demo.length > 0 && (
         <div className={s.demo}>
           <div className="eyebrow">{t('auth.demo')}</div>
           <ul>
-            {DEMO.map((id) => {
-              const p = people.find((x) => x.id === id)!;
+            {demo.map((p) => {
               return (
-                <li key={id}>
-                  <button onClick={() => { switchTo(id); navigate(from, { replace: true }); }}>
+                <li key={p.id}>
+                  <button disabled={busy} onClick={() => go(p.email)}>
                     <Avatar person={p} size={30} />
                     <span className={s.who}>
                       <b>{p.name}</b>
@@ -110,6 +122,7 @@ export function SignInPage() {
             })}
           </ul>
         </div>
+        )}
       </section>
     </div>
   );

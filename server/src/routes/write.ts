@@ -1,0 +1,512 @@
+/* ==========================================================================
+   CHANGING routes (POST / PATCH / PUT / DELETE).
+   Each one: 1) who is asking (identify)  2) are they allowed (projectFor /
+   userPermissions)  3) is the input valid  4) change  5) write History.
+   Error codes (e.g. "codeTaken") are translated by the browser (errors.*).
+   ========================================================================== */
+import type { FastifyInstance } from 'fastify';
+import { all, newId, one, run, tx, type RequestRow } from '../db';
+import { identify, HttpError } from '../auth';
+import { needsOverseerFor, userPermissions } from '../access';
+import { log, need, projectFor, isISODate, str } from './common';
+import { toISO, today } from '../../../src/lib/day';
+
+const todayISO = () => toISO(today());
+const ITEM_TYPES = ['report', 'dataset', 'model', 'policy_brief', 'publication', 'workshop', 'training', 'software', 'other'];
+const REPORT_KINDS = ['technical', 'financial', 'final'];
+
+/** Allowed status moves (same table as the browser's StatusSheet). */
+const NEXT: Record<string, string[]> = {
+  planned: ['active', 'on_hold', 'cancelled'],
+  active: ['on_hold', 'closing', 'cancelled'],
+  on_hold: ['active', 'cancelled'],
+  closing: ['closed', 'active'],
+  closed: ['active'],
+  cancelled: ['active'],
+};
+
+const userExists = (id: string) => !!one('SELECT id FROM users WHERE id = ?', id);
+
+/** Funder names typed by people → funder ids (new names create a funder). */
+function funderIds(names: unknown): string[] {
+  const ids: string[] = [];
+  const existing = all<{ id: string; name: string; short: string }>('SELECT * FROM funders');
+  for (const raw of Array.isArray(names) ? names : []) {
+    const name = str(raw, 120);
+    if (!name) continue;
+    const found = existing.find((f) => f.short.toLowerCase() === name.toLowerCase() || f.name.toLowerCase() === name.toLowerCase());
+    let id = found?.id;
+    if (!id) {
+      id = newId('f');
+      run('INSERT INTO funders (id, name, short) VALUES (?, ?, ?)', id, name, name);
+      existing.push({ id, name, short: name });
+    }
+    if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/** Makes sure a person is on the team (owners of items must be). */
+function ensureMember(projectId: string, userId: string) {
+  run("INSERT OR IGNORE INTO memberships (projectId, userId, role) VALUES (?, ?, 'member')", projectId, userId);
+}
+
+const label = (i: { code: string; title: string }) => `${i.code} ${i.title}`.trim();
+
+export async function writeRoutes(app: FastifyInstance) {
+  // -------------------------------------------------------------------------
+  // Create & edit projects
+  // -------------------------------------------------------------------------
+  app.post<{ Body: any }>('/api/projects', async (req) => {
+    const v = await identify(req);
+    if (!userPermissions(v).createProject) throw new HttpError(403, 'forbidden');
+    const b: any = req.body ?? {};
+    const code = str(b.code, 20).toUpperCase();
+    need(code.length >= 2, 'codeRequired');
+    need(!one('SELECT id FROM projects WHERE upper(code) = ?', code), 'codeTaken');
+    need(str(b.title), 'titleRequired');
+    need(isISODate(b.start) && isISODate(b.end) && b.end > b.start, 'endBeforeStart');
+    need(one('SELECT id FROM programmes WHERE id = ?', str(b.programmeId)), 'programmeRequired');
+    const leadId = str(b.leadId);
+    need(userExists(leadId), 'leadRequired');
+    const funderNames = Array.isArray(b.funders) ? b.funders.filter((x: unknown) => str(x)) : [];
+    need(funderNames.length > 0, 'funderRequired');
+    if (b.requestId) need(one("SELECT id FROM project_requests WHERE id = ? AND status = 'pending'", str(b.requestId)), 'itemNotFound');
+
+    const id = newId('p');
+    tx(() => {
+      const funders = funderIds(funderNames);
+      const wpIds = new Map<string, string>();
+      for (const w of b.workPackages ?? []) wpIds.set(String(w.tempId), newId('wp'));
+      const deputies: string[] = (b.deputyIds ?? []).filter((x: string) => x !== leadId && userExists(x));
+      const owners = [...(b.deliverables ?? []), ...(b.reports ?? [])].map((x: any) => String(x.ownerId));
+      const team = Array.from(new Set([leadId, ...deputies, ...(b.teamIds ?? []), ...owners])).filter((x) => x && userExists(x));
+
+      run(
+        `INSERT INTO projects (id, code, title, summary, programmeId, status, confidential, startDate, endDate, budgetEUR, countries, partners, requestId)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id, code, str(b.title, 200), str(b.summary), str(b.programmeId), b.start > todayISO() ? 'planned' : 'active', !!b.confidential,
+        b.start, b.end, Math.max(0, Math.round(Number(b.budgetEUR) || 0)), JSON.stringify(b.countries ?? []),
+        JSON.stringify((b.partners ?? []).map((x: unknown) => str(x, 120)).filter(Boolean)), b.requestId ? str(b.requestId) : null,
+      );
+      for (const f of funders) run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', id, f);
+      for (const u of team) {
+        run('INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, ?)', id, u, u === leadId ? 'lead' : deputies.includes(u) ? 'deputy' : 'member');
+      }
+      for (const w of b.workPackages ?? []) {
+        run('INSERT INTO work_packages (id, projectId, code, title, leadId, startDate, endDate) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          wpIds.get(String(w.tempId)), id, str(w.code, 20), str(w.title, 200), str(w.leadId) || leadId, w.start, w.end);
+      }
+      for (const d of b.deliverables ?? []) {
+        run(`INSERT INTO items (id, projectId, itemType, code, title, type, workPackageId, ownerId, due, isMilestone)
+             VALUES (?, ?, 'deliverable', ?, ?, ?, ?, ?, ?, ?)`,
+          newId('dl'), id, str(d.code, 20), str(d.title, 200), ITEM_TYPES.includes(d.type) ? d.type : 'other',
+          wpIds.get(String(d.wpTempId)) ?? null, str(d.ownerId) || leadId, d.due, !!d.isMilestone);
+      }
+      for (const r of b.reports ?? []) {
+        run(`INSERT INTO items (id, projectId, itemType, title, type, ownerId, due) VALUES (?, ?, 'report', ?, ?, ?, ?)`,
+          newId('rp'), id, str(r.title, 200), REPORT_KINDS.includes(r.kind) ? r.kind : 'technical', str(r.ownerId) || leadId, r.due);
+      }
+      // Approving a request = creating its project
+      if (b.requestId) {
+        run("UPDATE project_requests SET status = 'approved', decidedBy = ?, decidedAt = ?, projectId = ? WHERE id = ?",
+          v.id, new Date().toISOString(), id, str(b.requestId));
+      }
+    });
+    await log(id, v.id, 'project_created', code);
+    return { id };
+  });
+
+  app.patch<{ Params: { id: string }; Body: any }>('/api/projects/:id', async (req) => {
+    const v = await identify(req);
+    const { db, can } = await projectFor(v, req.params.id, 'full');
+    const b: any = req.body ?? {};
+    const touchesDetails = ['title', 'summary', 'programmeId', 'funders', 'countries', 'partners', 'start', 'end', 'budgetEUR'].some((k) => k in b);
+    if (touchesDetails && !can.manage) throw new HttpError(403, 'forbidden');
+    if ('spentEUR' in b && !can.editSpent) throw new HttpError(403, 'forbidden');
+    const start = 'start' in b ? b.start : db.start;
+    const end = 'end' in b ? b.end : db.end;
+    need(isISODate(start) && isISODate(end) && end > start, 'endBeforeStart');
+
+    const sets: string[] = [];
+    const vals: unknown[] = [];
+    const set = (col: string, val: unknown) => {
+      sets.push(`${col} = ?`);
+      vals.push(val);
+    };
+    if ('title' in b) set('title', str(b.title, 200));
+    if ('summary' in b) set('summary', str(b.summary));
+    if ('programmeId' in b) set('programmeId', str(b.programmeId));
+    if ('countries' in b) set('countries', JSON.stringify(b.countries ?? []));
+    if ('partners' in b) set('partners', JSON.stringify((b.partners ?? []).map((x: unknown) => str(x, 120)).filter(Boolean)));
+    if ('start' in b) set('startDate', start);
+    if ('end' in b) set('endDate', end);
+    if ('budgetEUR' in b) set('budgetEUR', Math.max(0, Math.round(Number(b.budgetEUR) || 0)));
+    if ('spentEUR' in b) set('spentEUR', Math.max(0, Math.round(Number(b.spentEUR) || 0)));
+    tx(() => {
+      if (sets.length) run(`UPDATE projects SET ${sets.join(', ')} WHERE id = ?`, ...vals, db.id);
+      if ('funders' in b) {
+        const ids = funderIds(b.funders);
+        need(ids.length > 0, 'funderRequired');
+        run('DELETE FROM project_funders WHERE projectId = ?', db.id);
+        for (const f of ids) run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', db.id, f);
+      }
+    });
+    await log(db.id, v.id, 'project_edited', Object.keys(b).join(', '));
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string }; Body: { status: string; reason?: string } }>('/api/projects/:id/status', async (req) => {
+    const v = await identify(req);
+    const { db, can } = await projectFor(v, req.params.id, 'manage');
+    const to = str(req.body?.status);
+    const reason = str(req.body?.reason, 500);
+    need(NEXT[db.status]?.includes(to), 'invalidTransition');
+    if (needsOverseerFor(db.status, to) && !can.changeLifecycle) throw new HttpError(403, 'overseerOnly');
+    if (['on_hold', 'cancelled', 'closed'].includes(to)) need(reason.length >= 3, 'reasonRequired');
+    run('UPDATE projects SET status = ?, statusReason = ?, statusChangedOn = ? WHERE id = ?', to, reason || null, todayISO(), db.id);
+    await log(db.id, v.id, 'status_changed', `${db.status} → ${to}${reason ? `: ${reason}` : ''}`);
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string }; Body: { confidential: boolean } }>('/api/projects/:id/confidential', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'setConfidential');
+    const on = !!req.body?.confidential;
+    run('UPDATE projects SET confidential = ? WHERE id = ?', on, db.id);
+    await log(db.id, v.id, 'confidential_changed', on ? 'on' : 'off');
+    return { ok: true };
+  });
+
+  // -------------------------------------------------------------------------
+  // Team
+  // -------------------------------------------------------------------------
+  app.post<{ Params: { id: string }; Body: { personId: string; role?: string } }>('/api/projects/:id/members', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const personId = str(req.body?.personId);
+    need(userExists(personId), 'personNotFound');
+    const role = req.body?.role === 'deputy' ? 'deputy' : 'member';
+    run(
+      'INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, ?) ON CONFLICT(projectId, userId) DO UPDATE SET role = excluded.role',
+      db.id, personId, role,
+    );
+    await log(db.id, v.id, 'member_added', personId, undefined, personId);
+    return { ok: true };
+  });
+
+  /** Change someone's role on the project: deputy ↔ member. */
+  app.put<{ Params: { id: string; personId: string }; Body: { role: string } }>('/api/projects/:id/members/:personId', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const m = db.members.find((x) => x.userId === req.params.personId);
+    need(m && m.role !== 'lead', 'notMember');
+    const role = req.body?.role === 'deputy' ? 'deputy' : 'member';
+    run('UPDATE memberships SET role = ? WHERE projectId = ? AND userId = ?', role, db.id, m!.userId);
+    await log(db.id, v.id, 'member_added', `${m!.userId} → ${role}`, undefined, m!.userId);
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string; personId: string }; Querystring: { reassignTo: string } }>('/api/projects/:id/members/:personId', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const leaving = req.params.personId;
+    const to = str(req.query.reassignTo);
+    const m = db.members.find((x) => x.userId === leaving);
+    need(m, 'notMember');
+    need(m!.role !== 'lead', 'cannotRemoveLead');
+    need(to && to !== leaving && db.members.some((x) => x.userId === to), 'reassignToSelf');
+    const open = db.items.filter((i) => i.ownerId === leaving && !['done', 'submitted', 'cancelled'].includes(i.status));
+    const wps = db.workPackages.filter((w) => w.leadId === leaving);
+    tx(() => {
+      for (const i of open) run('UPDATE items SET ownerId = ? WHERE id = ?', to, i.id);
+      for (const w of wps) run('UPDATE work_packages SET leadId = ? WHERE id = ?', to, w.id);
+      run('DELETE FROM memberships WHERE projectId = ? AND userId = ?', db.id, leaving);
+    });
+    await log(db.id, v.id, 'member_removed', `${leaving} (${open.length + wps.length} → ${to})`, undefined, to);
+    return { moved: open.length + wps.length };
+  });
+
+  app.post<{ Params: { id: string }; Body: { personId: string } }>('/api/projects/:id/lead', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const personId = str(req.body?.personId);
+    need(userExists(personId), 'personNotFound');
+    const old = db.members.find((m) => m.role === 'lead');
+    tx(() => {
+      if (old) run("UPDATE memberships SET role = 'deputy' WHERE projectId = ? AND userId = ?", db.id, old.userId);
+      run(
+        "INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, 'lead') ON CONFLICT(projectId, userId) DO UPDATE SET role = 'lead'",
+        db.id, personId,
+      );
+    });
+    await log(db.id, v.id, 'lead_changed', personId, undefined, personId);
+    return { ok: true };
+  });
+
+  // -------------------------------------------------------------------------
+  // Plan: work packages
+  // -------------------------------------------------------------------------
+  app.post<{ Params: { id: string }; Body: any }>('/api/projects/:id/work-packages', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const b: any = req.body ?? {};
+    need(str(b.code) && str(b.title), 'titleRequired');
+    need(isISODate(b.start) && isISODate(b.end) && b.end > b.start, 'endBeforeStart');
+    const code = str(b.code, 20);
+    const title = str(b.title, 200);
+    const leadId = str(b.leadId) || db.members.find((m) => m.role === 'lead')?.userId || v.id;
+    if (b.id) {
+      need(db.workPackages.some((w) => w.id === b.id), 'itemNotFound');
+      run('UPDATE work_packages SET code = ?, title = ?, leadId = ?, startDate = ?, endDate = ? WHERE id = ?', code, title, leadId, b.start, b.end, b.id);
+      await log(db.id, v.id, 'wp_edited', `${code} ${title}`);
+      return { id: b.id };
+    }
+    const id = newId('wp');
+    run('INSERT INTO work_packages (id, projectId, code, title, leadId, startDate, endDate) VALUES (?, ?, ?, ?, ?, ?, ?)', id, db.id, code, title, leadId, b.start, b.end);
+    await log(db.id, v.id, 'wp_added', `${code} ${title}`);
+    return { id };
+  });
+
+  app.delete<{ Params: { id: string; wpId: string }; Querystring: { moveTo?: string } }>('/api/projects/:id/work-packages/:wpId', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const wp = db.workPackages.find((w) => w.id === req.params.wpId);
+    need(wp, 'itemNotFound');
+    const moveTo = str(req.query.moveTo);
+    tx(() => {
+      if (moveTo) run('UPDATE items SET workPackageId = ? WHERE workPackageId = ?', moveTo, wp!.id);
+      else run("UPDATE items SET status = 'cancelled' WHERE workPackageId = ?", wp!.id);
+      run('DELETE FROM work_packages WHERE id = ?', wp!.id);
+    });
+    await log(db.id, v.id, 'wp_removed', wp!.code);
+    return { ok: true };
+  });
+
+  // -------------------------------------------------------------------------
+  // Plan: deliverables, milestones, funder reports
+  // -------------------------------------------------------------------------
+  app.post<{ Params: { id: string }; Body: any }>('/api/projects/:id/items', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const b: any = req.body ?? {};
+    const isReport = b.itemType === 'report';
+    const title = str(b.title, 200);
+    need(title, 'titleRequired');
+    const ownerId = str(b.ownerId);
+    need(userExists(ownerId), 'personNotFound');
+    const code = isReport ? '' : str(b.code, 20);
+    const type = isReport ? (REPORT_KINDS.includes(b.kind) ? b.kind : 'technical') : ITEM_TYPES.includes(b.type) ? b.type : 'other';
+    const wpId = isReport ? null : str(b.workPackageId) || null;
+    ensureMember(db.id, ownerId); // owners must be on the team (bug fix C16)
+
+    if (b.itemId) {
+      const existing = db.items.find((i) => i.id === b.itemId);
+      need(existing, 'itemNotFound');
+      // due date is NOT changed here; only via /extend so it's recorded
+      run('UPDATE items SET code = ?, title = ?, type = ?, workPackageId = ?, ownerId = ?, isMilestone = ? WHERE id = ?',
+        isReport ? existing!.code : code, title, type, isReport ? existing!.workPackageId : wpId, ownerId, isReport ? false : !!b.isMilestone, existing!.id);
+      const reassigned = existing!.ownerId !== ownerId;
+      await log(db.id, v.id, reassigned ? 'item_reassigned' : 'item_edited', label({ code, title }), existing!.id, reassigned ? ownerId : undefined);
+      return { id: existing!.id };
+    }
+    if (!isReport) need(!db.items.some((i) => i.itemType === 'deliverable' && i.code.toUpperCase() === code.toUpperCase()), 'codeTaken');
+    need(isISODate(b.due), 'dueRequired');
+    const id = newId(isReport ? 'rp' : 'dl');
+    run(
+      `INSERT INTO items (id, projectId, itemType, code, title, type, workPackageId, ownerId, due, isMilestone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id, db.id, isReport ? 'report' : 'deliverable', code, title, type, wpId, ownerId, b.due, isReport ? false : !!b.isMilestone,
+    );
+    await log(db.id, v.id, 'item_added', label({ code, title }), id);
+    if (ownerId !== v.id) await log(db.id, v.id, 'item_reassigned', label({ code, title }), id, ownerId);
+    return { id };
+  });
+
+  app.delete<{ Params: { id: string; itemId: string } }>('/api/projects/:id/items/:itemId', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'deleteItems');
+    const it = db.items.find((i) => i.id === req.params.itemId);
+    need(it, 'itemNotFound');
+    run('DELETE FROM items WHERE id = ?', it!.id);
+    await log(db.id, v.id, 'item_removed', label(it!), it!.id);
+    return { ok: true };
+  });
+
+  /**
+   * Status of an item. Rules:
+   *  owner or manager : start, block, unblock, finish (→ review), report submitted
+   *  manager (NOT the owner) : approve review → done, return review → in_progress (note required),
+   *                            mark done directly
+   *  manager : cancel / restore
+   *  Nobody signs off their own work.
+   */
+  app.post<{ Params: { id: string; itemId: string }; Body: { status: string; note?: string } }>('/api/projects/:id/items/:itemId/status', async (req) => {
+    const v = await identify(req);
+    const { db, can } = await projectFor(v, req.params.id, 'full');
+    const it = db.items.find((i) => i.id === req.params.itemId);
+    need(it, 'itemNotFound');
+    const to = str(req.body?.status);
+    const note = str(req.body?.note, 500);
+    const owner = it!.ownerId === v.id;
+    const work = owner || can.manage;
+    const signer = can.manage && !owner;
+    const from = it!.status;
+    let action = 'item_status';
+    let target: string | undefined;
+    let extra = '';
+    const vals: unknown[] = [];
+
+    if (to === 'in_progress' && from === 'review') {
+      if (!signer) throw new HttpError(403, 'notOwnWork');
+      need(note.length >= 3, 'noteRequired');
+      action = 'signoff_returned';
+      target = it!.ownerId;
+    } else if (to === 'in_progress' || to === 'blocked') {
+      if (!work) throw new HttpError(403, 'forbidden');
+    } else if (to === 'review') {
+      need(it!.itemType === 'deliverable', 'invalidTransition');
+      if (!work) throw new HttpError(403, 'forbidden');
+    } else if (to === 'submitted') {
+      need(it!.itemType === 'report', 'invalidTransition');
+      if (!work) throw new HttpError(403, 'forbidden');
+      extra = ', submittedOn = ?';
+      vals.push(todayISO());
+    } else if (to === 'done') {
+      if (it!.itemType === 'report') {
+        if (!can.manage) throw new HttpError(403, 'forbidden'); // the funder accepted it
+      } else {
+        if (!signer) throw new HttpError(403, 'notOwnWork');
+        extra = ', progress = 100, completedOn = ?';
+        vals.push(todayISO());
+        if (from === 'review') action = 'signoff_approved';
+        target = it!.ownerId;
+      }
+    } else if (to === 'cancelled' || to === 'not_started') {
+      if (!can.manage) throw new HttpError(403, 'forbidden');
+    } else {
+      throw new HttpError(400, 'invalidTransition');
+    }
+    run(`UPDATE items SET status = ?${extra} WHERE id = ?`, to, ...vals, it!.id);
+    await log(db.id, v.id, action, `${label(it!)} → ${to}${note ? `: ${note}` : ''}`, it!.id, target);
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string; itemId: string }; Body: { newDue: string; reason: string; funderRef?: string } }>('/api/projects/:id/items/:itemId/extend', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const it = db.items.find((i) => i.id === req.params.itemId);
+    need(it, 'itemNotFound');
+    const newDue = req.body?.newDue;
+    const reason = str(req.body?.reason, 500);
+    need(isISODate(newDue), 'dueRequired');
+    need(newDue !== it!.due, 'sameDate');
+    need(reason.length >= 3, 'reasonRequired');
+    tx(() => {
+      run('INSERT INTO extensions (id, itemId, fromDate, toDate, reason, funderRef, approvedBy, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        newId('ex'), it!.id, it!.due, newDue, reason, str(req.body?.funderRef, 200) || null, v.id, todayISO());
+      run('UPDATE items SET due = ? WHERE id = ?', newDue, it!.id);
+    });
+    await log(db.id, v.id, 'item_extended', `${label(it!)}: ${it!.due} → ${newDue} (${reason})`, it!.id, it!.ownerId);
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string; itemId: string }; Body: { label: string; url: string } }>('/api/projects/:id/items/:itemId/evidence', async (req) => {
+    const v = await identify(req);
+    const { db, can } = await projectFor(v, req.params.id, 'full');
+    const it = db.items.find((i) => i.id === req.params.itemId);
+    need(it, 'itemNotFound');
+    if (it!.ownerId !== v.id && !can.manage) throw new HttpError(403, 'forbidden');
+    const url = str(req.body?.url, 1000);
+    need(/^https?:\/\//i.test(url), 'badUrl');
+    const name = str(req.body?.label, 200) || url;
+    run('INSERT INTO evidence (id, itemId, label, url, addedBy, date) VALUES (?, ?, ?, ?, ?, ?)', newId('ev'), it!.id, name, url, v.id, todayISO());
+    await log(db.id, v.id, 'evidence_added', name, it!.id);
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string; itemId: string; evId: string } }>('/api/projects/:id/items/:itemId/evidence/:evId', async (req) => {
+    const v = await identify(req);
+    const { db, can } = await projectFor(v, req.params.id, 'full');
+    const it = db.items.find((i) => i.id === req.params.itemId);
+    need(it, 'itemNotFound');
+    const ev = it!.evidence.find((e) => e.id === req.params.evId);
+    need(ev, 'itemNotFound');
+    // Only the person who added it, or a manager, can remove a link.
+    if (ev!.addedBy !== v.id && !can.manage) throw new HttpError(403, 'forbidden');
+    run('DELETE FROM evidence WHERE id = ?', ev!.id);
+    await log(db.id, v.id, 'evidence_removed', ev!.label, it!.id);
+    return { ok: true };
+  });
+
+  // -------------------------------------------------------------------------
+  // Progress updates. Team members write text; only managers move the %.
+  // -------------------------------------------------------------------------
+  app.post<{ Body: any }>('/api/updates', async (req) => {
+    const v = await identify(req);
+    const b: any = req.body ?? {};
+    const { db, can } = await projectFor(v, str(b.projectId), 'postUpdate');
+    const summary = str(b.summary, 3000);
+    need(summary.length >= 10, 'updateTooShort');
+    const item = b.deliverableId ? db.items.find((i) => i.id === b.deliverableId && i.itemType === 'deliverable') : undefined;
+    if (b.deliverableId) need(item, 'itemNotFound');
+    let newProgress: number | undefined;
+    if (b.newProgress !== undefined && b.newProgress !== null) {
+      if (!can.setProgress) throw new HttpError(403, 'progressManagersOnly');
+      newProgress = Math.max(0, Math.min(100, Math.round(Number(b.newProgress))));
+    }
+    const id = newId('up');
+    run(
+      'INSERT INTO updates (id, projectId, authorId, date, summary, blockers, nextSteps, deliverableId, newProgress) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      id, db.id, v.id, todayISO(), summary, str(b.blockers) || null, str(b.nextSteps) || null, item?.id ?? null, newProgress ?? null,
+    );
+    if (item && newProgress !== undefined) {
+      if (newProgress >= 100) {
+        // finishing: a manager who isn't the owner closes it; otherwise it goes for sign-off
+        if (item.ownerId !== v.id) run("UPDATE items SET progress = ?, status = 'done', completedOn = ? WHERE id = ?", newProgress, todayISO(), item.id);
+        else run("UPDATE items SET progress = ?, status = 'review' WHERE id = ?", newProgress, item.id);
+      } else if (newProgress > 0 && item.status === 'not_started') {
+        run("UPDATE items SET progress = ?, status = 'in_progress' WHERE id = ?", newProgress, item.id);
+      } else run('UPDATE items SET progress = ? WHERE id = ?', newProgress, item.id);
+      await log(db.id, v.id, 'progress_changed', `${item.code} → ${newProgress}%`, item.id);
+    }
+    return { id };
+  });
+
+  // -------------------------------------------------------------------------
+  // Project requests: anyone asks, executives / programme heads decide
+  // -------------------------------------------------------------------------
+  app.post<{ Body: any }>('/api/requests', async (req) => {
+    const v = await identify(req);
+    const b: any = req.body ?? {};
+    need(str(b.title).length >= 3, 'titleRequired');
+    need(str(b.description).length >= 10, 'descriptionRequired');
+    const id = newId('rq');
+    run(
+      `INSERT INTO project_requests (id, title, description, reason, programmeId, proposedLeadId, countries, expectedStart, requestedById, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id, str(b.title, 200), str(b.description, 3000), str(b.reason, 2000), str(b.programmeId) || null, str(b.proposedLeadId) || null,
+      JSON.stringify(b.countries ?? []), isISODate(b.expectedStart) ? b.expectedStart : null, v.id, new Date().toISOString(),
+    );
+    return { id };
+  });
+
+  app.post<{ Params: { id: string }; Body: { note: string } }>('/api/requests/:id/decline', async (req) => {
+    const v = await identify(req);
+    if (!userPermissions(v).reviewRequests) throw new HttpError(403, 'forbidden');
+    const note = str(req.body?.note, 1000);
+    need(note.length >= 3, 'noteRequired');
+    const r = one<RequestRow>('SELECT * FROM project_requests WHERE id = ?', req.params.id);
+    need(r && r.status === 'pending', 'itemNotFound');
+    run("UPDATE project_requests SET status = 'declined', decisionNote = ?, decidedBy = ?, decidedAt = ? WHERE id = ?", note, v.id, new Date().toISOString(), r!.id);
+    return { ok: true };
+  });
+
+  /** The requester can withdraw a request that hasn't been decided yet. */
+  app.delete<{ Params: { id: string } }>('/api/requests/:id', async (req) => {
+    const v = await identify(req);
+    const r = one<RequestRow>('SELECT * FROM project_requests WHERE id = ?', req.params.id);
+    need(r && r.status === 'pending' && r.requestedById === v.id, 'itemNotFound');
+    run('DELETE FROM project_requests WHERE id = ?', r!.id);
+    return { ok: true };
+  });
+}

@@ -78,8 +78,8 @@
   color: var(--c-ink);
 }
 .secondary:hover:not(:disabled) {
-  border-color: var(--c-brand);
-  color: var(--c-brand);
+  border-color: var(--btn-hover, var(--c-brand));
+  color: var(--btn-hover, var(--c-brand));
 }
 
 .ghost {

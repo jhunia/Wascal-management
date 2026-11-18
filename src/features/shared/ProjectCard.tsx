@@ -1,6 +1,7 @@
 /* ==========================================================================
    PROJECT CARD: compact summary of one project (Projects grid, My Work).
-   Shows health, code, title, programme, progress vs. time elapsed, next deadline.
+   Full access: health, code, title, programme, progress vs. time elapsed, next deadline.
+   Limited access (not on the team): code, title, programme, lead and dates only.
    ========================================================================== */
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,9 @@ import type { Project } from '@/types/domain';
 import { deadlinesOf, isItemOpen, overdueCount, projectHealth, projectProgress, timeElapsedPct } from '@/lib/health';
 import { daysUntil } from '@/lib/dates';
 import { useLookup } from '@/api/hooks';
-import { AvatarStack, DueChip, HealthBadge, ProgressBar, Tag } from '@/ui';
+import { LockKey } from '@phosphor-icons/react';
+import { formatDate } from '@/lib/dates';
+import { Avatar, AvatarStack, DueChip, HealthBadge, ProgressBar, Tag } from '@/ui';
 import s from './ProjectCard.module.css';
 
 export function nextDeadline(p: Project) {
@@ -20,6 +23,30 @@ export function nextDeadline(p: Project) {
 export function ProjectCard({ project: p, compact }: { project: Project; compact?: boolean }) {
   const { t } = useTranslation();
   const { programme, funder, person } = useLookup();
+  if (p.access === 'limited') {
+    return (
+      <Link to={`/projects/${p.id}`} className={`${s.card} ${s.limited}`}>
+        <div className={s.top}>
+          <span className={`mono ${s.code}`}>{p.code}</span>
+          <span className={s.limitedTag}>{t('limited.tag')}</span>
+        </div>
+        <h3 className={s.title}>{p.title}</h3>
+        <div className={s.tags}>
+          <span className={s.prog}>{programme(p.programmeId)?.short}</span>
+          <span className="muted">· {t(`projectStatus.${p.status}`)}</span>
+        </div>
+        <div className={s.foot}>
+          <span className={s.next}>
+            <Avatar person={person(p.leadId)} size={22} />
+            <span>{person(p.leadId)?.name}</span>
+          </span>
+          <span className="muted mono">
+            {formatDate(p.start)} → {formatDate(p.end)}
+          </span>
+        </div>
+      </Link>
+    );
+  }
   const health = projectHealth(p);
   const next = nextDeadline(p);
   const late = overdueCount(p);
@@ -29,7 +56,9 @@ export function ProjectCard({ project: p, compact }: { project: Project; compact
   return (
     <Link to={`/projects/${p.id}`} className={s.card} data-health={health}>
       <div className={s.top}>
-        <span className={`mono ${s.code}`}>{p.code}</span>
+        <span className={`mono ${s.code}`}>
+          {p.code} {p.confidential && <LockKey size={13} weight="fill" aria-label={t('confidential.label')} />}
+        </span>
         <HealthBadge health={health} />
       </div>
       <h3 className={s.title}>{p.title}</h3>

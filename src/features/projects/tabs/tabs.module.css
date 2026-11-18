@@ -201,6 +201,16 @@
   background: var(--c-ochre-soft);
   color: var(--c-warn);
 }
+.deputyTag {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--c-brand-soft);
+  color: var(--c-brand);
+}
 .mail {
   font-size: var(--t-xs);
 }

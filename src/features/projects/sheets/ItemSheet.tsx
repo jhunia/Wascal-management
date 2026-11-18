@@ -9,7 +9,9 @@
      • Delete       : only for mistakes; cancelling keeps it in history
      • History      : every change to this item
    Also used to ADD a new item (target has `itemType` instead of `itemId`).
-   Who sees which buttons: src/lib/permissions.ts.
+   Who sees which buttons: src/lib/permissions.ts (answers from the server).
+   Nobody signs off their own work: a lead's own deliverable goes to review
+   and is approved by the deputy, the programme head or an executive.
    ========================================================================== */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +32,7 @@ import {
 import type { Deliverable, DeliverableType, ItemStatus, Project, ReportObligation } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
 import { useActivity, useBusy, useLifecycle, useLookup, useProject } from '@/api/hooks';
-import { canManageProject, canWorkOnItem } from '@/lib/permissions';
+import { canSignOff, canWorkOnItem } from '@/lib/permissions';
 import { formatDate, relativeDue, toISO, today } from '@/lib/dates';
 import { originalDue } from '@/lib/health';
 import { useComposer } from '@/layout/Composer';
@@ -87,14 +89,16 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const isReport = !d;
   const code = d ? d.code : t(`reportKind.${r!.kind}`);
   const title = item.title;
-  const manage = canManageProject(user!, p);
+  const manage = p.can.manage;
   const work = canWorkOnItem(user!, p, item.ownerId);
+  const signer = canSignOff(user!, p, item.ownerId); // a manager who is not the owner
   const open = item.status === 'not_started' || item.status === 'in_progress' || item.status === 'blocked';
   const wp = d ? p.workPackages.find((w) => w.id === d.workPackageId) : undefined;
 
   // inputs for the inline forms
   const [newDue, setNewDue] = useState(item.due);
   const [reason, setReason] = useState('');
+  const [funderRef, setFunderRef] = useState('');
   const [note, setNote] = useState('');
   const [evLabel, setEvLabel] = useState('');
   const [evUrl, setEvUrl] = useState('');
@@ -158,7 +162,11 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
       {/* ---- status messages ---- */}
       {item.status === 'review' && (
         <Notice tone="info" title={t('item.reviewTitle')}>
-          {manage ? t('item.reviewManager') : t('item.reviewOwner', { name: person(p.leadId)?.name })}
+          {signer
+            ? t('item.reviewManager')
+            : item.ownerId === p.leadId
+              ? t('item.reviewLeadOwn')
+              : t('item.reviewOwner', { name: person(p.leadId)?.name })}
         </Notice>
       )}
       {item.status === 'blocked' && <Notice tone="danger" title={t('item.blockedTitle')}>{t('item.blockedHint')}</Notice>}
@@ -174,8 +182,8 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
             </Button>
           )}
           {(item.status === 'in_progress' || item.status === 'not_started') && work && !isReport && (
-            <Button variant="accent" icon={<CheckCircle size={18} weight="fill" />} disabled={busy} onClick={() => status(manage ? 'done' : 'review')}>
-              {manage ? t('item.markDone') : t('item.finish')}
+            <Button variant="accent" icon={<CheckCircle size={18} weight="fill" />} disabled={busy} onClick={() => status(signer ? 'done' : 'review')}>
+              {signer ? t('item.markDone') : t('item.finish')}
             </Button>
           )}
           {open && item.status !== 'blocked' && work && isReport && (
@@ -188,7 +196,7 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
               {t('item.acceptedByFunder')}
             </Button>
           )}
-          {item.status === 'review' && manage && (
+          {item.status === 'review' && signer && (
             <>
               <Button variant="accent" icon={<SealCheck size={18} weight="fill" />} disabled={busy} onClick={() => status('done')}>
                 {t('item.approve')}
@@ -252,10 +260,15 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
           <Field label={t('item.extendWhy')} hint={t('item.extendHint')}>
             <TextArea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('item.extendPh')} />
           </Field>
+          {isReport && (
+            <Field label={t('item.funderRef')} hint={t('item.funderRefHint')}>
+              <TextInput value={funderRef} onChange={(e) => setFunderRef(e.target.value)} placeholder={t('item.funderRefPh')} />
+            </Field>
+          )}
           {newDue > p.end && <Notice tone="warn">{t('item.afterEnd')}</Notice>}
           <div className={s.row}>
             <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
-            <Button variant="primary" disabled={busy || newDue === item.due || reason.trim().length < 3} onClick={() => go(() => life.extendDeadline(p.id, item.id, newDue, reason), () => setMode('view'))}>
+            <Button variant="primary" disabled={busy || newDue === item.due || reason.trim().length < 3} onClick={() => go(() => life.extendDeadline(p.id, item.id, newDue, reason, funderRef), () => setMode('view'))}>
               {t('item.saveDue')}
             </Button>
           </div>
@@ -291,7 +304,10 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
               <li key={i}>
                 <b>{formatDate(x.from)} → {formatDate(x.to)}</b>
                 <span>{x.reason}</span>
-                <small className="muted">{t('item.approvedBy', { name: person(x.approvedBy)?.name, date: formatDate(x.date) })}</small>
+                <small className="muted">
+                  {t('item.approvedBy', { name: person(x.approvedBy)?.name, date: formatDate(x.date) })}
+                  {x.funderRef ? ` · ${t('item.funderRef')}: ${x.funderRef}` : ''}
+                </small>
               </li>
             ))}
           </ul>
@@ -308,7 +324,7 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
                 <LinkSimple size={16} />
                 <a href={e.url} target="_blank" rel="noreferrer noopener">{e.label}</a>
                 <small className="muted">{person(e.addedBy)?.name} · {formatDate(e.date)}</small>
-                {work && (
+                {(e.addedBy === user!.id || manage) && (
                   <button className={s.x} aria-label={t('common.remove')} onClick={() => go(() => life.removeEvidence(p.id, item.id, e.id))}>
                     <X size={14} />
                   </button>
@@ -351,7 +367,9 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
             ) : (
               <Button size="sm" variant="ghost" icon={<Prohibit size={16} />} disabled={busy} onClick={() => status('cancelled')}>{t('item.cancelItem')}</Button>
             )}
-            <Button size="sm" variant="ghost" icon={<Trash size={16} />} onClick={() => setMode('delete')}>{t('common.delete')}</Button>
+            {p.can.deleteItems && (
+              <Button size="sm" variant="ghost" icon={<Trash size={16} />} onClick={() => setMode('delete')}>{t('common.delete')}</Button>
+            )}
           </div>
         </section>
       )}

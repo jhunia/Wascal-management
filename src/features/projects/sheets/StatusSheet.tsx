@@ -4,6 +4,8 @@
    status (NEXT below). A reason is required for on hold / cancelled / closed
    and is shown on the project page afterwards.
    Closing shows a checklist of anything still open (items, final report).
+   Cancel / close / reinstate need an overseer (executive or programme head);
+   leads can put on hold, resume and start closing. The server checks the same.
    ========================================================================== */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,8 +31,10 @@ export function StatusSheet({ project: p, onClose }: { project: Project; onClose
   const { t } = useTranslation();
   const life = useLifecycle();
   const { busy, error, go } = useBusy();
-  const options = NEXT[p.status];
-  const [to, setTo] = useState<ProjectStatus>(options[0]);
+  const needsOverseer = (o: ProjectStatus) => o === 'cancelled' || o === 'closed' || p.status === 'cancelled' || p.status === 'closed';
+  const options = NEXT[p.status].filter((o) => p.can.changeLifecycle || !needsOverseer(o));
+  const hiddenForLead = NEXT[p.status].length - options.length;
+  const [to, setTo] = useState<ProjectStatus>(options[0] ?? p.status);
   const [reason, setReason] = useState('');
   const needsReason = NEEDS_REASON.includes(to);
 
@@ -48,7 +52,7 @@ export function StatusSheet({ project: p, onClose }: { project: Project; onClose
           <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
           <Button
             variant={to === 'cancelled' ? 'danger' : 'primary'}
-            disabled={busy || (needsReason && reason.trim().length < 3)}
+            disabled={busy || !options.length || (needsReason && reason.trim().length < 3)}
             onClick={() => go(() => life.setProjectStatus(p.id, to, reason), onClose)}
           >
             {busy ? t('common.saving') : t(`statusSheet.do.${to}`)}
@@ -57,6 +61,7 @@ export function StatusSheet({ project: p, onClose }: { project: Project; onClose
       }
     >
       <p className={s.note}>{t('statusSheet.current', { status: t(`projectStatus.${p.status}`) })}</p>
+      {hiddenForLead > 0 && <Notice tone="info">{t('statusSheet.overseerOnly')}</Notice>}
       <div className={s.radioList} role="radiogroup">
         {options.map((o) => (
           <label key={o} className={cx(s.radio, to === o && s.radioOn)}>

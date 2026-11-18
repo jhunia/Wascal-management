@@ -35,7 +35,9 @@ type Kind = 'project' | 'portfolio';
 export function ReportsPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const { data: projects, isLoading } = useProjects();
+  const { data: allProjects, isLoading } = useProjects();
+  // Reports only cover projects this person can see in full
+  const projects = allProjects?.filter((p) => p.access === 'full');
   const kind: Kind = params.get('kind') === 'portfolio' ? 'portfolio' : 'project';
   const projectId = params.get('project') ?? projects?.[0]?.id ?? '';
   const project = projects?.find((p) => p.id === projectId);
@@ -149,7 +151,11 @@ function ProjectReport({ p }: { p: Project }) {
       <div className={s.kpis}>
         <div><b>{projectProgress(p)}%</b><span>{t('project.progress')}</span></div>
         <div><b>{timeElapsedPct(p)}%</b><span>{t('project.timeElapsed')}</span></div>
-        <div><b>{budgetSpentPct(p)}%</b><span>{t('project.budgetSpent')} ({money(p.spentEUR)} / {money(p.budgetEUR)})</span></div>
+        {p.can.seeBudget ? (
+          <div><b>{budgetSpentPct(p)}%</b><span>{t('project.budgetSpent')} ({money(p.spentEUR)} / {money(p.budgetEUR)})</span></div>
+        ) : (
+          <div><b>{p.deliverables.filter((d) => d.status === 'done').length}</b><span>{t('project.deliverablesDone')}</span></div>
+        )}
         <div><b>{done.length}/{items.length}</b><span>{t('reports.itemsDone')}</span></div>
       </div>
 
@@ -257,7 +263,7 @@ function PortfolioReport({ projects }: { projects: Project[] }) {
               <td className="mono">{projectProgress(p)}%</td>
               <td className="mono">{overdueCount(p)}</td>
               <td className="mono">{dueWithin(p, 30)}</td>
-              <td className="mono">{budgetSpentPct(p)}% of {money(p.budgetEUR)}</td>
+              <td className="mono">{p.can.seeBudget ? `${budgetSpentPct(p)}% of ${money(p.budgetEUR)}` : '—'}</td>
               <td>{person(p.leadId)?.name}</td>
             </tr>
           ))}

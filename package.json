@@ -4,27 +4,37 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "concurrently -k -n api,web -c blue,yellow \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:web": "vite",
+    "dev:api": "tsx watch --env-file=.env --disable-warning=ExperimentalWarning server/src/index.ts",
+    "db:setup": "npm run db:reset",
+    "db:reset": "tsx --env-file=.env --disable-warning=ExperimentalWarning server/db/seed.ts",
+    "build": "tsc --noEmit && tsc --noEmit -p server && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p server",
+    "start:api": "tsx --env-file=.env --disable-warning=ExperimentalWarning server/src/index.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.0",
     "@phosphor-icons/react": "^2.1.7",
     "@tanstack/react-query": "^5.62.7",
     "date-fns": "^4.1.0",
+    "fastify": "^5.12.8",
     "i18next": "^23.16.8",
+    "jose": "^5.10.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^15.1.4",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.28.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^20.17.10",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.2.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vite-plugin-pwa": "^0.21.1"

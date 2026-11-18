@@ -1,14 +1,53 @@
 /* ==========================================================================
    DOMAIN TYPES: what a Project, Deliverable, Update etc. look like.
-   The fake API (src/api) returns these shapes, and the real backend will
-   return the same shapes later. If you add a field, add it here first;
-   TypeScript will then show you every place that needs updating.
+   SHARED by the frontend (src/) and the server (server/): the API returns
+   exactly these shapes. If you add a field, add it here first; TypeScript
+   then shows every place (in both halves) that needs updating.
    ========================================================================== */
 
 /** ISO date string, e.g. "2026-12-01". Times are not tracked for deadlines. */
 export type ISODate = string;
 
-export type Role = 'admin' | 'executive' | 'programme_head' | 'lead' | 'member' | 'finance';
+/**
+ * ORGANISATION role (one per person, set by an admin):
+ *   admin          runs the system (users, roles); no automatic access to projects
+ *   executive      directors: create projects, approve requests, oversee all (non-confidential) projects
+ *   programme_head heads a programme: create projects, approve requests, oversee their programme's projects
+ *   finance        grants & finance: edits spending on projects they're on
+ *   staff          everyone else (researchers, IT, comms…): works on the projects they're added to
+ */
+export type Role = 'admin' | 'executive' | 'programme_head' | 'finance' | 'staff';
+
+/** Role WITHIN one project (set on the project's Team tab). */
+export type ProjectRole = 'lead' | 'deputy' | 'member';
+
+/**
+ * How much of a project the signed-in person may see (decided by the server):
+ *   full    : on the team, or overseeing it (executive / head of its programme)
+ *   limited : general information + its calendar only (not on the team)
+ *   (confidential projects are not sent at all to people outside the team)
+ */
+export type Access = 'full' | 'limited';
+
+/** What the signed-in person may do on one project. Computed by the server (server/src/access.ts). */
+export interface ProjectPermissions {
+  manage: boolean; // edit details & plan, team, due dates, sign off others' work, on hold / resume
+  postUpdate: boolean; // write progress updates
+  setProgress: boolean; // move deliverable % (managers only; team members just write updates)
+  changeLifecycle: boolean; // cancel, close, reinstate (executives + programme head)
+  deleteItems: boolean; // delete items permanently (executives + programme head)
+  editSpent: boolean; // edit "spent so far" (finance on the team + executives)
+  seeBudget: boolean;
+  setConfidential: boolean;
+}
+
+/** What the signed-in person may do in general. */
+export interface UserPermissions {
+  createProject: boolean; // executives + programme heads
+  reviewRequests: boolean; // approve / decline project requests: executives + programme heads
+  manageUsers: boolean; // change roles: admins
+  seePortfolio: boolean; // executives, programme heads, admins
+}
 
 export type CountryCode =
   | 'BJ' | 'BF' | 'CV' | 'CI' | 'GM' | 'GH' | 'GN' | 'ML' | 'NE' | 'NG' | 'SN' | 'SL' | 'TG' | 'DE';
@@ -18,9 +57,15 @@ export interface Person {
   name: string;
   email: string; // always @wascal.org for staff
   title: string;
-  unit: 'HQ Accra' | 'Competence Centre' | 'Graduate Programme' | 'Finance' | 'ICT';
+  unit: string; // e.g. 'HQ Accra', 'Competence Centre', 'ICT'
   role: Role;
   country: CountryCode;
+  active?: boolean;
+}
+
+/** The signed-in person + what they may do. */
+export interface Me extends Person {
+  can: UserPermissions;
 }
 
 /** Who pays for a project. */
@@ -39,6 +84,7 @@ export interface Programme {
   name: string;
   short: string;
   kind: 'research' | 'graduate' | 'service' | 'event';
+  headIds: string[]; // programme heads who oversee this programme
 }
 
 /**
@@ -68,6 +114,7 @@ export interface Extension {
   reason: string;
   approvedBy: string; // person id
   date: ISODate; // when it was recorded
+  funderRef?: string; // funder reports: reference to the funder's approval (letter / email)
 }
 
 /** Proof that something was delivered: a link to the file (SharePoint/OneDrive) or page. */
@@ -150,17 +197,46 @@ export interface Project {
   /** why it was put on hold / cancelled / closed */
   statusReason?: string;
   statusChangedOn?: ISODate;
-  budgetEUR: number;
+  /** confidential = invisible to everyone who is not on the team */
+  confidential: boolean;
+  deputyIds: string[];
+  budgetEUR: number; // 0 when the viewer may not see budgets
   spentEUR: number;
-  workPackages: WorkPackage[];
-  deliverables: Deliverable[];
-  reports: ReportObligation[];
+  workPackages: WorkPackage[]; // empty in a limited view
+  deliverables: Deliverable[]; // empty in a limited view
+  reports: ReportObligation[]; // empty in a limited view
+  /** limited view only: the project's dates with titles, nothing more */
+  calendar?: { id: string; code: string; title: string; due: ISODate; kind: 'deliverable' | 'milestone' | 'report' }[];
+  access: Access;
+  myRole?: ProjectRole;
+  can: ProjectPermissions;
+  /** id of the request this project was created from, if any */
+  requestId?: string;
+}
+
+/** A request for a new project, from any staff member. Executives / programme heads decide. */
+export interface ProjectRequest {
+  id: string;
+  title: string;
+  description: string;
+  reason: string;
+  programmeId?: string;
+  proposedLeadId?: string;
+  countries: CountryCode[];
+  expectedStart?: ISODate;
+  requestedBy: string;
+  createdAt: string;
+  status: 'pending' | 'approved' | 'declined';
+  decisionNote?: string;
+  decidedBy?: string;
+  decidedAt?: string;
+  projectId?: string;
 }
 
 /** One item in the alerts centre. */
 export interface Alert {
   id: string;
-  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'signoff';
+  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'signoff' | 'returned' | 'due_changed' | 'request';
   projectId: string;
   itemId?: string;
   title: string;
@@ -180,6 +256,8 @@ export interface DeadlineItem {
   ownerId: string;
   projectId: string;
   projectCode: string;
+  /** true = from a project the viewer is not on: show date + title only */
+  limited?: boolean;
 }
 
 /** One line in a project's History tab: who changed what, and when. */
@@ -195,7 +273,8 @@ export interface ActivityEntry {
     | 'member_added' | 'member_removed' | 'lead_changed'
     | 'wp_added' | 'wp_edited' | 'wp_removed'
     | 'item_added' | 'item_edited' | 'item_removed' | 'item_status' | 'item_extended' | 'item_reassigned'
-    | 'evidence_added' | 'evidence_removed' | 'signoff_approved' | 'signoff_returned';
+    | 'evidence_added' | 'evidence_removed' | 'signoff_approved' | 'signoff_returned'
+    | 'confidential_changed' | 'progress_changed';
   /** short free text shown after the action, e.g. "D2.1 → 21 Dec (funder approved)" */
   detail?: string;
 }

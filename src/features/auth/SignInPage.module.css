@@ -52,6 +52,25 @@
   color: var(--c-on-dark);
   font-size: 1.0625rem;
 }
+.features {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-width: 460px;
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--t-md);
+  color: var(--c-on-dark);
+}
+.features svg {
+  flex: none;
+  color: var(--c-ochre);
+}
 .ticker {
   list-style: none;
   margin: var(--s-2) 0 0;
@@ -220,6 +239,7 @@
     font-size: var(--t-md);
   }
   .ticker,
+  .features,
   .countries {
     display: none;
   }

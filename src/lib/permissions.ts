@@ -1,48 +1,40 @@
 /* ==========================================================================
-   PERMISSIONS: who may do what. Every button that changes something asks
-   one of these functions first, so the rules live in ONE place.
-
-   ⚠️ In the browser this only hides buttons. The real backend must check
-   the same rules on every request (see README §11).
+   PERMISSIONS (browser side): only decides which BUTTONS to show.
+   The real rules live on the server (server/src/access.ts), which sends
+   each project with `project.can` and the signed-in person with `user.can`.
+   These helpers just read those answers, so the browser and the server can
+   never disagree. The server refuses anything not allowed, whatever the UI shows.
    ========================================================================== */
-import type { Person, Project } from '@/types/domain';
+import type { Me, Person, Project } from '@/types/domain';
 
-/** Roles that oversee many projects. */
-const OVERSIGHT = new Set(['admin', 'executive', 'programme_head']);
-
-/** Can create new projects: admins, executives, programme heads. */
-export function canCreateProject(user: Person): boolean {
-  return OVERSIGHT.has(user.role);
+/** Executives and programme heads create projects. Everyone else requests one. */
+export function canCreateProject(user: Me): boolean {
+  return user.can.createProject;
 }
 
-/**
- * Can manage a project: edit details and plan, change its status, change the
- * team, extend deadlines, sign off deliverables.
- * = the project lead, or admins / executives / programme heads.
- */
-export function canManageProject(user: Person, project: Project): boolean {
-  return OVERSIGHT.has(user.role) || project.leadId === user.id;
+/** Lead, deputy, or overseer (executive / head of the programme). */
+export function canManageProject(_user: Person, project: Project): boolean {
+  return project.can.manage;
 }
 
-/** Is on the project team (or leads it). */
 export function isOnProject(user: Person, project: Project): boolean {
   return project.leadId === user.id || project.teamIds.includes(user.id);
 }
 
-/**
- * Can work on one item (deliverable / report): change its status, add evidence,
- * post progress. = the item's owner, or anyone who can manage the project.
- */
+/** Work on one item (start, finish, block, attach evidence): its owner, or a manager. */
 export function canWorkOnItem(user: Person, project: Project, ownerId: string): boolean {
-  return ownerId === user.id || canManageProject(user, project);
+  return project.access === 'full' && (ownerId === user.id || project.can.manage);
 }
 
-/** Can post progress updates on a project: team members and managers. */
-export function canPostUpdate(user: Person, project: Project): boolean {
-  return isOnProject(user, project) || canManageProject(user, project);
+/** Approve / return finished work: a manager who is NOT the owner (nobody signs off their own work). */
+export function canSignOff(user: Person, project: Project, ownerId: string): boolean {
+  return project.can.manage && ownerId !== user.id;
 }
 
-/** Can see budgets and spending: finance, leads and oversight roles. */
-export function canSeeBudget(user: Person, project: Project): boolean {
-  return user.role === 'finance' || canManageProject(user, project);
+export function canPostUpdate(_user: Person, project: Project): boolean {
+  return project.can.postUpdate;
+}
+
+export function canSeeBudget(_user: Person, project: Project): boolean {
+  return project.can.seeBudget;
 }

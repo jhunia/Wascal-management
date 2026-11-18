@@ -1,14 +1,11 @@
 /* ---- Menu --------------------------------------------------------------- */
 .menuWrap {
-  position: relative;
   display: inline-block;
 }
 .menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 40;
-  min-width: 220px;
+  position: fixed; /* placed by JS under its button; drawn on top of everything */
+  z-index: 70;
+  width: 240px;
   padding: 6px;
   background: #fff;
   border: 1px solid #e3e7ee;
@@ -26,10 +23,6 @@
   --c-ink: #eef3fa;
   --c-ink-2: #c3d1e6;
   color: #eef3fa;
-}
-.menuLeft {
-  right: auto;
-  left: 0;
 }
 .menuItem {
   display: flex;
@@ -112,3 +105,52 @@
 .n_warn { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
 .n_danger { --tone: var(--c-risk); --soft: var(--c-risk-soft); }
 .n_ok { --tone: var(--c-ok); --soft: var(--c-ok-soft); }
+
+/* ---- TagInput ----------------------------------------------------------- */
+.tagInput {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 5px 8px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+}
+.tagInput:focus-within {
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 3px var(--c-brand-soft);
+}
+.tagInput input {
+  flex: 1;
+  min-width: 140px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 4px;
+  font-size: var(--t-md);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tag button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+}

@@ -2,30 +2,14 @@
    DATE HELPERS: every "due in 7 days" / "3 days late" calculation lives here.
    Uses date-fns (https://date-fns.org). Deadlines are whole days (no times).
    ========================================================================== */
-import { addDays, differenceInCalendarDays, format, parseISO, startOfDay } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import { enGB, fr } from 'date-fns/locale';
 import i18n from '@/i18n';
 import type { ISODate } from '@/types/domain';
+import { daysUntil } from './day';
 
-/** Today at midnight. All "days left" maths starts from here. */
-export function today(): Date {
-  return startOfDay(new Date());
-}
-
-/** Date → "2026-12-01" */
-export function toISO(date: Date): ISODate {
-  return format(date, 'yyyy-MM-dd');
-}
-
-/** Today shifted by N days, as an ISO string. Mock data uses this so deadlines always look "live". */
-export function fromToday(days: number): ISODate {
-  return toISO(addDays(today(), days));
-}
-
-/** Days from today until the date. Negative = in the past (overdue). */
-export function daysUntil(date: ISODate): number {
-  return differenceInCalendarDays(parseISO(date), today());
-}
+// The pure maths lives in ./day.ts (shared with the server).
+export { today, toISO, fromToday, daysUntil } from './day';
 
 function locale() {
   return i18n.language?.startsWith('fr') ? fr : enGB;

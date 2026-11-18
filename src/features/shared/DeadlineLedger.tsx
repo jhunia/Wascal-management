@@ -35,9 +35,31 @@ export function DeadlineRow({ item, showProject = true }: { item: DeadlineItem; 
   const { t } = useTranslation();
   const { person } = useLookup();
   const { openComposer } = useComposer();
-  const { openItem } = useItemPanel();
+  const { openItem, openProjectInfo } = useItemPanel();
   const Icon = KIND_ICON[item.kind];
   const done = !isItemOpen(item.status);
+
+  // A date from a project I'm not on: date + title only; click shows general project info.
+  if (item.limited) {
+    return (
+      <li className={s.row} data-limited>
+        <DueChip due={item.due} showDate={false} />
+        <div className={s.what}>
+          <button className={s.title} onClick={() => openProjectInfo(item.projectId)}>
+            <span className={s.code}>{item.code}</span> {item.title}
+          </button>
+          <div className={s.meta}>
+            {showProject && <Tag>{item.projectCode}</Tag>}
+            <span>{t('limited.notOnProject')}</span>
+          </div>
+        </div>
+        <span />
+        <span />
+        <span />
+      </li>
+    );
+  }
+
   return (
     <li className={s.row} data-done={done || undefined}>
       <DueChip due={item.due} done={done} showDate={false} />

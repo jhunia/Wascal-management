@@ -10,15 +10,15 @@
     "reports": "Rapports",
     "settings": "Paramètres",
     "admin": "Admin",
-    "more": "Plus"
+    "more": "Plus",
+    "requests": "Demandes"
   },
   "roles": {
     "admin": "Administrateur",
     "executive": "Direction",
     "programme_head": "Chef de programme",
-    "lead": "Chef de projet",
-    "member": "Membre d’équipe",
-    "finance": "Chargé des finances"
+    "finance": "Chargé des finances",
+    "staff": "Personnel"
   },
   "common": {
     "close": "Fermer",
@@ -52,7 +52,18 @@
     "demo": "Profils de démonstration (prototype)",
     "errDomain": "Seuls les comptes @wascal.org peuvent se connecter.",
     "errFormat": "Cette adresse e-mail ne semble pas valide.",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "f1": "Des rappels avant chaque livrable et rapport bailleur",
+    "f2": "Validation et historique complet de chaque changement",
+    "f3": "Vous ne voyez que les projets sur lesquels vous travaillez",
+    "f4": "Sur ordinateur et téléphone, en français et en anglais",
+    "err": {
+      "domain": "Seuls les comptes @wascal.org peuvent se connecter.",
+      "format": "Cette adresse e-mail ne semble pas valide.",
+      "inactive": "Ce compte a été désactivé. Contactez l’informatique.",
+      "offline": "Impossible de joindre le serveur. Est-il démarré ?",
+      "generic": "La connexion a échoué. Veuillez réessayer."
+    }
   },
   "due": {
     "today": "Échéance aujourd’hui",
@@ -159,7 +170,9 @@
     },
     "markerNote": "Le trait foncé sur chaque barre indique le temps écoulé du projet. Un avancement ou une dépense éloigné(e) du trait mérite attention.",
     "byProgramme": "Par programme",
-    "byCountry": "Par pays"
+    "byCountry": "Par pays",
+    "grouped": "plusieurs sur les mêmes jours",
+    "noDeadlines": "Aucune échéance sur cette période."
   },
   "projects": {
     "title": "Tous les projets",
@@ -224,7 +237,9 @@
       "on_hold": "En pause depuis le {{date}}",
       "cancelled": "Annulé le {{date}}",
       "closed": "Clôturé le {{date}}"
-    }
+    },
+    "deliverablesDone": "Livrables terminés",
+    "ofN": "sur {{n}}"
   },
   "updates": {
     "post": "Publier une mise à jour",
@@ -243,7 +258,9 @@
     "posted": "Mise à jour publiée",
     "postedHint": "L’équipe {{code}} et les tableaux de bord la voient maintenant.",
     "none": "Pas encore de mise à jour",
-    "noneHint": "Publiez la première : qu’a fait l’équipe jusqu’ici ?"
+    "noneHint": "Publiez la première : qu’a fait l’équipe jusqu’ici ?",
+    "noProgress": "L’avancement (%) est fixé par le responsable ou l’adjoint. Décrivez ce que vous avez fait ; quand l’élément est terminé, ouvrez-le et choisissez « Marquer comme terminé ».",
+    "deliverableHintMember": "Facultatif : indiquez le livrable concerné par cette mise à jour."
   },
   "calendar": {
     "title": "Calendrier des échéances",
@@ -271,7 +288,10 @@
       "due_soon": "Bientôt dû",
       "stale": "Pas de mise à jour récente",
       "assigned": "Assigné à vous",
-      "signoff": "Validation requise"
+      "signoff": "Validation requise",
+      "returned": "Renvoyé vers vous",
+      "due_changed": "Échéance modifiée",
+      "request": "Demande de projet"
     },
     "detail": {
       "escalation": "{{detail}} de retard : escaladé vers vous",
@@ -281,7 +301,10 @@
       "due_soon": "{{detail}} : à rendre sous 7 jours",
       "stale": "Aucune mise à jour depuis plus de 30 jours",
       "assigned": "{{detail}}",
-      "signoff": "{{detail}} : terminé, en attente de votre approbation"
+      "signoff": "{{detail}} : terminé, en attente de votre approbation",
+      "returned": "{{detail}}",
+      "due_changed": "{{detail}}",
+      "request": "Demandé par {{detail}} : en attente de décision"
     },
     "rules": "Règles : rappels à 30/14/7/1 jours · les éléments en retard notifient le responsable chaque jour · après 3 jours le chef de programme est alerté, après 7 jours la direction · les projets sans mise à jour depuis 30 jours sont signalés."
   },
@@ -345,21 +368,22 @@
     "light": "Clair",
     "dark": "Sombre",
     "proto": "Outils du prototype",
-    "protoHint": "Uniquement dans cette version de démonstration. Retirés quand la vraie connexion sera branchée.",
-    "persona": "Voir l’application en tant que",
+    "protoHint": "Uniquement en développement. Retirés quand la connexion Microsoft sera branchée.",
+    "persona": "Se connecter en tant qu’une autre personne",
     "reset": "Réinitialiser les données de démo",
-    "resetConfirm": "Supprimer vos mises à jour et restaurer les données de démonstration ?"
+    "resetConfirm": "Réinitialiser toute la base de démonstration pour tout le monde ? Tous les changements seront perdus."
   },
   "admin": {
     "title": "Administration",
-    "lede": "Utilisateurs, rôles et règles d’alerte en vigueur.",
+    "lede": "Personnes, rôles et chefs de programme. Les administrateurs gèrent le système ; ils ne voient pas les projets du seul fait d’être administrateurs.",
     "users": "Utilisateurs et rôles",
     "searchPh": "Rechercher une personne…",
     "col": {
       "person": "Personne",
       "unit": "Unité",
       "country": "Pays",
-      "role": "Rôle"
+      "role": "Rôle",
+      "active": "Actif"
     },
     "rules": "Règles d’alerte",
     "rule": {
@@ -372,7 +396,11 @@
       "digest": "E-mail récapitulatif hebdomadaire"
     },
     "sso": "Connexion",
-    "ssoText": "Authentification unique Microsoft Entra ID, limitée au locataire wascal.org. Les rôles peuvent être liés à des groupes de sécurité. (Prototype : simulée.)"
+    "ssoText": "Authentification unique Microsoft Entra ID, limitée au locataire wascal.org. Les rôles peuvent être liés à des groupes de sécurité. (Prototype : simulée.)",
+    "ledeView": "Personnes, rôles et chefs de programme (consultation ; les administrateurs modifient).",
+    "heads": "Chefs de programme",
+    "headsHint": "Les chefs voient et gèrent tous les projets de leur programme. Seules les personnes ayant le rôle Chef de programme peuvent être choisies.",
+    "noHeads": "Donnez d’abord le rôle Chef de programme à quelqu’un."
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -399,7 +427,28 @@
     "cannotRemoveLead": "Le chef de projet ne peut pas être retiré.",
     "reassignToSelf": "Choisissez une autre personne.",
     "sameDate": "Choisissez une autre date.",
-    "badUrl": "Les liens doivent commencer par https:// (ex. un lien SharePoint)."
+    "badUrl": "Les liens doivent commencer par https:// (ex. un lien SharePoint).",
+    "forbidden": "Vous n’avez pas l’autorisation de faire cela.",
+    "notOwnWork": "Vous ne pouvez pas valider votre propre travail. Un autre gestionnaire doit l’approuver.",
+    "overseerOnly": "Seuls la direction ou le chef de programme peuvent annuler, clôturer ou rétablir un projet.",
+    "invalidTransition": "Ce changement de statut n’est pas autorisé.",
+    "noteRequired": "Ajoutez une courte note.",
+    "progressManagersOnly": "Seuls le responsable ou l’adjoint peuvent changer l’avancement.",
+    "updateTooShort": "Écrivez au moins une phrase (10 caractères ou plus).",
+    "notMember": "Cette personne n’est pas dans l’équipe.",
+    "personNotFound": "Personne introuvable.",
+    "codeRequired": "Saisissez un code de projet.",
+    "titleRequired": "Saisissez un titre.",
+    "programmeRequired": "Choisissez un programme.",
+    "funderRequired": "Saisissez au moins un bailleur.",
+    "leadRequired": "Choisissez un responsable.",
+    "dueRequired": "Choisissez une échéance.",
+    "descriptionRequired": "Décrivez le projet (10 caractères ou plus).",
+    "unauthenticated": "Veuillez vous reconnecter.",
+    "offline": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "notSelf": "Vous ne pouvez pas changer votre propre rôle.",
+    "invalidRole": "Rôle inconnu.",
+    "badRequest": "Un élément du formulaire n’est pas valide."
   },
   "newProject": {
     "title": "Nouveau projet",
@@ -473,14 +522,16 @@
     "startsAs": "Démarre comme",
     "startsPlanned": "Planifié : devient actif le {{date}}",
     "startsActive": "Actif immédiatement",
-    "create": "Créer le projet"
+    "create": "Créer le projet",
+    "funderPh": "Saisissez un bailleur puis Entrée, ex. BMFTR"
   },
   "editProject": {
     "title": "Modifier {{code}}",
     "spent": "Dépensé à ce jour (EUR)",
     "outside_one": "{{count}} échéance est hors des nouvelles dates. Vérifiez-la dans l’onglet Livrables.",
     "outside_other": "{{count}} échéances sont hors des nouvelles dates. Vérifiez-les dans l’onglet Livrables.",
-    "note": "Le code du projet n’est pas modifiable. Le responsable et l’équipe se changent dans l’onglet Équipe."
+    "note": "Le code du projet n’est pas modifiable. Le responsable et l’équipe se changent dans l’onglet Équipe.",
+    "spentFinance": "Mis à jour par les finances"
   },
   "statusSheet": {
     "sheetTitle": "Changer le statut : {{code}}",
@@ -510,7 +561,8 @@
     "checklist": "Avant de clôturer",
     "openItems_one": "{{count}} livrable ou rapport est encore ouvert.",
     "openItems_other": "{{count}} livrables ou rapports sont encore ouverts.",
-    "finalOpen": "Le rapport final n’a pas encore été soumis."
+    "finalOpen": "Le rapport final n’a pas encore été soumis.",
+    "overseerOnly": "Annuler, clôturer ou rétablir un projet relève de la direction ou du chef de programme."
   },
   "team": {
     "add": "Ajouter un membre",
@@ -527,10 +579,12 @@
     "changeLeadFirst": "Nommez d’abord un autre responsable, puis retirez cette personne.",
     "wpLead": "responsable de lot",
     "leadTitle": "Changer le responsable de {{code}}",
-    "leadNow": "Responsable actuel : {{name}}. Cette personne reste dans l’équipe.",
+    "leadNow": "Responsable actuel : {{name}}. Il ou elle devient adjoint(e).",
     "makeLead": "Nommer responsable",
     "onTeam": "dans l’équipe",
-    "actions": "Actions pour {{name}}"
+    "actions": "Actions pour {{name}}",
+    "makeDeputy": "Nommer adjoint",
+    "makeMember": "Repasser membre"
   },
   "wp": {
     "newTitle": "Nouveau lot de travail",
@@ -599,11 +653,16 @@
     "isMilestone": "C’est un jalon ◆",
     "needWp": "Ajoutez d’abord un lot de travail (onglet Livrables).",
     "reportPh": "ex. Rapport technique intermédiaire A2",
-    "dueEditNote": "Pour changer l’échéance, utilisez « Changer l’échéance » afin que le changement soit enregistré."
+    "dueEditNote": "Pour changer l’échéance, utilisez « Changer l’échéance » afin que le changement soit enregistré.",
+    "reviewLeadOwn": "C’est le travail du responsable : l’adjoint, le chef de programme ou la direction le valide.",
+    "funderRef": "Référence de l’accord du bailleur",
+    "funderRefHint": "ex. la lettre ou l’e-mail du bailleur approuvant la nouvelle date.",
+    "funderRefPh": "ex. e-mail BMFTR du 12 nov., réf. 01LG2089"
   },
   "history": {
     "none": "Aucun changement enregistré.",
-    "note": "Chaque changement est enregistré avec son auteur et sa date. Cette liste n’est pas modifiable."
+    "note": "Chaque changement est enregistré avec son auteur et sa date. Cette liste n’est pas modifiable.",
+    "system": "WASCAL Tracker"
   },
   "activity": {
     "project_created": "a créé le projet",
@@ -624,6 +683,71 @@
     "evidence_added": "a lié une preuve",
     "evidence_removed": "a retiré une preuve",
     "signoff_approved": "a validé",
-    "signoff_returned": "a renvoyé pour compléments"
+    "signoff_returned": "a renvoyé pour compléments",
+    "confidential_changed": "a changé la confidentialité",
+    "progress_changed": "a changé l’avancement"
+  },
+  "projectRole": {
+    "lead": "Responsable",
+    "deputy": "Adjoint",
+    "member": "Membre"
+  },
+  "confidential": {
+    "label": "Confidentiel",
+    "hint": "Seule l’équipe peut voir ce projet. Il est masqué pour tous les autres, y compris la direction.",
+    "make": "Rendre confidentiel",
+    "makeOpen": "Retirer la confidentialité",
+    "confirmOn": "Rendre ce projet confidentiel ? Les personnes hors de l’équipe ne le verront plus.",
+    "confirmOff": "Retirer la confidentialité ? Le personnel reverra les informations générales et les dates clés.",
+    "yes": "Oui : équipe uniquement",
+    "no": "Non"
+  },
+  "limited": {
+    "tag": "Hors équipe",
+    "title": "Vous n’êtes pas dans ce projet",
+    "body": "Vous voyez les informations générales et les dates clés. Pour plus, demandez à {{name}} (responsable) de vous ajouter à l’équipe.",
+    "about": "À propos du projet",
+    "keyDates": "Dates clés",
+    "noDates": "Aucune date publiée.",
+    "notOnProject": "hors de votre équipe",
+    "status": "Statut",
+    "sheetNote": "Informations générales uniquement : vous n’êtes pas dans l’équipe de ce projet."
+  },
+  "requests": {
+    "title": "Demandes de projet",
+    "lede": "Besoin d’un nouveau projet ? Décrivez-le ici. La direction et les chefs de programme examinent les demandes et montent le projet (bailleurs, budget, plan).",
+    "ledeReviewer": "Demandes du personnel. Approuvez pour monter le projet (vous ajoutez bailleurs, budget et plan) ou refusez avec une note.",
+    "new": "Demander un projet",
+    "view": "Quelles demandes",
+    "pending": "En attente",
+    "decided": "Traitées",
+    "nonePending": "Aucune demande en attente",
+    "noneDecided": "Aucune demande traitée",
+    "noneHint": "Utilisez « Demander un projet » pour en proposer un.",
+    "status": {
+      "pending": "En attente de décision",
+      "approved": "Approuvée",
+      "declined": "Refusée"
+    },
+    "approve": "Approuver et monter",
+    "decline": "Refuser",
+    "declineTitle": "Refuser « {{title}} »",
+    "declineWhy": "Pourquoi est-elle refusée ?",
+    "declineHint": "Le demandeur verra cette note.",
+    "withdraw": "Retirer",
+    "withdrawConfirm": "Retirer cette demande ?",
+    "openProject": "Ouvrir le projet",
+    "reason": "Pourquoi",
+    "proposedLead": "Responsable suggéré",
+    "expectedStart": "Début souhaité",
+    "decidedBy": "Décidé par {{name}} le {{date}}",
+    "formNote": "Vous décrivez l’idée. La direction et les chefs de programme décident, et fixent bailleurs, budget et plan si elle est retenue.",
+    "whatTitle": "Nom du projet",
+    "whatDesc": "De quoi s’agit-il ?",
+    "whatDescHint": "Quelques phrases : objectif, bénéficiaires, résultats attendus.",
+    "why": "Pourquoi est-ce nécessaire ?",
+    "notSure": "Je ne sais pas",
+    "send": "Envoyer la demande",
+    "fromRequest": "Montage du projet demandé « {{title}} »"
   }
 }

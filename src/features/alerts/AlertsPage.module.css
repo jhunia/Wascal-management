@@ -84,6 +84,9 @@
 .stale { --tone: var(--c-idle); --soft: var(--c-idle-soft); }
 .assigned { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
 .signoff { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
+.returned { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
+.due_changed { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
+.request { --tone: var(--c-ochre-ink); --soft: var(--c-ochre-soft); }
 
 .rules {
   margin-top: var(--s-4);

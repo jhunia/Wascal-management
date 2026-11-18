@@ -32,6 +32,17 @@
   padding: 3px 10px;
   border-radius: 6px;
 }
+.confidential {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #fff;
+  color: #b7372a;
+  font-size: 12px;
+  font-weight: 700;
+}
 .status {
   font-size: 12px;
   font-weight: 700;

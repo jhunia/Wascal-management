@@ -9,21 +9,20 @@
    Only admins, executives and programme heads can create projects
    (src/lib/permissions.ts → canCreateProject).
    ========================================================================== */
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { addMonths } from 'date-fns';
 import { ArrowLeft, ArrowRight, Check, FolderPlus, Plus, Trash } from '@phosphor-icons/react';
 import type { CountryCode, DeliverableType, ReportObligation } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
-import { useBusy, useLifecycle, useLookup } from '@/api/hooks';
-import { isCodeFree } from '@/api/endpoints';
+import { useBusy, useLifecycle, useLookup, useProjects, useRequests } from '@/api/hooks';
 import { canCreateProject } from '@/lib/permissions';
-import { countries } from '@/mocks/reference';
+import { countries } from '@/lib/countries';
 import { usePrefs } from '@/settings/PrefsContext';
 import { formatDate, today, toISO } from '@/lib/dates';
 import { money, cx } from '@/lib/cx';
-import { Button, Card, ChipPicker, EmptyState, Field, Notice, PageHeader, Select, TextArea, TextInput } from '@/ui';
+import { Button, Card, ChipPicker, EmptyState, Field, Notice, PageHeader, Select, TagInput, TextArea, TextInput } from '@/ui';
 import { TEMPLATES, planFromTemplate, tempId, type DraftDeliverable, type DraftReport, type DraftWP, type Template } from './templates';
 import s from './NewProjectPage.module.css';
 
@@ -51,7 +50,8 @@ export function NewProjectPage() {
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [programmeId, setProgrammeId] = useState('');
-  const [funderIds, setFunderIds] = useState<string[]>(['f-bmftr']);
+  const [funderNames, setFunderNames] = useState<string[]>([]);
+  const [confidential, setConfidential] = useState(false);
   const [leadId, setLeadId] = useState(user!.id);
   const [teamIds, setTeamIds] = useState<string[]>([]);
   const [ctry, setCtry] = useState<CountryCode[]>([]);
@@ -62,6 +62,22 @@ export function NewProjectPage() {
 
   // ---- plan ----
   const [wps, setWps] = useState<DraftWP[]>([]);
+
+  // Started from an approved request (/projects/new?request=rq-…): pre-fill what the requester gave.
+  const [params] = useSearchParams();
+  const { data: projects } = useProjects();
+  const { data: requests } = useRequests();
+  const request = requests?.find((r) => r.id === params.get('request') && r.status === 'pending');
+  useEffect(() => {
+    if (!request) return;
+    setTitle((v) => v || request.title);
+    setSummary((v) => v || request.description);
+    if (request.programmeId) setProgrammeId((v) => v || request.programmeId!);
+    if (request.proposedLeadId) setLeadId(request.proposedLeadId);
+    if (request.countries.length) setCtry(request.countries);
+    if (request.expectedStart) setStart(request.expectedStart);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request?.id]);
   const [items, setItems] = useState<DraftDeliverable[]>([]);
   const [reports, setReports] = useState<DraftReport[]>([]);
 
@@ -77,13 +93,14 @@ export function NewProjectPage() {
   }
 
   // ---- validation per step ----
-  const codeOk = code.trim().length >= 2 && isCodeFree(code);
+  // Codes must be unique. The server checks all projects (including ones you can't see).
+  const codeOk = code.trim().length >= 2 && !(projects ?? []).some((p) => p.code.toUpperCase() === code.trim().toUpperCase());
   const basicsErrors = [
     !code.trim() && t('newProject.err.code'),
     code.trim() && !codeOk && t('errors.codeTaken'),
     !title.trim() && t('newProject.err.title'),
     !programmeId && t('newProject.err.programme'),
-    !funderIds.length && t('newProject.err.funder'),
+    !funderNames.length && t('newProject.err.funder'),
     end <= start && t('errors.endBeforeStart'),
   ].filter(Boolean) as string[];
   const planErrors = [
@@ -124,7 +141,10 @@ export function NewProjectPage() {
         title,
         summary,
         programmeId,
-        funderIds,
+        funders: funderNames,
+        deputyIds: [],
+        confidential,
+        requestId: request?.id,
         leadId,
         teamIds,
         countries: ctry,
@@ -154,6 +174,14 @@ export function NewProjectPage() {
           ))}
         </ol>
       </PageHeader>
+
+      {request && (
+        <div className={s.requestNote}>
+          <Notice tone="info" title={t('requests.fromRequest', { title: request.title })}>
+            {request.reason}
+          </Notice>
+        </div>
+      )}
 
       {/* ---------------- 1. Template ---------------- */}
       {step === 'template' && (
@@ -201,7 +229,13 @@ export function NewProjectPage() {
             <TextArea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} />
           </Field>
           <Field label={t('project.funders')}>
-            <ChipPicker label={t('project.funders')} value={funderIds} onChange={setFunderIds} options={funders.map((f) => ({ value: f.id, label: f.short }))} />
+            <TagInput
+              label={t('project.funders')}
+              value={funderNames}
+              onChange={setFunderNames}
+              suggestions={funders.map((f) => f.short)}
+              placeholder={t('newProject.funderPh')}
+            />
           </Field>
           <div className={s.grid3}>
             <Field label={t('newProject.start')}>
@@ -235,6 +269,13 @@ export function NewProjectPage() {
           <Field label={t('project.partners')} hint={t('newProject.partnersHint')}>
             <TextInput value={partners} onChange={(e) => setPartners(e.target.value)} placeholder="University of Ghana, FZ Jülich" />
           </Field>
+          <label className={s.confRow}>
+            <input type="checkbox" checked={confidential} onChange={(e) => setConfidential(e.target.checked)} />
+            <span>
+              <b>{t('confidential.make')}</b>
+              <small>{t('confidential.hint')}</small>
+            </span>
+          </label>
           {basicsErrors.length > 0 && <Notice tone="warn" title={t('newProject.toContinue')}>{basicsErrors.join(' · ')}</Notice>}
         </Card>
       )}
@@ -383,7 +424,9 @@ export function NewProjectPage() {
             <dt>{t('project.programme')}</dt>
             <dd>{programmes.find((p) => p.id === programmeId)?.name}</dd>
             <dt>{t('project.funders')}</dt>
-            <dd>{funderIds.map((f) => funders.find((x) => x.id === f)?.short).join(', ')}</dd>
+            <dd>{funderNames.join(', ')}</dd>
+            <dt>{t('confidential.label')}</dt>
+            <dd>{confidential ? t('confidential.yes') : t('confidential.no')}</dd>
             <dt>{t('project.dates')}</dt>
             <dd>{formatDate(start)} → {formatDate(end)}</dd>
             <dt>{t('project.lead')}</dt>

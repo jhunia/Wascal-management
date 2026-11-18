@@ -2,7 +2,7 @@
 
 An internal web app for WASCAL that tracks projects, deliverables, milestones and funder reports, and **warns people before deadlines are missed**. It works on laptops and phones and can be installed on a phone like an app (PWA).
 
-> **Status: frontend MVP with mock data.** Every screen works and is clickable, but the data comes from fake files inside the app (`src/mocks/`), not a server. Sign-in is simulated. The plan is to finish the look and feel first, then plug in a real backend (see [§11](#11-connecting-the-real-backend-later)).
+> **Status: working prototype with a real backend.** A web app (React) talks to an API server (Node + Fastify) that stores everything in a database (SQLite in development). The **server decides who may see and do what**: confidential projects and details of projects you're not on never reach your browser. Sign-in is still simulated (any @wascal.org address); Microsoft sign-in is the next step (see [§11](#11-whats-left-for-production)).
 
 ---
 
@@ -14,11 +14,11 @@ An internal web app for WASCAL that tracks projects, deliverables, milestones an
 4. [How a screen gets its data](#4-how-a-screen-gets-its-data)
 5. [Screens → files](#5-screens--files)
 6. [The design system (colours, fonts, components)](#6-the-design-system)
-7. [Business rules: health and alerts](#7-business-rules-health-and-alerts) · [7b. Project lifecycle](#7b-project-lifecycle-how-projects-are-created-changed-and-closed)
+7. [Business rules: health and alerts](#7-business-rules-health-and-alerts) · [7b. Who sees what, and who can do what](#7b-who-sees-what-and-who-can-do-what)
 8. [Translations (English / French)](#8-translations-english--french)
-9. [Mock data](#9-mock-data)
+9. [Demo data](#9-demo-data-seed)
 10. [How to… (common changes, step by step)](#10-how-to-common-changes-step-by-step)
-11. [Connecting the real backend later](#11-connecting-the-real-backend-later)
+11. [What's left for production](#11-whats-left-for-production)
 12. [Build, install on phone, deploy](#12-build-install-on-phone-deploy)
 13. [Troubleshooting](#13-troubleshooting)
 14. [Glossary](#14-glossary)
@@ -27,44 +27,55 @@ An internal web app for WASCAL that tracks projects, deliverables, milestones an
 
 ## 1. Run it
 
-Needs **Node.js 20 or newer** (`node -v` to check).
+Needs **Node.js 22.13 or newer** (`node -v` to check). The database is built into Node, so there is nothing else to install.
 
 ```bash
 npm install        # first time only: downloads the libraries into node_modules/
-npm run dev        # starts the app at http://localhost:5180 with live reload
+npm run db:setup   # first time only: creates the database file and loads the demo data
+npm run dev        # starts BOTH the API (port 5190) and the web app (port 5180)
 ```
 
-Open http://localhost:5180. On the sign-in screen, either type any `something@wascal.org` address or click one of the **demo personas** to see the app as a different role.
+Open http://localhost:5180. On the sign-in screen, type any `something@wascal.org` address or click one of the **demo people** to see the app as a different role (see [§7b](#7b-who-sees-what-and-who-can-do-what)).
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Development server. Saving any file updates the browser instantly. |
-| `npm run typecheck` | Checks the whole codebase for type errors without building. Run it after big changes. |
-| `npm run build` | Type-checks, then produces the production site in `dist/`. |
-| `npm run preview` | Serves the built `dist/` folder, to test the real build (including offline/PWA). |
+| `npm run dev` | Starts the API **and** the web app together (labelled `api` and `web` in the terminal). Saving a file reloads the right half automatically. |
+| `npm run dev:web` / `npm run dev:api` | Start only one half. |
+| `npm run db:reset` | Wipes the database and reloads the demo data (deadlines are re-dated relative to today). Also available in the app: **Settings → Prototype tools → Reset demo data**. |
+| `npm run typecheck` | Checks the whole codebase (web + server) for type errors without building. Run it after big changes. |
+| `npm run build` | Type-checks both halves, then builds the web app into `dist/`. |
 
-**Your demo changes are saved in the browser.** Updates you post and alerts you mark as read live in the browser's localStorage. To start fresh: **Settings → Prototype tools → Reset demo data**.
+Settings for the server live in `.env` (copied from `.env.example`): database file name, the secret used to sign sign-in tokens, and the API port.
 
 ---
 
 ## 2. Tech stack: what each tool does
 
-| Tool | Version | Job in this app | Docs |
-|---|---|---|---|
-| **React** | 18 | Builds the UI out of components (functions that return HTML-like JSX). | react.dev |
-| **TypeScript** | 5.6 | JavaScript with types. Catches mistakes like a misspelled field or a missing prop before you run the app. | typescriptlang.org |
-| **Vite** | 5 | Dev server + build tool. Config in `vite.config.ts`. | vitejs.dev |
-| **React Router** | 6 | Maps URLs to screens. All routes are in `src/routes.tsx`. | reactrouter.com |
-| **TanStack Query** | 5 | Loads data, shows loading states, caches results and refreshes after changes. Used through `src/api/hooks.ts`. | tanstack.com/query |
-| **CSS Modules** | (built into Vite) | Each component has its own `Something.module.css`. Class names are scoped automatically, so styles never leak between components. | |
-| **CSS variables (design tokens)** | | Every colour, size and font is defined once in `src/styles/tokens.css`. | |
-| **i18next / react-i18next** | 23 / 15 | English and French text. Words live in `src/i18n/en.json` and `fr.json`. | react.i18next.com |
-| **date-fns** | 4 | Date maths and formatting ("in 5 days", "12 Dec 2026"). Wrapped in `src/lib/dates.ts`. | date-fns.org |
-| **Phosphor Icons** | 2 | Icons. Browse them at phosphoricons.com and use them as `<Bell size={20} weight="duotone" />`. | phosphoricons.com |
-| **Fontsource** | 5 | Bundles the **Inter** font (the WASCAL website's typeface) into the app, so it works offline and needs no Google request. | fontsource.org |
-| **vite-plugin-pwa** | 0.21 | Makes the app installable on phones and cached for offline use. | vite-pwa-org.netlify.app |
+### Web app (the part people see) — `src/`
+| Tool | Job in this app |
+|---|---|
+| **React 18 + TypeScript** | Builds the screens out of components. TypeScript catches mistakes (a misspelled field, a missing value) before you run anything. |
+| **Vite** | Dev server and build tool. Also forwards every `/api/…` request to the API server (`vite.config.ts → server.proxy`). |
+| **React Router** | Maps URLs to screens (`src/routes.tsx`). |
+| **TanStack Query** | Loads data from the API, shows loading states, caches, refreshes after changes (`src/api/hooks.ts`). |
+| **CSS Modules + design tokens** | Each component has its own `.module.css`; all colours, fonts and sizes are variables in `src/styles/tokens.css`. No UI library. |
+| **i18next** | English and French text (`src/i18n/en.json`, `fr.json`). |
+| **date-fns** | Date maths and formatting. |
+| **Phosphor Icons** | Icons (phosphoricons.com). |
+| **Fontsource (Inter)** | The WASCAL website's font, bundled so it works offline. |
+| **vite-plugin-pwa** | Lets phones install the app and keeps it working with a weak connection. |
 
-**No UI library** (no Tailwind, MUI, Bootstrap or shadcn) on purpose. Every visual piece is in `src/ui/` or next to its screen, so you can read and change all of it.
+### API server (the part that holds the data and the rules) — `server/`
+| Tool | Job in this app |
+|---|---|
+| **Node.js** | Runs the server. |
+| **Fastify** | The web server framework: receives `/api/…` requests and sends JSON back. |
+| **SQLite (`node:sqlite`, built into Node)** | The database: one file, `server/db/dev.db`. Plain SQL you can read. Moves to PostgreSQL for production (§11). |
+| **jose** | Signs and checks sign-in tokens (JWT). Later it checks Microsoft's tokens instead. |
+| **tsx** | Runs the server's TypeScript directly, and restarts it when you save. |
+| **concurrently** | Lets `npm run dev` start the API and the web app together. |
+
+**Shared code:** the data types (`src/types/domain.ts`) and the health rules (`src/lib/health.ts`, `src/lib/day.ts`) are used by **both** halves, so the browser and the server always agree on what "overdue" or "off track" means.
 
 ---
 
@@ -72,125 +83,94 @@ Open http://localhost:5180. On the sign-in screen, either type any `something@wa
 
 ```
 WASCAL-tracker/
-├── index.html               The one HTML page. React mounts into <div id="root">.
-├── vite.config.ts           Dev server port (5180), "@/..." import shortcut, PWA settings (app name, colours).
-├── tsconfig.json            TypeScript settings. Rarely needs touching.
-├── package.json             Library list + npm scripts (dev, build, …).
-├── public/
-│   ├── wascal-logo.png      The official WASCAL logo (same file as the website). Sidebar, sign-in, printed reports.
-│   ├── favicon.png          App icon (browser tab + phone home screen), from the website.
-│   └── images/station.jpg   Field photo behind the sign-in screen (from the website).
-└── src/
-    ├── main.tsx             ENTRY POINT. Loads fonts + global CSS + translations, renders <App/>.
-    ├── App.tsx              Wraps the app in "providers": data cache, preferences, sign-in, router.
-    ├── routes.tsx           ★ URL → screen table. Add new pages here.
-    │
-    ├── types/
-    │   └── domain.ts        ★ The data shapes: Project, Deliverable, Update, Alert, Person…
-    │
-    ├── styles/
-    │   ├── tokens.css       ★ DESIGN TOKENS: WASCAL website colours, Inter, spacing, radius, light + dark theme.
-    │   └── global.css       Page reset, link/heading defaults, helper classes (.mono, .eyebrow), print rules.
-    │
-    ├── ui/                  ★ THE COMPONENT KIT (reusable pieces, no business logic)
-    │   ├── index.ts         Re-exports everything, so you write: import { Button, Card } from '@/ui'
-    │   ├── Button.tsx       Button + ButtonLink (primary blue / accent ochre / secondary / ghost / danger)
-    │   ├── Signals.tsx      HealthBadge (tinted pill), StatusPill, DueChip ("4 days late", "In 3 days", "12 Dec")
-    │   ├── Surface.tsx      PageHeader (deep-blue banner), Card, Stat tile, EmptyState, Skeleton loaders, Tag
-    │   ├── Bits.tsx         Avatar, AvatarStack, ProgressBar (with time marker), Segmented switch
-    │   ├── Sheet.tsx        Slide-in panel (right on laptop, bottom sheet on phone)
-    │   ├── Field.tsx        Form field wrapper + TextInput, TextArea, Select, FilterSelect
-    │   └── Extras.tsx       Menu (⋯ / "Manage" dropdowns), ChipPicker (pick several), Notice (coloured message)
-    │
+├── index.html, vite.config.ts, tsconfig.json, package.json
+├── .env / .env.example          Server settings (database file, token secret, API port)
+├── public/                      Logo, icon, sign-in photo (from the WASCAL website)
+│
+├── server/                      ★ THE BACKEND (API + database)
+│   ├── src/
+│   │   ├── index.ts             Starts the API on port 5190, registers the routes
+│   │   ├── access.ts            ★ THE RULES: who may SEE which project (full / limited / none)
+│   │   │                          and who may DO what (manage, cancel, sign off, see budgets…)
+│   │   ├── auth.ts              Sign-in (dev: email → token; later: Microsoft) + "who is asking"
+│   │   ├── db.ts                Opens the database; helpers all() / one() / run() / tx()
+│   │   ├── serialize.ts         Database rows → the Project each person may see (cuts details)
+│   │   ├── alerts.ts            Alert rules (due soon, overdue, escalation, sign-off, returned…)
+│   │   └── routes/
+│   │       ├── read.ts          GET  /api/… : projects, deadlines, updates, history, alerts, requests
+│   │       ├── write.ts         POST/PATCH/DELETE : create & change projects, team, plan, items,
+│   │       │                     sign-off, extensions, evidence, updates, project requests
+│   │       ├── admin.ts         Sign-in, user roles, programme heads, dev reset
+│   │       └── common.ts        projectFor() permission check, History logging, input checks
+│   └── db/
+│       ├── schema.sql           ★ Every table, with comments (created automatically on start)
+│       ├── seed.ts              Loads the demo data (npm run db:reset)
+│       ├── seed/                The demo people, programmes, funders, projects, updates
+│       └── dev.db               The database file itself (not committed)
+│
+└── src/                         ★ THE WEB APP
+    ├── main.tsx, App.tsx        Start-up and providers (data cache, preferences, sign-in, router)
+    ├── routes.tsx               ★ URL → screen table
+    ├── types/domain.ts          ★ The data shapes (shared with the server)
+    ├── styles/                  tokens.css (★ colours, fonts…) + global.css
+    ├── ui/                      ★ The component kit: Button, Card, PageHeader (blue banner), Sheet,
+    │                              Field, Menu (dropdowns), TagInput, ChipPicker, Notice, signals…
     ├── layout/
-    │   ├── AppShell.tsx     The frame: white sidebar with WASCAL logo (laptop), top bar, bottom tab bar + "More" (phone)
-    │   ├── nav.ts           ★ Menu items: label, icon, URL, who can see it, shown on phone?
-    │   ├── Composer.tsx     Lets any screen open the "Post update" sheet: useComposer().openComposer()
-    │   └── ItemPanel.tsx    Lets any screen open a deliverable/report: useItemPanel().openItem() / newItem()
-    │
-    ├── features/            ★ THE SCREENS, one folder per area
-    │   ├── auth/            Sign-in screen
-    │   ├── mywork/          My Work (home)
-    │   ├── portfolio/       Portfolio dashboard (management view)
-    │   ├── projects/        Projects list, Project detail, Gantt, and:
-    │   │   ├── tabs/                 one file per project tab (Overview … Team, History)
-    │   │   ├── new/                  ★ New project wizard + templates.ts (pre-filled plans)
-    │   │   └── sheets/               ★ the slide-in panels that CHANGE a project:
-    │   │       ├── ItemSheet.tsx         a deliverable/report: status, sign-off, due date, evidence, edit, delete
-    │   │       ├── StatusSheet.tsx       on hold / cancel / close / resume (+ allowed transitions)
-    │   │       ├── EditProjectSheet.tsx  title, dates, funders, budget…
-    │   │       ├── TeamSheets.tsx        add member, remove member (with reassignment), change lead
-    │   │       ├── WorkPackageSheet.tsx  add / edit / delete a work package
-    │   │       └── HistoryList.tsx       "who changed what, when" list
-    │   ├── calendar/        Deadlines calendar
-    │   ├── alerts/          Alerts centre
-    │   ├── reports/         Printable project status report + portfolio summary + CSV export
-    │   ├── settings/        Settings + Admin
-    │   ├── updates/         The "Post update" sheet
-    │   ├── shared/          Pieces used by several screens:
-    │   │   ├── DeadlineLedger.tsx   Grouped deadline list (Overdue / This week / …)
-    │   │   ├── DeadlineStrip.tsx    The "deadline radar" timeline on Portfolio
-    │   │   ├── ProjectCard.tsx      Project summary card
-    │   │   └── layout.module.css    Shared grids: stat row, main+side split, filter bar
-    │   └── NotFoundPage.tsx
-    │
-    ├── api/                 ★ DATA LAYER: the only place screens get data from
-    │   ├── hooks.ts         useProjects(), useProject(id), useDeadlines(), useAlerts(), usePostUpdate()…
-    │   ├── endpoints.ts     Reading functions (projects, deadlines, alerts…). TODAY: mock data. LATER: the server.
-    │   ├── lifecycle.ts     ★ Changing functions: create/edit project, status, team, plan, sign-off, extensions…
-    │   └── db.ts            Fake in-browser database (mock data + your saved changes + history). Deleted later.
-    │
-    ├── mocks/               FAKE DATA (deleted when the backend exists)
-    │   ├── projects.ts      11 WASCAL-style projects with work packages, deliverables, reports
-    │   ├── people.ts        14 fictional staff
-    │   ├── reference.ts     Funders, programmes, countries (EN/FR names)
-    │   └── updates.ts       Sample progress updates
-    │
-    ├── lib/                 PLAIN HELPER FUNCTIONS (no UI)
-    │   ├── health.ts        ★ Health rules (green/amber/red), progress, budget burn, deadline lists
-    │   ├── permissions.ts   ★ Who may do what (create projects, manage, sign off, see budgets…)
-    │   ├── dates.ts         Days-until, "in 5 days", date formats, urgency buckets
-    │   └── cx.ts            cx() to join class names, money() "€1.2M", initials() "AO"
-    │
-    ├── auth/
-    │   ├── AuthContext.tsx  Who is signed in. Mock today; Microsoft sign-in (MSAL) later.
-    │   └── RequireAuth.tsx  Redirects to /sign-in if not signed in.
-    │
-    ├── settings/
-    │   └── PrefsContext.tsx Theme (light/dark/system), language, notification prefs (saved in browser).
-    │
-    └── i18n/
-        ├── index.ts         Sets up translations; picks the saved language on start.
-        ├── en.json          ★ All English interface text
-        └── fr.json          ★ All French interface text
+    │   ├── AppShell.tsx         Sidebar / top bar / phone tab bar
+    │   ├── nav.ts               ★ Menu items and who sees them
+    │   ├── Composer.tsx         Opens "Post update" from anywhere
+    │   └── ItemPanel.tsx        Opens an item, a new item, or a project's general info from anywhere
+    ├── features/                ★ THE SCREENS
+    │   ├── auth/                Sign-in
+    │   ├── mywork/              My Work
+    │   ├── portfolio/           Portfolio (overseers)
+    │   ├── projects/            Projects list, project page, Gantt, tabs/, new/ (wizard + templates),
+    │   │                          sheets/ (item, status, edit, team, work package, history),
+    │   │                          LimitedProjectView.tsx (what non-members see)
+    │   ├── requests/            Project requests (ask → approve / decline)
+    │   ├── calendar/, alerts/, reports/, updates/, settings/ (Settings + Admin)
+    │   └── shared/              Deadline list, deadline radar, project card, layout grids
+    ├── api/
+    │   ├── client.ts            The HTTP client: adds the sign-in token, turns errors into messages
+    │   ├── endpoints.ts         One function per API call (reading)
+    │   ├── lifecycle.ts         One function per API call (changing)
+    │   └── hooks.ts             useProjects(), useLifecycle()… what screens call
+    ├── lib/
+    │   ├── health.ts            ★ Health rules (shared with server)
+    │   ├── day.ts / dates.ts    Date maths (shared) / date formatting
+    │   ├── permissions.ts       Reads the server's answers to decide which buttons to show
+    │   ├── countries.ts, cx.ts
+    ├── auth/                    AuthContext (sign-in state), RequireAuth
+    ├── settings/                PrefsContext (theme, language, notifications)
+    └── i18n/                    ★ en.json, fr.json
 ```
 
 ★ = the files you'll most likely edit.
 
-**Rule of thumb:** *looks* → `src/ui/` or the screen's `.module.css` · *words* → `src/i18n/*.json` · *rules/maths* → `src/lib/` · *data* → `src/mocks/` (now) or `src/api/` (later) · *new page* → `src/features/` + `src/routes.tsx`.
+**Rule of thumb:** *looks* → `src/ui/` or the screen's `.module.css` · *words* → `src/i18n/*.json` · *who sees / does what* → `server/src/access.ts` · *health rules* → `src/lib/health.ts` · *a new kind of data* → `server/db/schema.sql` + `src/types/domain.ts` + a route · *new page* → `src/features/` + `src/routes.tsx`.
 
 ---
 
 ## 4. How a screen gets its data
 
 ```
- Screen (e.g. MyWorkPage.tsx)
-   │  const { data, isLoading } = useDeadlines();
+ Screen (e.g. ProjectsPage.tsx)
+   │  const { data } = useProjects();
    ▼
- src/api/hooks.ts      useDeadlines() → TanStack Query (caching, loading state)
-   │
+ src/api/hooks.ts → endpoints.ts → client.ts      GET /api/projects  (+ sign-in token)
+   │                                               (Vite forwards /api to port 5190)
    ▼
- src/api/endpoints.ts  getDeadlines()  ← TODAY reads db.ts, LATER fetch('/api/deadlines')
-   │
+ server/src/routes/read.ts
+   │  identify(req)            → who is asking (auth.ts)
+   │  visibleProjects(viewer)  → load from the database (serialize.ts)
+   │  accessTo / projectPermissions → full / limited / none  (access.ts)
    ▼
- src/api/db.ts  →  src/mocks/*.ts  (+ your changes saved in localStorage)
+ JSON with ONLY what this person may see, plus `project.can` = what they may do
 ```
 
-**Screens never import from `mocks/` or `db.ts`.** They only use hooks from `@/api/hooks`. That's what makes the backend swap painless: only `endpoints.ts` changes.
+**Changing data** (e.g. approving a deliverable) goes `useLifecycle().setItemStatus(…)` → `POST /api/projects/:id/items/:itemId/status` → `routes/write.ts`, which checks the rules again, changes the database, writes a History entry, and the screens refresh.
 
-**Changing data** (e.g. posting an update) goes through a *mutation* hook: `usePostUpdate().mutateAsync({...})`. When it succeeds, the hook tells TanStack Query to refresh anything that might have changed (projects, deadlines, alerts), so every screen updates by itself.
-
-**Calculated values** (health colour, % progress, overdue count) are *not stored*. They are computed from the data by the functions in `src/lib/health.ts`.
+**Two layers of protection:** the browser hides buttons using `project.can` / `user.can`, but the **server is what actually enforces** every rule, so nothing hidden can be reached by typing a URL or calling the API directly.
 
 ---
 
@@ -212,6 +192,8 @@ WASCAL-tracker/
 | ↳ Team | `…/team` | `tabs/TeamTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries |
 | ↳ History | `…/history` | `tabs/HistoryTab.tsx` | Every change: who, what, when (audit trail) |
 | Item panel | (sheet, any page) | `features/projects/sheets/ItemSheet.tsx` | Opens when you click any deliverable/report row |
+| Requests | `/requests` | `features/requests/RequestsPage.tsx` | Anyone requests a project; executives & programme heads approve (opens the wizard pre-filled) or decline with a note |
+| Project (not on team) | `/projects/:id` | `features/projects/LimitedProjectView.tsx` | General information + key dates only |
 | Calendar | `/calendar` | `features/calendar/CalendarPage.tsx` | Month grid (laptop) / agenda list (phone) |
 | Alerts | `/alerts` | `features/alerts/AlertsPage.tsx` | Escalations, overdue, reports due, due soon, stale projects |
 | Reports | `/reports?kind=…&project=…` | `features/reports/ReportsPage.tsx` | Printable status report or portfolio summary; Print/PDF; CSV |
@@ -293,7 +275,7 @@ The **dark theme** is the block `:root[data-theme='dark']` in the same file. It 
 
 Change the thresholds in that one function and every badge, tile, filter and report follows.
 
-### Alerts: `src/api/endpoints.ts → getAlerts()`
+### Alerts: `server/src/alerts.ts`
 Generated from the data (the backend will run the same rules nightly):
 
 | Alert | Rule | Who sees it |
@@ -304,26 +286,58 @@ Generated from the data (the backend will run the same rules nightly):
 | Escalation | overdue > 3 days | programme heads, executives, admins (when not their own item) |
 | Project off track | health = red | team + bosses |
 | Stale | active project, no update for 30 days | team + bosses |
+| Sign-off needed | finished work waiting for approval | managers who are not the owner |
+| Returned / Due date changed / Assigned | your work was returned with a note, your date moved, you were given an item (last 14 days) | the owner |
+| Project request | a request is waiting for a decision | executives + programme heads |
 
-"Read" state is stored in the browser (`db.ts → store.readAlerts`).
+Only projects you can see in full, and only live ones (active / closing), raise alerts.
+
+"Read" state is stored in the database (`alert_reads`), so it follows you between laptop and phone.
 
 ---
 
-## 7b. Project lifecycle: how projects are created, changed and closed
+## 7b. Who sees what, and who can do what
 
-All changes go through `src/api/lifecycle.ts` and are recorded in the project's **History** tab.
+All of this is decided on the server in **`server/src/access.ts`**; change the rules there.
 
-### Who can do what: `src/lib/permissions.ts`
-| Action | Who |
+### Organisation roles (one per person, set by an admin on the Admin page)
+| Role | Who | Main powers |
+|---|---|---|
+| **Executive** | Directors | Create projects, approve requests, full view + manage of **all non-confidential** projects, cancel / close / reinstate |
+| **Programme Head** | Heads of programmes (linked to their programme on the Admin page) | Same as executives, but for **their programme's** projects |
+| **Finance** | Grants & finance | Edits "spent so far" on projects they're on |
+| **Staff** | Everyone else (researchers, IT, comms…) | Works on the projects they're added to; can **request** a project |
+| **Admin** | ICT | Manages users, roles and programme heads. Gets **no** access to project content by being admin |
+
+### Roles inside a project (Team tab)
+| Role | Can |
 |---|---|
-| Create a project | Admins, executives, programme heads (`canCreateProject`) |
-| Edit details, change status, change team/lead, edit the plan, change due dates, sign off | The project lead + admins, executives, programme heads (`canManageProject`) |
-| Start / finish / block an item, add evidence, post progress | The item's owner + the managers above (`canWorkOnItem`) |
-| Post updates on a project | Team members + managers (`canPostUpdate`) |
+| **Lead** | Manage the project: details, plan, team, due dates, sign off *others'* work, put on hold / resume / start closing |
+| **Deputy** | Same as the lead (e.g. while the lead is away) |
+| **Member** | Post updates; work on items they own (start, finish, block, attach evidence). Can't change progress % |
 
-⚠️ In the browser these only hide buttons. The real backend must check the same rules.
+### What each person sees
+| You are… | You see |
+|---|---|
+| On the project's team | **Everything** |
+| Executive / head of its programme (not confidential) | **Everything** |
+| Anyone else, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
+| Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) |
 
-### Project statuses (`StatusSheet.tsx → NEXT`)
+Budgets are shown only to the lead/deputy, overseers and Finance on the team.
+
+### Sign-off and other safeguards
+- **Nobody signs off their own work.** A member's finished work goes to the lead; the lead's own work goes to the deputy, programme head or an executive.
+- **Cancel, close, reinstate** a project and **delete items permanently**: executives and programme heads only. Leads can put on hold, resume and start closing.
+- **Progress %** is moved by the lead/deputy (or overseers), never by members.
+- **Funder-report date changes** ask for the funder's approval reference.
+- **Owners are always on the team:** giving an item to someone adds them to the team.
+- Every change is written to the project's **History**.
+
+### Creating projects: requests
+Only executives and programme heads create projects (New project wizard). Everyone else uses **Request a project** (Requests page): they describe it, suggest a programme, lead, countries and start date. A reviewer either **Approves** (the wizard opens pre-filled; they add funders, budget and plan; creating it marks the request approved) or **Declines** with a note the requester can read.
+
+### Project statuses (`server/src/routes/write.ts → NEXT`, mirrored in `StatusSheet.tsx`)
 ```
 planned → active → closing → closed
    │        │  ↑      ↑
@@ -331,6 +345,7 @@ planned → active → closing → closed
    └──→ on_hold ──────┘          any of these → cancelled  (and cancelled/closed → active to reinstate)
 ```
 - **On hold / Cancelled / Closed** need a reason, shown on the project page.
+- A **Planned** project becomes **Active** by itself on its start date.
 - These projects are **inactive**: grey health, no alerts, left out of My Work, the calendar and the portfolio totals. Nothing is deleted.
 - The **Projects** page hides cancelled and closed projects under "All current". Their own chips show them.
 
@@ -365,19 +380,19 @@ In code: `const { t } = useTranslation();` then `t('nav.myWork')` → "My Work" 
 - **Variables:** `"lede": "You have {{overdue}} overdue"` → `t('mywork.lede', { overdue: 3 })`
 - **Plurals:** write `key_one` and `key_other`, then call `t('key', { count: n })`
 - **Dates** follow the language automatically (`lib/dates.ts` picks the date-fns locale)
-- **Country names** have EN/FR in `mocks/reference.ts`
+- **Country names** have EN/FR in `src/lib/countries.ts`
 
 The language can be switched on the sign-in screen and in Settings, and is remembered.
 
 ---
 
-## 9. Mock data
+## 9. Demo data (seed)
 
-- **Projects** (`mocks/projects.ts`): real WASCAL programme and project names (DAS-Clim, NIGERIA4H2, PV2H, COINS, DecLaRe, iGST-WA, IMP-EGH, WISE, CICLES-TIX, COP31, H2-Sahel). **All dates, budgets, people and deliverables are invented.**
-- **Dates are relative to today**: `D(-10)` means 10 days ago and `D(14)` means in two weeks. So the demo always has live, overdue and upcoming items, whatever day you open it.
-- **Your changes are saved in this browser.** The first time you create or change something, the whole project list is copied into localStorage (`wascal-tracker:db:v2`) and used from then on, so its dates stop moving. **Settings → Reset demo data** goes back to the fresh mock data.
-- One WISE-2026 milestone starts as **Awaiting sign-off**, so the sign-off flow is visible straight away when signed in as Dr. Ama Owusu.
-- **People** (`mocks/people.ts`) are fictional. The default persona is *Dr. Ama Owusu* (Programme Head). If you sign in with an unknown `@wascal.org` email, you get Ama's data under your own name.
+- Loaded by `npm run db:reset` from `server/db/seed/`: 14 fictional staff, 7 programmes, 5 funders, 11 projects with real WASCAL project names (DAS-Clim, NIGERIA4H2, PV2H, COINS…) but **invented** dates, budgets, people and deliverables, sample updates, and one pending request from ICT.
+- Deadlines are written relative to the day you reset (`D(-10)` = 10 days ago), so the demo always has overdue and upcoming items.
+- **H2-SAHEL is confidential** (team: Dr. Ama Owusu, Dr. Chinedu Okafor). **DAS-CLIM** has a deputy (Moussa Diallo). One WISE-2026 milestone is waiting for sign-off.
+- Good people to try: **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Prof. Ibrahim Sawadogo** (Executive), **Dr. Fatou Ndiaye** (staff, leads DAS-CLIM), **Esi Boateng** (staff, team member), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin).
+- Unknown @wascal.org addresses get a new, empty Staff account (they see only limited information until someone adds them to a project).
 
 ---
 
@@ -424,16 +439,23 @@ Edit that screen's own `.module.css` next to its `.tsx` (e.g. `features/portfoli
 Edit `src/layout/nav.ts`. `mobile: true` puts it in the phone bottom bar (keep it to 4). `roles: ['admin']` hides it from everyone else.
 
 ### Add a field to projects (e.g. "contract number")
-1. `src/types/domain.ts` → add `contractNo: string;` to `Project`.
-2. Run `npm run typecheck`. It lists every mock project missing the field. Add it in `src/mocks/projects.ts`.
-3. Show it, e.g. in `ProjectDetailPage.tsx` inside the `<dl className={s.facts}>` block.
-4. Add the label to both translation files.
+1. **Database:** add the column in `server/db/schema.sql` (for an existing database also run once: `ALTER TABLE projects ADD COLUMN contractNo TEXT;`, or simply `npm run db:reset`).
+2. **Types:** add `contractNo?: string` to `Project` in `src/types/domain.ts`.
+3. **Server:** read it in `server/src/serialize.ts` (`loadProjects` + `toProject`) and save it in `server/src/routes/write.ts` (create + PATCH).
+4. **Screen:** show/edit it (e.g. `ProjectDetailPage.tsx` facts, `EditProjectSheet.tsx`), and add the label to both translation files.
+`npm run typecheck` points at anything you missed.
 
-### Add a mock project
-Copy one of the functions in `src/mocks/projects.ts` (e.g. `declare()`), change the values, and add it to the list in `buildProjects()` at the bottom.
+### Add a demo project
+Copy one of the functions in `server/db/seed/projects.ts`, change the values, add it to `buildProjects()`, then `npm run db:reset`.
 
-### Change who can do what
-Edit the functions in `src/lib/permissions.ts`. Every button that changes something asks one of them first, so one edit changes the whole app.
+### Look inside the database
+The file is `server/db/dev.db`. Open it with any SQLite viewer (e.g. "DB Browser for SQLite", or the SQLite extension for VS Code). Table meanings are in `server/db/schema.sql`.
+
+### Add an API endpoint
+Add a route in `server/src/routes/read.ts` (reading) or `write.ts` (changing): `identify(req)` first, then check permission with `projectFor(…)` or `userPermissions(…)`, then `all()/one()/run()` with `?` parameters, then `log(…)` for History. Add the matching function in `src/api/endpoints.ts` / `lifecycle.ts`.
+
+### Change who can do what (or who sees what)
+Edit `server/src/access.ts`. The server enforces it on every request **and** sends the answers to the browser (`project.can`, `user.can`), so the buttons update by themselves. `src/lib/permissions.ts` only reads those answers.
 
 ### Change which status can follow which
 Edit `NEXT` (allowed next statuses) and `NEEDS_REASON` at the top of `features/projects/sheets/StatusSheet.tsx`, and the explanations under `statusSheet` in the translation files.
@@ -448,38 +470,19 @@ Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts �
 `vite.config.ts` (PWA manifest: name, colours, icon), `index.html` (`<title>`, theme-color), `public/favicon.png`. For phone installs, add a 192×192 and a 512×512 PNG icon to the manifest (the current favicon is only 64×64).
 
 ### Remove the prototype-only bits (when going live)
-- Sign-in demo personas: `features/auth/SignInPage.tsx` (the `DEMO` list + `.demo` block)
-- Settings → "Prototype tools" card: `features/settings/SettingsPage.tsx`
-- `src/mocks/` and `src/api/db.ts` (after `endpoints.ts` calls the real server)
+- Sign-in demo people: `features/auth/SignInPage.tsx` + `GET /api/auth/demo-users` (already off when `NODE_ENV=production`)
+- Settings → "Prototype tools": `features/settings/SettingsPage.tsx` + `POST /api/dev/reset` (off in production)
+- `POST /api/auth/dev-login` (off in production; replaced by Microsoft sign-in)
 
 ---
 
-## 11. Connecting the real backend later
+## 11. What's left for production
 
-The frontend was built so the backend swap touches **two places**:
-
-**1. Data: `src/api/endpoints.ts` (reading) and `src/api/lifecycle.ts` (changing).** Replace each function body with a real HTTP call. The function names and return types stay the same. The lifecycle functions map to REST calls such as `POST /projects`, `PATCH /projects/:id`, `POST /projects/:id/status`, `POST /projects/:id/members`, `DELETE /projects/:id/members/:personId?reassignTo=…`, `POST /items/:id/status`, `POST /items/:id/extensions` and `GET /projects/:id/activity`. Errors should come back with the same codes as `LifecycleError` (e.g. `codeTaken`), so the screens show the right message:
-```ts
-const API = import.meta.env.VITE_API_URL; // e.g. https://tracker-api.wascal.org
-
-async function http<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = await getAccessToken(); // from MSAL, see below
-  const res = await fetch(`${API}${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...init?.headers },
-  });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  return res.json();
-}
-
-export const getProjects = () => http<Project[]>('/projects');
-export const postUpdate = (u: NewUpdate) => http<ProgressUpdate>('/updates', { method: 'POST', body: JSON.stringify(u) });
-```
-The planned backend: NestJS + PostgreSQL (via Prisma), a nightly job that runs the alert rules and sends email/push, and report generation (DOCX/PDF).
-
-**2. Sign-in: `src/auth/AuthContext.tsx`.** Use `@azure/msal-browser` + `@azure/msal-react` with WASCAL's **Microsoft Entra ID** tenant. (wascal.org email already runs on Microsoft 365, so every staff member has an account.) `signIn()` becomes `loginRedirect()`, and `user` comes from the signed-in account + `/me` on the backend. Every screen uses `useAuth()`, so nothing else changes. WASCAL IT needs to register the app in Entra ID.
-
-Then delete `src/mocks/`, `src/api/db.ts` and the prototype-only bits listed in §10.
+1. **Microsoft sign-in (Entra ID).** WASCAL's email runs on Microsoft 365. In the browser, use `@azure/msal-react` to sign in and send Microsoft's token; in `server/src/auth.ts → identify()`, verify it with jose's `createRemoteJWKSet` against WASCAL's tenant and look the person up by email. WASCAL IT must register the app.
+2. **PostgreSQL.** Create the tables from `server/db/schema.sql` (booleans → `BOOLEAN`), and replace `server/src/db.ts` with a `pg` connection pool exposing the same `all / one / run / tx` helpers (placeholders `?` → `$1, $2…`).
+3. **Notifications.** Run `alertsFor()` (server/src/alerts.ts) nightly for everyone and send email via Microsoft Graph / push via Web Push; weekly digest on Mondays.
+4. **Hosting.** One Node server for the API + the built web app (`dist/`) behind HTTPS (e.g. Azure App Service). Set `NODE_ENV=production` and a long random `JWT_SECRET`.
+5. Still open from the gap list: Excel import, recurring deadlines, leave/delegation beyond deputies, Board/SAC pack, per-funder views, automated tests.
 
 ---
 
@@ -495,11 +498,13 @@ Then delete `src/mocks/`, `src/api/db.ts` and the prototype-only bits listed in 
 
 | Problem | Fix |
 |---|---|
+| "Can't reach the server" | The API isn't running. Use `npm run dev` (starts both). Check the `api` lines in the terminal for errors. |
+| Data looks wrong / want a fresh start | `npm run db:reset` (or Settings → Reset demo data). |
+| A person sees too much / too little | The rule is in `server/src/access.ts`. Check their role (Admin page) and whether they're on the team. |
 | `npm run dev` says the port is in use | Another dev server is running. Close it, or change `server.port` in `vite.config.ts`. |
 | Page is blank | Open the browser console (F12). A red error names the file and line. |
 | "Cannot find module '@/…'" | Check the path under `src/` (the `@` means `src/`). File names are case-sensitive on deployment servers. |
 | Text shows as `nav.something` | That key is missing from `en.json`/`fr.json`, or is misspelled. |
-| My posted updates disappeared | They live in this browser only. Clearing site data or switching browsers resets them (expected until the backend exists). |
 | The app looks old after a change (built version) | The PWA cached it. Hard-refresh (Ctrl+Shift+R) or close all tabs of the app. |
 | Type errors after editing | Run `npm run typecheck` and read the first error: it gives the file, line and what's wrong. |
 

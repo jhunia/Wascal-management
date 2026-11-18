@@ -66,6 +66,10 @@
 }
 .chip {
   display: block;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
   padding: 2px 6px;
   border-radius: 4px;
   border-left: 3px solid var(--edge);
@@ -92,6 +96,7 @@
 .u_soon { --fill: var(--c-ochre-soft); --edge: var(--c-warn); }
 .u_later { --fill: var(--c-brand-soft); --edge: var(--c-brand); }
 .u_done { --fill: var(--c-ok-soft); --edge: var(--c-ok); }
+.u_limited { --fill: var(--c-paper-2); --edge: var(--c-line-strong); color: var(--c-ink-3) !important; }
 .moreN {
   font-size: 11px;
   font-weight: 700;

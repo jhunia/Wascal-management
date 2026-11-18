@@ -85,3 +85,7 @@
   font-weight: 700;
   color: var(--c-ink);
 }
+
+.memberNote {
+  margin: -4px 0 var(--s-4);
+}

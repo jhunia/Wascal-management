@@ -22,6 +22,7 @@
   --c-paper-2: rgba(255, 255, 255, 0.14);
   --c-brand-soft: rgba(255, 255, 255, 0.12);
   --c-brand-deep: #ffffff; /* text that is "deep blue" on white becomes white here */
+  --btn-hover: #ffffff; /* outlined buttons stay readable on hover */
   --c-card: rgba(255, 255, 255, 0.08);
   --c-ok: #8fe0b4;
   --c-ok-soft: rgba(92, 194, 139, 0.2);

@@ -12,7 +12,7 @@ import s from './sheets.module.css';
 
 const ITEM_STATUS = /\b(not_started|in_progress|review|submitted|done|blocked)\b/g;
 const PROJECT_STATUS = /\b(planned|active|on_hold|closing|closed|cancelled)\b/g;
-const PERSON_ID = /\bu-[a-z]+\b/g;
+const PERSON_ID = /\bu-[a-z0-9]+\b/g;
 const ISO_DATE = /\b(\d{4}-\d{2}-\d{2})\b/g;
 
 export function HistoryList({ entries, compact }: { entries: ActivityEntry[]; compact?: boolean }) {
@@ -36,7 +36,7 @@ export function HistoryList({ entries, compact }: { entries: ActivityEntry[]; co
           <Avatar person={person(e.actorId)} size={compact ? 24 : 30} />
           <div>
             <p>
-              <b>{person(e.actorId)?.name ?? e.actorId}</b> {t(`activity.${e.action}`)}
+              <b>{e.actorId === 'system' ? t('history.system') : person(e.actorId)?.name ?? e.actorId}</b> {t(`activity.${e.action}`)}
               {e.detail && <span className={s.detail}> · {pretty(e)}</span>}
             </p>
             <time className="muted" dateTime={e.at}>

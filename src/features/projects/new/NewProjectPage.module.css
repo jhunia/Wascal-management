@@ -197,3 +197,35 @@
     margin-bottom: 8px;
   }
 }
+
+/* ---- Confidential option + request note --------------------------------- */
+.confRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--s-4);
+  padding: 12px 14px;
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.confRow input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--c-risk);
+}
+.confRow span {
+  display: grid;
+  gap: 2px;
+}
+.confRow b {
+  font-size: var(--t-sm);
+}
+.confRow small {
+  font-size: 13px;
+  color: var(--c-ink-3);
+}
+.requestNote {
+  margin-bottom: var(--s-5);
+}

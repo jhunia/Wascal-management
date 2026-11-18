@@ -4,3 +4,8 @@ dev-dist
 *.local
 .DS_Store
 *.tsbuildinfo
+.env
+server/db/*.db
+server/db/*.db-journal
+server/db/*.db-wal
+server/db/*.db-shm

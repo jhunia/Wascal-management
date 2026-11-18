@@ -1,83 +1,75 @@
 /* ==========================================================================
-   SIGN-IN (MOCK).
-   Today: you type an email; only @wascal.org is accepted. If it matches a
-   mock person you become them; otherwise you get a demo profile.
+   SIGN-IN
+   Today (development): signIn(email) asks the server for a token
+   (POST /api/auth/dev-login). Only @wascal.org addresses are accepted.
+   An unknown @wascal.org address gets a NEW, empty "staff" account. It does
+   not borrow anyone else's work.
 
-   Later: replace signIn() with Microsoft sign-in via MSAL
-   (@azure/msal-react). The rest of the app only uses `useAuth()`, so
-   nothing else has to change.
+   Later: replace signIn() with Microsoft sign-in (MSAL, @azure/msal-react)
+   and send Microsoft's token instead; the server verifies it (server/src/auth.ts).
+   Everything else only uses `useAuth()`, so nothing else changes.
    ========================================================================== */
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import type { Person } from '@/types/domain';
-import { people } from '@/mocks/people';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import type { Me } from '@/types/domain';
+import { devLogin, getMe } from '@/api/endpoints';
+import { ApiError, getToken, setToken, setUnauthorizedHandler } from '@/api/client';
 
 export const ALLOWED_DOMAIN = '@wascal.org';
-const KEY = 'wascal-tracker:session';
 
 interface AuthState {
-  user: Person | null;
-  signIn: (email: string) => { ok: true } | { ok: false; reason: 'domain' | 'format' };
+  /** the signed-in person, with what they may do (user.can) */
+  user: Me | null;
+  /** true while we check a saved sign-in at start-up */
+  checking: boolean;
+  signIn: (email: string) => Promise<{ ok: true } | { ok: false; reason: string }>;
   signOut: () => void;
-  /** Demo only: switch persona to see the app as another role. */
-  switchTo: (personId: string) => void;
+  refresh: () => Promise<void>;
 }
 
 const AuthCtx = createContext<AuthState | null>(null);
 
-function personFor(email: string): Person {
-  const match = people.find((p) => p.email.toLowerCase() === email.toLowerCase());
-  if (match) return match;
-  // Unknown @wascal.org address → borrow the default persona's work so the demo has data.
-  const base = people[0];
-  const local = email.split('@')[0];
-  const name = local
-    .split(/[._-]/)
-    .filter(Boolean)
-    .map((w) => w[0].toUpperCase() + w.slice(1))
-    .join(' ');
-  return { ...base, name: name || base.name, email };
-}
-
-function restore(): Person | null {
-  try {
-    const email = localStorage.getItem(KEY);
-    return email ? personFor(email) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<Person | null>(restore);
+  const qc = useQueryClient();
+  const [user, setUser] = useState<Me | null>(null);
+  const [checking, setChecking] = useState(!!getToken());
 
-  const signIn: AuthState['signIn'] = (raw) => {
+  const signOut = useCallback(() => {
+    setToken(null);
+    setUser(null);
+    qc.clear();
+  }, [qc]);
+
+  const refresh = useCallback(async () => {
+    try {
+      setUser(await getMe());
+    } catch {
+      signOut();
+    }
+  }, [signOut]);
+
+  // A saved token from last time? Check it with the server.
+  useEffect(() => {
+    setUnauthorizedHandler(signOut);
+    if (getToken()) refresh().finally(() => setChecking(false));
+  }, [refresh, signOut]);
+
+  const signIn: AuthState['signIn'] = async (raw) => {
     const email = raw.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, reason: 'format' };
     if (!email.endsWith(ALLOWED_DOMAIN)) return { ok: false, reason: 'domain' };
     try {
-      localStorage.setItem(KEY, email);
-    } catch {
-      /* ignore */
+      qc.clear();
+      const { token } = await devLogin(email);
+      setToken(token);
+      setUser(await getMe());
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: e instanceof ApiError ? e.code : 'generic' };
     }
-    setUser(personFor(email));
-    return { ok: true };
   };
 
-  const signOut = () => {
-    try {
-      localStorage.removeItem(KEY);
-    } catch {
-      /* ignore */
-    }
-    setUser(null);
-  };
-
-  const switchTo = (personId: string) => {
-    const p = people.find((x) => x.id === personId);
-    if (p) signIn(p.email);
-  };
-
-  return <AuthCtx.Provider value={{ user, signIn, signOut, switchTo }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{ user, checking, signIn, signOut, refresh }}>{children}</AuthCtx.Provider>;
 }
 
 export function useAuth(): AuthState {

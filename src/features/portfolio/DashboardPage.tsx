@@ -19,7 +19,7 @@ import {
   projectProgress,
   timeElapsedPct,
 } from '@/lib/health';
-import { countries } from '@/mocks/reference';
+import { countries } from '@/lib/countries';
 import { usePrefs } from '@/settings/PrefsContext';
 import { money } from '@/lib/cx';
 import { Avatar, Card, DueChip, FilterSelect, HealthBadge, PageHeader, ProgressBar, Segmented, SkeletonRows, Stat } from '@/ui';
@@ -43,7 +43,8 @@ export function DashboardPage() {
   const [country, setCountry] = useState('all');
   const [win, setWin] = useState<'30' | '60' | '90'>('90');
 
-  const all = projects ?? [];
+  // The portfolio shows projects this person oversees or works on (full access only).
+  const all = (projects ?? []).filter((p) => p.access === 'full');
   // Cancelled and closed projects are left out of the portfolio; on-hold ones show at the bottom, greyed.
   const live = all.filter((p) => p.status !== 'closed' && p.status !== 'cancelled');
 
@@ -161,12 +162,16 @@ export function DashboardPage() {
                         </td>
                         <td>{next ? <DueChip due={next.due} /> : <span className="muted">—</span>}</td>
                         <td className={s.bar}>
-                          <ProgressBar
-                            value={spent}
-                            marker={h === 'not_started' ? undefined : elapsed}
-                            tone={spent - elapsed > 15 ? 'warn' : 'ok'}
-                            label={<span className={`mono ${s.money}`}>{money(p.budgetEUR)}</span>}
-                          />
+                          {p.can.seeBudget ? (
+                            <ProgressBar
+                              value={spent}
+                              marker={h === 'not_started' ? undefined : elapsed}
+                              tone={spent - elapsed > 15 ? 'warn' : 'ok'}
+                              label={<span className={`mono ${s.money}`}>{money(p.budgetEUR)}</span>}
+                            />
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
                         </td>
                         <td><Avatar person={person(p.leadId)} size={26} /></td>
                       </tr>

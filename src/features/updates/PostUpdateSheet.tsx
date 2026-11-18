@@ -1,16 +1,18 @@
 /* ==========================================================================
    POST UPDATE SHEET: the quick progress form (works one-handed on a phone).
    Opened from anywhere with useComposer().openComposer({...}).
-   Fields: project · (optional) deliverable + new % · summary · blockers · next steps
+   Fields: project · (optional) deliverable · summary · blockers · next steps
+   Progress %: only managers (lead / deputy / overseers) can move it
+   (project.can.setProgress). Team members write the update; when their
+   item is finished they use "Mark as finished" so the lead can sign it off.
    ========================================================================== */
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { usePostUpdate, useProjects } from '@/api/hooks';
-import { Button, Field, Select, Sheet, TextArea } from '@/ui';
-import { isLive } from '@/lib/health';
-import { canPostUpdate } from '@/lib/permissions';
+import { Button, Field, Notice, Select, Sheet, TextArea } from '@/ui';
+import { ApiError } from '@/api/client';
 import s from './PostUpdateSheet.module.css';
 
 export function PostUpdateSheet({
@@ -25,9 +27,8 @@ export function PostUpdateSheet({
   const { data: projects } = useProjects();
   const post = usePostUpdate();
 
-  // Default project: the preset, else the first project I'm on
-  // Only live projects you're allowed to post on (team members + managers); see lib/permissions.ts
-  const allowed = (projects ?? []).filter((p) => isLive(p) && canPostUpdate(user!, p));
+  // Only projects the server says I may post on (team members + overseers, live projects)
+  const allowed = (projects ?? []).filter((p) => p.can.postUpdate);
   const mine = allowed.filter((p) => p.teamIds.includes(user!.id) || p.leadId === user!.id);
   const [projectId, setProjectId] = useState(preset.projectId ?? '');
   const pid = projectId || mine[0]?.id || allowed[0]?.id || '';
@@ -35,6 +36,7 @@ export function PostUpdateSheet({
 
   const [deliverableId, setDeliverableId] = useState(preset.deliverableId ?? '');
   const deliverable = project?.deliverables.find((d) => d.id === deliverableId);
+  const canSetProgress = !!project?.can.setProgress;
   const [progress, setProgress] = useState<number | null>(null);
   const pct = progress ?? deliverable?.progress ?? 0;
 
@@ -49,15 +51,18 @@ export function PostUpdateSheet({
       setError(t('updates.errShort'));
       return;
     }
-    await post.mutateAsync({
-      projectId: pid,
-      authorId: user!.id,
-      summary: summary.trim(),
-      blockers: blockers.trim() || undefined,
-      nextSteps: nextSteps.trim() || undefined,
-      deliverableId: deliverable?.id,
-      newProgress: deliverable ? pct : undefined,
-    });
+    try {
+      await post.mutateAsync({
+        projectId: pid,
+        summary: summary.trim(),
+        blockers: blockers.trim() || undefined,
+        nextSteps: nextSteps.trim() || undefined,
+        deliverableId: deliverable?.id,
+        newProgress: deliverable && canSetProgress && progress !== null ? pct : undefined,
+      });
+    } catch (err) {
+      setError(t(`errors.${err instanceof ApiError ? err.code : 'generic'}`, { defaultValue: t('errors.generic') }));
+    }
   };
 
   if (post.isSuccess) {
@@ -118,7 +123,7 @@ export function PostUpdateSheet({
           </Select>
         </Field>
 
-        <Field label={t('updates.deliverable')} hint={t('updates.deliverableHint')}>
+        <Field label={t('updates.deliverable')} hint={canSetProgress ? t('updates.deliverableHint') : t('updates.deliverableHintMember')}>
           <Select
             value={deliverableId}
             onChange={(e) => {
@@ -135,7 +140,12 @@ export function PostUpdateSheet({
           </Select>
         </Field>
 
-        {deliverable && (
+        {deliverable && !canSetProgress && (
+          <div className={s.memberNote}>
+            <Notice tone="info">{t('updates.noProgress')}</Notice>
+          </div>
+        )}
+        {deliverable && canSetProgress && (
           <div className={s.slider}>
             <div className={s.sliderHead}>
               <span className={s.sliderLabel}>{t('updates.newProgress')}</span>

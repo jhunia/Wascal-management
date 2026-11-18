@@ -27,6 +27,8 @@ export default defineConfig({
     // Lets you write `import { Button } from '@/ui'` instead of '../../../ui'.
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  server: { port: 5180 },
-  preview: { port: 5180 },
+  // The API server runs on 5190; the browser calls /api/… on this same address
+  // and Vite forwards it, so there are no cross-site (CORS) issues.
+  server: { port: 5180, proxy: { '/api': 'http://127.0.0.1:5190' } },
+  preview: { port: 5180, proxy: { '/api': 'http://127.0.0.1:5190' } },
 });

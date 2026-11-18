@@ -1,6 +1,6 @@
-/* MOCK PROGRESS UPDATES: the "what happened this week" notes on each project. */
-import type { ProgressUpdate } from '@/types/domain';
-import { fromToday as D } from '@/lib/dates';
+/* SEED PROGRESS UPDATES: the "what happened this week" notes on each project. */
+import type { ProgressUpdate } from '../../../src/types/domain';
+import { fromToday as D } from '../../../src/lib/day';
 
 export const seedUpdates: ProgressUpdate[] = [
   { id: 'up-1', projectId: 'p-dasclim', authorId: 'u-moussa', date: D(-2), summary: 'Bias-corrected the CHIRPS-based forecasts for all three pilot regions; validation against station data running now.', nextSteps: 'Share v1 dataset with WP3 for app prototype.' },

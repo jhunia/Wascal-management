@@ -10,12 +10,13 @@
 import { useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CaretDown, Crown, FilePdf, NotePencil, PencilSimple, Swap } from '@phosphor-icons/react';
-import { useLookup, useProject } from '@/api/hooks';
+import { ArrowLeft, CaretDown, Crown, FilePdf, LockKey, LockKeyOpen, NotePencil, PencilSimple, Swap } from '@phosphor-icons/react';
+import { useBusy, useLifecycle, useLookup, useProject } from '@/api/hooks';
+import { LimitedProjectView } from './LimitedProjectView';
 import { useAuth } from '@/auth/AuthContext';
 import { formatDate } from '@/lib/dates';
 import { projectHealth } from '@/lib/health';
-import { canManageProject, canPostUpdate } from '@/lib/permissions';
+import { canPostUpdate } from '@/lib/permissions';
 import { useComposer } from '@/layout/Composer';
 import { Avatar, Button, ButtonLink, EmptyState, HealthBadge, Menu, Notice, PageHeader, Skeleton, Tag } from '@/ui';
 import { EditProjectSheet } from './sheets/EditProjectSheet';
@@ -42,6 +43,8 @@ export function ProjectDetailPage() {
   const { openComposer } = useComposer();
   const { user } = useAuth();
   const [sheet, setSheet] = useState<null | 'edit' | 'status' | 'lead'>(null);
+  const life = useLifecycle();
+  const conf = useBusy();
 
   if (isLoading) {
     return (
@@ -60,9 +63,12 @@ export function ProjectDetailPage() {
     );
   }
 
+  // Not on this project: general information + key dates only
+  if (p.access === 'limited') return <LimitedProjectView project={p} />;
+
   const active: TabKey = (TABS as readonly string[]).includes(tab) ? (tab as TabKey) : 'overview';
   const lead = person(p.leadId);
-  const manage = canManageProject(user!, p);
+  const manage = p.can.manage;
   const paused = p.status === 'on_hold' || p.status === 'cancelled' || p.status === 'closed';
 
   return (
@@ -75,6 +81,11 @@ export function ProjectDetailPage() {
             </Link>
             <div className={s.headTop}>
               <span className={s.code}>{p.code}</span>
+              {p.confidential && (
+                <span className={s.confidential} title={t('confidential.hint')}>
+                  <LockKey size={13} weight="fill" /> {t('confidential.label')}
+                </span>
+              )}
               <HealthBadge health={projectHealth(p)} />
               <span className={cx(s.status, s[p.status])}>{t(`projectStatus.${p.status}`)}</span>
             </div>
@@ -92,6 +103,14 @@ export function ProjectDetailPage() {
                   { label: t('project.editDetails'), icon: <PencilSimple size={18} />, onSelect: () => setSheet('edit') },
                   { label: t('project.changeStatus'), icon: <Swap size={18} />, onSelect: () => setSheet('status') },
                   { label: t('project.changeLead'), icon: <Crown size={18} />, onSelect: () => setSheet('lead') },
+                  {
+                    label: p.confidential ? t('confidential.makeOpen') : t('confidential.make'),
+                    icon: p.confidential ? <LockKeyOpen size={18} /> : <LockKey size={18} />,
+                    hidden: !p.can.setConfidential,
+                    onSelect: () => {
+                      if (confirm(p.confidential ? t('confidential.confirmOff') : t('confidential.confirmOn'))) conf.go(() => life.setConfidential(p.id, !p.confidential));
+                    },
+                  },
                 ]}
               />
             )}

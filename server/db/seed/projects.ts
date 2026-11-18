@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MOCK PROJECTS: realistic WASCAL-style portfolio.
+   SEED PROJECTS: realistic WASCAL-style portfolio, loaded by `npm run db:reset`.
    Project names follow real WASCAL programmes (wascal.org); all dates,
    budgets, people and deliverables are INVENTED for the prototype.
 
@@ -8,8 +8,14 @@
 
    To add a project: copy one block below and change the values.
    ========================================================================== */
-import type { Deliverable, DeliverableType, ItemStatus, Project, ReportObligation, WorkPackage } from '@/types/domain';
-import { fromToday as D } from '@/lib/dates';
+import type { Deliverable, DeliverableType, ItemStatus, Project, ReportObligation, WorkPackage } from '../../../src/types/domain';
+import { fromToday as D } from '../../../src/lib/day';
+
+/** A project as stored (no viewer-specific fields like access / permissions). */
+export type SeedProject = Omit<Project, 'access' | 'can' | 'calendar' | 'myRole' | 'confidential' | 'deputyIds'> & {
+  confidential?: boolean;
+  deputyIds?: string[];
+};
 
 // ---- tiny builders so each project stays readable ------------------------
 let seq = 0;
@@ -51,7 +57,7 @@ function rp(title: string, kind: ReportObligation['kind'], ownerId: string, due:
 
 // ---- projects -----------------------------------------------------------
 
-function dasClim(): Project {
+function dasClim(): SeedProject {
   const w1 = wp('WP1', 'Co-design with farmer organisations', 'u-fatou', -220, 60);
   const w2 = wp('WP2', 'Seasonal forecast downscaling', 'u-moussa', -180, 240);
   const w3 = wp('WP3', 'Advisory service pilots', 'u-fatou', -30, 420);
@@ -63,6 +69,7 @@ function dasClim(): Project {
     programmeId: 'pr-csa',
     funderIds: ['f-cs4rra', 'f-bmftr'],
     leadId: 'u-fatou',
+    deputyIds: ['u-moussa'],
     teamIds: ['u-fatou', 'u-moussa', 'u-esi', 'u-kwame', 'u-ama'],
     countries: ['GH', 'SN', 'BF'],
     partners: ['University of Ghana', 'ISRA Senegal', 'University of Würzburg'],
@@ -87,7 +94,7 @@ function dasClim(): Project {
   };
 }
 
-function nigeria4h2(): Project {
+function nigeria4h2(): SeedProject {
   const w1 = wp('WP1', 'Resource & demand assessment', 'u-chinedu', -300, -60);
   const w2 = wp('WP2', 'Techno-economic modelling', 'u-chinedu', -150, 90);
   const w3 = wp('WP3', 'Policy dialogue', 'u-ama', -20, 150);
@@ -123,7 +130,7 @@ function nigeria4h2(): Project {
   };
 }
 
-function pv2h(): Project {
+function pv2h(): SeedProject {
   const w1 = wp('WP1', 'Test-bed design', 'u-ama', -120, 30);
   const w2 = wp('WP2', 'Electrolyser field trials', 'u-chinedu', 10, 300);
   return {
@@ -154,7 +161,7 @@ function pv2h(): Project {
   };
 }
 
-function coins(): Project {
+function coins(): SeedProject {
   const w1 = wp('WP1', 'Innovation platforms', 'u-aissata', -400, 30);
   const w2 = wp('WP2', 'Sustainable land management trials', 'u-aissata', -350, 200);
   return {
@@ -185,7 +192,7 @@ function coins(): Project {
   };
 }
 
-function declare(): Project {
+function declare(): SeedProject {
   const w1 = wp('WP1', 'Decision-support toolkit', 'u-moussa', -90, 260);
   return {
     id: 'p-declare',
@@ -212,7 +219,7 @@ function declare(): Project {
   };
 }
 
-function igst(): Project {
+function igst(): SeedProject {
   const w1 = wp('WP1', 'Regional stocktake synthesis', 'u-mariama', -160, 120);
   return {
     id: 'p-igst',
@@ -239,7 +246,7 @@ function igst(): Project {
   };
 }
 
-function impEgh(): Project {
+function impEgh(): SeedProject {
   const w1 = wp('WP1', 'Admissions', 'u-yao', -260, -120);
   const w2 = wp('WP2', 'Semester 1–2 coursework', 'u-yao', -120, 140);
   const w3 = wp('WP3', 'Germany research stay', 'u-yao', 140, 320);
@@ -270,7 +277,7 @@ function impEgh(): Project {
   };
 }
 
-function wise(): Project {
+function wise(): SeedProject {
   const w1 = wp('WP1', 'Call & evaluation', 'u-binta', -40, 45);
   return {
     id: 'p-wise',
@@ -299,7 +306,7 @@ function wise(): Project {
   };
 }
 
-function ciclesTix(): Project {
+function ciclesTix(): SeedProject {
   const w1 = wp('WP1', 'Extreme-event bulletin service', 'u-mariama', -500, 230);
   return {
     id: 'p-tix',
@@ -327,7 +334,7 @@ function ciclesTix(): Project {
   };
 }
 
-function cop31(): Project {
+function cop31(): SeedProject {
   const w1 = wp('WP1', 'Side event & pavilion', 'u-binta', -60, 5);
   return {
     id: 'p-cop31',
@@ -355,12 +362,13 @@ function cop31(): Project {
   };
 }
 
-function h2Sahel(): Project {
+function h2Sahel(): SeedProject {
   const w1 = wp('WP1', 'Inception', 'u-ama', 45, 135);
   return {
     id: 'p-h2sahel',
     code: 'H2-SAHEL',
     title: 'Hydrogen Valleys for the Sahel (proposal stage)',
+    confidential: true,
     summary: 'Planned follow-on project scoping hydrogen valley sites in Niger, Mali and Burkina Faso.',
     programmeId: 'pr-h2',
     funderIds: ['f-bmftr'],
@@ -380,7 +388,7 @@ function h2Sahel(): Project {
 }
 
 /** The whole mock portfolio. Order = default sort on the Projects page. */
-export function buildProjects(): Project[] {
+export function buildProjects(): SeedProject[] {
   seq = 0;
   return [dasClim(), nigeria4h2(), pv2h(), coins(), declare(), igst(), impEgh(), wise(), ciclesTix(), cop31(), h2Sahel()];
 }

@@ -4,8 +4,9 @@
    dashboard and filter uses these functions.
    (When the backend exists, it should run the SAME rules; keep them in sync.)
    ========================================================================== */
-import type { DeadlineItem, Health, Project } from '@/types/domain';
-import { daysUntil } from './dates';
+// Relative imports (not '@/…') so the server can import this file too.
+import type { DeadlineItem, Health, Project } from '../types/domain';
+import { daysUntil } from './day';
 
 /** Still needs work from the owner. Finished ('review' = waiting for sign-off,
  *  'submitted' = sent to funder, 'done') and 'cancelled' items are not open. */

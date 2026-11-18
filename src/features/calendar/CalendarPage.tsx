@@ -1,10 +1,10 @@
 /* ==========================================================================
    DEADLINES CALENDAR  (/calendar): every deadline across all projects.
    Laptop: month grid. Phone: agenda list (the grid is too small).
-   Toggle "Only mine" to see just your items.
+   Toggle "Only mine" to see just your items. Dates from projects you're
+   not on appear in grey (title only); clicking them shows general info.
    ========================================================================== */
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import {
@@ -19,6 +19,7 @@ import {
 } from 'date-fns';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeadlines } from '@/api/hooks';
+import { useItemPanel } from '@/layout/ItemPanel';
 import { formatMonth, parseISO, toISO, today, urgencyOf } from '@/lib/dates';
 import { isItemOpen } from '@/lib/health';
 import { Button, Card, PageHeader, Segmented, SkeletonRows } from '@/ui';
@@ -33,6 +34,7 @@ export function CalendarPage() {
   const { data, isLoading } = useDeadlines();
   const [cursor, setCursor] = useState(() => startOfMonth(today()));
   const [who, setWho] = useState<'all' | 'mine'>('all');
+  const { openItem, openProjectInfo } = useItemPanel();
 
   const items = useMemo(() => (data ?? []).filter((i) => who === 'all' || i.ownerId === user!.id), [data, who, user]);
 
@@ -86,14 +88,14 @@ export function CalendarPage() {
               <span className={`mono ${s.num}`}>{d.getDate()}</span>
               <div className={s.chips}>
                 {list.slice(0, 3).map((i) => (
-                  <Link
+                  <button
                     key={i.id}
-                    to={`/projects/${i.projectId}/deliverables`}
-                    className={cx(s.chip, s[`u_${urgencyOf(i.due, !isItemOpen(i.status))}`], s[i.kind])}
+                    className={cx(s.chip, i.limited ? s.u_limited : s[`u_${urgencyOf(i.due, !isItemOpen(i.status))}`], s[i.kind])}
                     title={`${i.projectCode} · ${i.code} ${i.title}`}
+                    onClick={() => (i.limited ? openProjectInfo(i.projectId) : openItem({ projectId: i.projectId, itemId: i.id }))}
                   >
                     <b className="mono">{i.projectCode}</b> {i.title}
-                  </Link>
+                  </button>
                 ))}
                 {list.length > 3 && <span className={s.moreN}>+{list.length - 3}</span>}
               </div>

@@ -10,15 +10,15 @@
     "reports": "Reports",
     "settings": "Settings",
     "admin": "Admin",
-    "more": "More"
+    "more": "More",
+    "requests": "Requests"
   },
   "roles": {
     "admin": "Administrator",
     "executive": "Executive",
     "programme_head": "Programme Head",
-    "lead": "Project Lead",
-    "member": "Team Member",
-    "finance": "Finance Officer"
+    "finance": "Finance Officer",
+    "staff": "Staff"
   },
   "common": {
     "close": "Close",
@@ -52,7 +52,18 @@
     "demo": "Demo personas (prototype only)",
     "errDomain": "Only @wascal.org accounts can sign in.",
     "errFormat": "That doesn't look like an email address.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "f1": "Reminders before every deliverable and funder report",
+    "f2": "Sign-off and a full history of every change",
+    "f3": "You only see the projects you work on",
+    "f4": "Works on laptops and phones, in English and French",
+    "err": {
+      "domain": "Only @wascal.org accounts can sign in.",
+      "format": "That doesn't look like an email address.",
+      "inactive": "This account has been deactivated. Contact ICT.",
+      "offline": "Can't reach the server. Is it running?",
+      "generic": "Sign-in failed. Please try again."
+    }
   },
   "due": {
     "today": "Due today",
@@ -159,7 +170,9 @@
     },
     "markerNote": "The dark tick on each bar marks how much of the project's time has passed. Progress or spend far from the tick needs attention.",
     "byProgramme": "By programme",
-    "byCountry": "By country"
+    "byCountry": "By country",
+    "grouped": "several on the same days",
+    "noDeadlines": "No deadlines in this window."
   },
   "projects": {
     "title": "All projects",
@@ -224,7 +237,9 @@
       "on_hold": "On hold since {{date}}",
       "cancelled": "Cancelled on {{date}}",
       "closed": "Closed on {{date}}"
-    }
+    },
+    "deliverablesDone": "Deliverables done",
+    "ofN": "of {{n}}"
   },
   "updates": {
     "post": "Post update",
@@ -243,7 +258,9 @@
     "posted": "Update posted",
     "postedHint": "The {{code}} team and dashboards now show it.",
     "none": "No updates yet",
-    "noneHint": "Post the first one: what has the team done so far?"
+    "noneHint": "Post the first one: what has the team done so far?",
+    "noProgress": "Progress % is set by the project lead or deputy. Describe what you did; when the item is finished, open it and choose \"Mark as finished\".",
+    "deliverableHintMember": "Optional: say which deliverable this update is about."
   },
   "calendar": {
     "title": "Deadlines calendar",
@@ -271,7 +288,10 @@
       "due_soon": "Due soon",
       "stale": "No recent update",
       "assigned": "Assigned to you",
-      "signoff": "Sign-off needed"
+      "signoff": "Sign-off needed",
+      "returned": "Returned to you",
+      "due_changed": "Due date changed",
+      "request": "Project request"
     },
     "detail": {
       "escalation": "{{detail}} overdue: escalated to you",
@@ -281,7 +301,10 @@
       "due_soon": "{{detail}}: due within 7 days",
       "stale": "No progress update for over 30 days",
       "assigned": "{{detail}}",
-      "signoff": "{{detail}}: finished, waiting for your approval"
+      "signoff": "{{detail}}: finished, waiting for your approval",
+      "returned": "{{detail}}",
+      "due_changed": "{{detail}}",
+      "request": "Requested by {{detail}}: waiting for a decision"
     },
     "rules": "Rules: reminders at 30/14/7/1 days · overdue items notify the owner daily · after 3 days the programme head is alerted, after 7 days management · projects with no update for 30 days are flagged."
   },
@@ -345,21 +368,22 @@
     "light": "Light",
     "dark": "Dark",
     "proto": "Prototype tools",
-    "protoHint": "Only in this preview build. Removed when real sign-in is connected.",
-    "persona": "View the app as",
+    "protoHint": "Only in development. Removed when Microsoft sign-in is connected.",
+    "persona": "Sign in as someone else",
     "reset": "Reset demo data",
-    "resetConfirm": "Remove the updates you posted and restore the demo data?"
+    "resetConfirm": "Reset the whole demo database for everyone? All changes are lost."
   },
   "admin": {
     "title": "Administration",
-    "lede": "Users, roles and the alert rules in force.",
+    "lede": "People, roles and programme heads. Admins run the system; they don't see projects just by being admin.",
     "users": "Users & roles",
     "searchPh": "Search people…",
     "col": {
       "person": "Person",
       "unit": "Unit",
       "country": "Country",
-      "role": "Role"
+      "role": "Role",
+      "active": "Active"
     },
     "rules": "Alert rules",
     "rule": {
@@ -372,7 +396,11 @@
       "digest": "Weekly digest email"
     },
     "sso": "Sign-in",
-    "ssoText": "Microsoft Entra ID single sign-on, restricted to the wascal.org tenant. Roles can be mapped from security groups. (Prototype: simulated.)"
+    "ssoText": "Microsoft Entra ID single sign-on, restricted to the wascal.org tenant. Roles can be mapped from security groups. (Prototype: simulated.)",
+    "ledeView": "People, roles and programme heads (view only; admins make changes).",
+    "heads": "Programme heads",
+    "headsHint": "Heads see and manage every project in their programme. Only people with the Programme Head role can be chosen.",
+    "noHeads": "Give someone the Programme Head role first."
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -399,7 +427,28 @@
     "cannotRemoveLead": "The project lead can't be removed.",
     "reassignToSelf": "Pick someone else to take over.",
     "sameDate": "Pick a different date.",
-    "badUrl": "Links must start with https:// (e.g. a SharePoint link)."
+    "badUrl": "Links must start with https:// (e.g. a SharePoint link).",
+    "forbidden": "You don't have permission to do that.",
+    "notOwnWork": "You can't sign off your own work. Another manager has to approve it.",
+    "overseerOnly": "Only an executive or the programme head can cancel, close or reinstate a project.",
+    "invalidTransition": "That status change isn't allowed.",
+    "noteRequired": "Please add a short note.",
+    "progressManagersOnly": "Only the project lead or deputy can change progress.",
+    "updateTooShort": "Please write at least a sentence (10+ characters).",
+    "notMember": "That person isn't on this project.",
+    "personNotFound": "Person not found.",
+    "codeRequired": "Please enter a project code.",
+    "titleRequired": "Please enter a title.",
+    "programmeRequired": "Please choose a programme.",
+    "funderRequired": "Please enter at least one funder.",
+    "leadRequired": "Please choose a lead.",
+    "dueRequired": "Please choose a due date.",
+    "descriptionRequired": "Please describe the project (10+ characters).",
+    "unauthenticated": "Please sign in again.",
+    "offline": "Can't reach the server. Check your connection.",
+    "notSelf": "You can't change your own role.",
+    "invalidRole": "Unknown role.",
+    "badRequest": "Something in the form isn't valid."
   },
   "newProject": {
     "title": "New project",
@@ -473,14 +522,16 @@
     "startsAs": "Starts as",
     "startsPlanned": "Planned: becomes active on {{date}}",
     "startsActive": "Active straight away",
-    "create": "Create project"
+    "create": "Create project",
+    "funderPh": "Type a funder name and press Enter, e.g. BMFTR"
   },
   "editProject": {
     "title": "Edit {{code}}",
     "spent": "Spent so far (EUR)",
     "outside_one": "{{count}} deadline falls outside the new dates. Check it on the Deliverables tab.",
     "outside_other": "{{count}} deadlines fall outside the new dates. Check them on the Deliverables tab.",
-    "note": "The project code can't be changed. The lead and team are changed on the Team tab."
+    "note": "The project code can't be changed. The lead and team are changed on the Team tab.",
+    "spentFinance": "Updated by Finance"
   },
   "statusSheet": {
     "sheetTitle": "Change status: {{code}}",
@@ -510,7 +561,8 @@
     "checklist": "Before closing",
     "openItems_one": "{{count}} deliverable or report is still open.",
     "openItems_other": "{{count}} deliverables or reports are still open.",
-    "finalOpen": "The final report has not been submitted yet."
+    "finalOpen": "The final report has not been submitted yet.",
+    "overseerOnly": "Cancelling, closing or reinstating a project is done by an executive or the programme head."
   },
   "team": {
     "add": "Add member",
@@ -527,10 +579,12 @@
     "changeLeadFirst": "Make someone else the lead first, then remove this person.",
     "wpLead": "work package lead",
     "leadTitle": "Change the lead of {{code}}",
-    "leadNow": "Current lead: {{name}}. They stay on the team.",
+    "leadNow": "Current lead: {{name}}. They become deputy.",
     "makeLead": "Make project lead",
     "onTeam": "on the team",
-    "actions": "Actions for {{name}}"
+    "actions": "Actions for {{name}}",
+    "makeDeputy": "Make deputy",
+    "makeMember": "Make member (not deputy)"
   },
   "wp": {
     "newTitle": "New work package",
@@ -599,11 +653,16 @@
     "isMilestone": "This is a milestone ◆",
     "needWp": "Add a work package first (Deliverables tab).",
     "reportPh": "e.g. Interim technical report Y2",
-    "dueEditNote": "To change the due date, use \"Change due date\" so the change is recorded."
+    "dueEditNote": "To change the due date, use \"Change due date\" so the change is recorded.",
+    "reviewLeadOwn": "This is the lead's own work: the deputy, the programme head or an executive signs it off.",
+    "funderRef": "Funder approval reference",
+    "funderRefHint": "e.g. the funder's letter or email approving the new date.",
+    "funderRefPh": "e.g. BMFTR email of 12 Nov, ref. 01LG2089"
   },
   "history": {
     "none": "No changes recorded yet.",
-    "note": "Every change is recorded with who made it and when. This list can't be edited."
+    "note": "Every change is recorded with who made it and when. This list can't be edited.",
+    "system": "WASCAL Tracker"
   },
   "activity": {
     "project_created": "created the project",
@@ -624,6 +683,71 @@
     "evidence_added": "linked evidence",
     "evidence_removed": "removed evidence",
     "signoff_approved": "signed off",
-    "signoff_returned": "returned for more work"
+    "signoff_returned": "returned for more work",
+    "confidential_changed": "changed confidentiality",
+    "progress_changed": "changed progress"
+  },
+  "projectRole": {
+    "lead": "Lead",
+    "deputy": "Deputy",
+    "member": "Member"
+  },
+  "confidential": {
+    "label": "Confidential",
+    "hint": "Only people on the team can see this project. It is hidden from everyone else, including directors.",
+    "make": "Make confidential",
+    "makeOpen": "Remove confidential",
+    "confirmOn": "Make this project confidential? Everyone who is not on the team will stop seeing it.",
+    "confirmOff": "Remove confidential? Other staff will see general information and key dates again.",
+    "yes": "Yes: team only",
+    "no": "No"
+  },
+  "limited": {
+    "tag": "Not on team",
+    "title": "You're not on this project",
+    "body": "You can see general information and its key dates. For anything more, ask {{name}} (the lead) to add you to the team.",
+    "about": "About this project",
+    "keyDates": "Key dates",
+    "noDates": "No dates published.",
+    "notOnProject": "not on your team",
+    "status": "Status",
+    "sheetNote": "General information only: you're not on this project's team."
+  },
+  "requests": {
+    "title": "Project requests",
+    "lede": "Need a new project? Describe it here. Executives and programme heads review requests and set up the project (funders, budget, plan).",
+    "ledeReviewer": "Requests from staff. Approve to set the project up (you add funders, budget and plan) or decline with a note.",
+    "new": "Request a project",
+    "view": "Which requests",
+    "pending": "Waiting",
+    "decided": "Decided",
+    "nonePending": "No requests waiting",
+    "noneDecided": "No decided requests yet",
+    "noneHint": "Use \"Request a project\" to suggest one.",
+    "status": {
+      "pending": "Waiting for a decision",
+      "approved": "Approved",
+      "declined": "Declined"
+    },
+    "approve": "Approve & set up",
+    "decline": "Decline",
+    "declineTitle": "Decline \"{{title}}\"",
+    "declineWhy": "Why is it declined?",
+    "declineHint": "The requester sees this note.",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "Withdraw this request?",
+    "openProject": "Open the project",
+    "reason": "Why",
+    "proposedLead": "Suggested lead",
+    "expectedStart": "Hoped-for start",
+    "decidedBy": "Decided by {{name}} on {{date}}",
+    "formNote": "You describe the idea. Executives and programme heads decide, and set up funders, budget and plan if it goes ahead.",
+    "whatTitle": "Project name",
+    "whatDesc": "What is it?",
+    "whatDescHint": "A few sentences: goal, who it's for, what it would deliver.",
+    "why": "Why is it needed?",
+    "notSure": "Not sure",
+    "send": "Send request",
+    "fromRequest": "Setting up the requested project \"{{title}}\""
   }
 }

@@ -53,6 +53,13 @@
 .row:hover {
   background: var(--c-paper);
 }
+.row[data-limited] {
+  background: var(--c-paper);
+}
+.row[data-limited] .title {
+  font-weight: 500;
+  color: var(--c-ink-2);
+}
 .row[data-done] {
   opacity: 0.6;
 }

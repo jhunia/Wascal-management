@@ -78,3 +78,29 @@
   font-size: var(--t-sm);
   color: var(--c-ink-2);
 }
+
+.role_staff { background: var(--c-idle-soft); color: var(--c-ink-2); }
+.roleSelect {
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  width: 170px;
+}
+.inactive td {
+  opacity: 0.5;
+}
+.hint {
+  font-size: 13px;
+  color: var(--c-ink-3);
+  margin-bottom: var(--s-3);
+}
+.heads {
+  display: grid;
+  gap: var(--s-3);
+}
+.heads b {
+  display: block;
+  font-size: var(--t-sm);
+  margin-bottom: 6px;
+}
