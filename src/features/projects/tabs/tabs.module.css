@@ -10,6 +10,17 @@
   color: var(--c-ink-3);
 }
 
+.stackGap {
+  display: grid;
+  gap: var(--s-5);
+}
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 /* ---- work packages list ------------------------------------------------- */
 .wps {
   list-style: none;
@@ -23,6 +34,9 @@
   align-items: center;
   padding: 12px var(--s-4);
   border-bottom: 1px solid var(--c-line);
+}
+.wpsEdit li {
+  grid-template-columns: 40px minmax(0, 1fr) 28px 34px;
 }
 .wps li:last-child {
   border-bottom: 0;
@@ -160,6 +174,19 @@
 .rMain b {
   font-size: var(--t-sm);
 }
+.rowLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.rowLink:hover {
+  color: var(--c-brand);
+  text-decoration: underline;
+}
 .rMain small {
   font-size: var(--t-xs);
   color: var(--c-ink-3);
@@ -193,6 +220,9 @@
 @media (max-width: 720px) {
   .wps li {
     grid-template-columns: 34px minmax(0, 1fr) 26px;
+  }
+  .wpsEdit li {
+    grid-template-columns: 34px minmax(0, 1fr) 28px 34px;
   }
   .wpBar {
     grid-column: 2 / 3;

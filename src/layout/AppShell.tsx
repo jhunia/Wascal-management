@@ -12,6 +12,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useAlerts } from '@/api/hooks';
 import { NAV } from './nav';
 import { ComposerProvider, useComposer } from './Composer';
+import { ItemPanelProvider } from './ItemPanel';
 import { Avatar, Button, Sheet } from '@/ui';
 import { formatDate, toISO, today } from '@/lib/dates';
 import { getISOWeek } from 'date-fns';
@@ -21,7 +22,9 @@ import s from './AppShell.module.css';
 export function AppShell() {
   return (
     <ComposerProvider>
-      <Frame />
+      <ItemPanelProvider>
+        <Frame />
+      </ItemPanelProvider>
     </ComposerProvider>
   );
 }

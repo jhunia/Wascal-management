@@ -15,6 +15,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useDeadlines, useLookup, useProjects, useUpdates } from '@/api/hooks';
 import { daysUntil, formatShort } from '@/lib/dates';
 import { isItemOpen } from '@/lib/health';
+import { canManageProject } from '@/lib/permissions';
 import { Avatar, Card, EmptyState, PageHeader, Segmented, SkeletonRows } from '@/ui';
 import { DeadlineLedger, bucketOf, type Bucket } from '@/features/shared/DeadlineLedger';
 import { ProjectCard } from '@/features/shared/ProjectCard';
@@ -51,6 +52,12 @@ export function MyWorkPage() {
   }, [deadlines, scope, user, myProjects]);
 
   const open = items.filter((i) => isItemOpen(i.status));
+  // Finished items on projects I manage, waiting for my sign-off
+  const toSignOff = (deadlines ?? []).filter((i) => {
+    if (i.status !== 'review') return false;
+    const p = projects?.find((x) => x.id === i.projectId);
+    return !!p && canManageProject(user!, p) && i.ownerId !== user!.id;
+  });
   const count = (b: Bucket) => open.filter((i) => bucketOf(i) === b).length;
   const urgent = count('overdue') + count('week');
   const reportsDue = open.filter((i) => i.kind === 'report' && daysUntil(i.due) <= 30).length;
@@ -93,6 +100,12 @@ export function MyWorkPage() {
 
       <div className={l.split}>
         <div className={l.stack}>
+          {toSignOff.length > 0 && (
+            <Card title={t('mywork.signoff')} meta={String(toSignOff.length)} flush>
+              <DeadlineLedger items={toSignOff} groups={['review']} />
+            </Card>
+          )}
+
           <Card title={t('mywork.attention')} meta={urgent ? String(urgent) : undefined} flush>
             {isLoading ? (
               <SkeletonRows rows={4} />
@@ -109,7 +122,11 @@ export function MyWorkPage() {
             {isLoading ? (
               <SkeletonRows rows={5} />
             ) : (
-              <DeadlineLedger items={open} groups={['month', 'later']} emptyText={t('mywork.allClear')} />
+              <DeadlineLedger
+                items={[...open, ...items.filter((i) => i.status === 'review')]}
+                groups={['month', 'later', 'review']}
+                emptyText={t('mywork.allClear')}
+              />
             )}
           </Card>
         </div>

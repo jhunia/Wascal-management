@@ -4,11 +4,12 @@
    ========================================================================== */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MagnifyingGlass, FolderSimpleDashed } from '@phosphor-icons/react';
+import { MagnifyingGlass, FolderSimpleDashed, Plus } from '@phosphor-icons/react';
 import type { ProjectStatus } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
 import { useLookup, useProjects } from '@/api/hooks';
-import { EmptyState, FilterSelect, PageHeader, Segmented, Skeleton, TextInput } from '@/ui';
+import { ButtonLink, EmptyState, FilterSelect, PageHeader, Segmented, Skeleton, TextInput } from '@/ui';
+import { canCreateProject } from '@/lib/permissions';
 import { ProjectCard } from '@/features/shared/ProjectCard';
 import l from '@/features/shared/layout.module.css';
 import s from './ProjectsPage.module.css';
@@ -29,7 +30,8 @@ export function ProjectsPage() {
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return all
-      .filter((p) => status === 'all' || p.status === status)
+      // "All current" hides cancelled and closed projects; pick those chips to see them.
+      .filter((p) => (status === 'all' ? p.status !== 'cancelled' && p.status !== 'closed' : p.status === status))
       .filter((p) => prog === 'all' || p.programmeId === prog)
       .filter((p) => mine === 'all' || p.leadId === user!.id || p.teamIds.includes(user!.id))
       .filter(
@@ -41,11 +43,23 @@ export function ProjectsPage() {
       );
   }, [all, q, status, prog, mine, user]);
 
-  const countBy = (st: StatusFilter) => (st === 'all' ? all.length : all.filter((p) => p.status === st).length);
+  const countBy = (st: StatusFilter) =>
+    st === 'all' ? all.filter((p) => p.status !== 'cancelled' && p.status !== 'closed').length : all.filter((p) => p.status === st).length;
 
   return (
     <>
-      <PageHeader eyebrow={t('nav.projects')} title={t('projects.title')} lede={t('projects.lede')} />
+      <PageHeader
+        eyebrow={t('nav.projects')}
+        title={t('projects.title')}
+        lede={t('projects.lede')}
+        actions={
+          canCreateProject(user!) && (
+            <ButtonLink to="/projects/new" variant="accent" icon={<Plus size={18} weight="bold" />}>
+              {t('newProject.title')}
+            </ButtonLink>
+          )
+        }
+      />
 
       <div className={l.filters}>
         <label className={l.search}>
@@ -75,7 +89,7 @@ export function ProjectsPage() {
           label={t('projects.status')}
           value={status}
           onChange={setStatus}
-          options={(['all', 'active', 'planned', 'closing', 'closed'] as StatusFilter[]).map((st) => ({
+          options={(['all', 'active', 'planned', 'on_hold', 'closing', 'closed', 'cancelled'] as StatusFilter[]).map((st) => ({
             value: st,
             label: t(`projectStatus.${st}`),
             count: countBy(st),

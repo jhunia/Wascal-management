@@ -41,13 +41,43 @@ export interface Programme {
   kind: 'research' | 'graduate' | 'service' | 'event';
 }
 
-/** Lifecycle stage of a project. */
-export type ProjectStatus = 'planned' | 'active' | 'closing' | 'closed';
+/**
+ * Lifecycle stage of a project.
+ *  planned → active → closing → closed       (normal path)
+ *  on_hold   : paused (e.g. funding delayed). Alerts stop, can be resumed.
+ *  cancelled : stopped for good. Kept for history, hidden from default views.
+ */
+export type ProjectStatus = 'planned' | 'active' | 'on_hold' | 'closing' | 'closed' | 'cancelled';
 
-/** Traffic-light health. Calculated from deadlines; see src/lib/health.ts. */
-export type Health = 'on_track' | 'at_risk' | 'off_track' | 'not_started';
+/** Traffic-light health. Calculated from deadlines; see src/lib/health.ts.
+ *  'inactive' = on hold, cancelled or closed (no alerts, not counted). */
+export type Health = 'on_track' | 'at_risk' | 'off_track' | 'not_started' | 'inactive';
 
-export type ItemStatus = 'not_started' | 'in_progress' | 'submitted' | 'done' | 'blocked';
+/**
+ * Status of a deliverable / milestone / funder report.
+ *  not_started → in_progress → review (owner says it's finished, waiting for the
+ *  lead's sign-off) → done.   Funder reports: … → submitted (sent to funder).
+ *  blocked   : stuck; needs help.     cancelled : no longer required.
+ */
+export type ItemStatus = 'not_started' | 'in_progress' | 'review' | 'submitted' | 'done' | 'blocked' | 'cancelled';
+
+/** A change of due date. The first entry's `from` is the original (baseline) date. */
+export interface Extension {
+  from: ISODate;
+  to: ISODate;
+  reason: string;
+  approvedBy: string; // person id
+  date: ISODate; // when it was recorded
+}
+
+/** Proof that something was delivered: a link to the file (SharePoint/OneDrive) or page. */
+export interface Evidence {
+  id: string;
+  label: string;
+  url: string;
+  addedBy: string;
+  date: ISODate;
+}
 
 export type DeliverableType =
   | 'report' | 'dataset' | 'model' | 'policy_brief' | 'publication' | 'workshop' | 'training' | 'software' | 'other';
@@ -64,6 +94,8 @@ export interface Deliverable {
   progress: number; // 0..100
   isMilestone: boolean;
   completedOn?: ISODate;
+  extensions?: Extension[];
+  evidence?: Evidence[];
 }
 
 export interface WorkPackage {
@@ -83,6 +115,9 @@ export interface ReportObligation {
   due: ISODate;
   status: ItemStatus;
   ownerId: string;
+  submittedOn?: ISODate;
+  extensions?: Extension[];
+  evidence?: Evidence[];
 }
 
 /** A short dated progress note posted by a team member. */
@@ -112,6 +147,9 @@ export interface Project {
   start: ISODate;
   end: ISODate;
   status: ProjectStatus;
+  /** why it was put on hold / cancelled / closed */
+  statusReason?: string;
+  statusChangedOn?: ISODate;
   budgetEUR: number;
   spentEUR: number;
   workPackages: WorkPackage[];
@@ -122,7 +160,7 @@ export interface Project {
 /** One item in the alerts centre. */
 export interface Alert {
   id: string;
-  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due';
+  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'signoff';
   projectId: string;
   itemId?: string;
   title: string;
@@ -142,4 +180,22 @@ export interface DeadlineItem {
   ownerId: string;
   projectId: string;
   projectCode: string;
+}
+
+/** One line in a project's History tab: who changed what, and when. */
+export interface ActivityEntry {
+  id: string;
+  projectId: string;
+  itemId?: string;
+  actorId: string;
+  at: string; // ISO date-time
+  /** what happened: a translation key under "activity." */
+  action:
+    | 'project_created' | 'project_edited' | 'status_changed'
+    | 'member_added' | 'member_removed' | 'lead_changed'
+    | 'wp_added' | 'wp_edited' | 'wp_removed'
+    | 'item_added' | 'item_edited' | 'item_removed' | 'item_status' | 'item_extended' | 'item_reassigned'
+    | 'evidence_added' | 'evidence_removed' | 'signoff_approved' | 'signoff_returned';
+  /** short free text shown after the action, e.g. "D2.1 → 21 Dec (funder approved)" */
+  detail?: string;
 }

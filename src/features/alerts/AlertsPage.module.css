@@ -83,6 +83,7 @@
 .due_soon { --tone: var(--c-ochre); --soft: var(--c-ochre-soft); }
 .stale { --tone: var(--c-idle); --soft: var(--c-idle-soft); }
 .assigned { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
+.signoff { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
 
 .rules {
   margin-top: var(--s-4);

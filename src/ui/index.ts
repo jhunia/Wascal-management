@@ -5,3 +5,4 @@ export { PageHeader, Card, Stat, EmptyState, Skeleton, SkeletonRows, Tag } from 
 export { Avatar, AvatarStack, ProgressBar, Segmented } from './Bits';
 export { Sheet } from './Sheet';
 export { Field, TextInput, TextArea, Select, FilterSelect } from './Field';
+export { Menu, ChipPicker, Notice, type MenuItem } from './Extras';

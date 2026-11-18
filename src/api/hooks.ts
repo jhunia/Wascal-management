@@ -6,7 +6,10 @@
    Each hook has a `queryKey`, the cache label. After a change (mutation)
    we "invalidate" the related keys so screens refetch fresh data.
    ========================================================================== */
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import type { ItemStatus, ProjectStatus } from '@/types/domain';
 import * as api from './endpoints';
 import { useAuth } from '@/auth/AuthContext';
 
@@ -74,4 +77,66 @@ export function useLookup() {
     funders,
     programmes,
   };
+}
+
+// ---------------------------------------------------------------------------
+// PROJECT LIFECYCLE ACTIONS
+//   const life = useLifecycle();
+//   await life.setProjectStatus(projectId, 'on_hold', 'Funding delayed');
+// Each action is done "as" the signed-in user (recorded in the History tab)
+// and refreshes every screen afterwards.
+// ---------------------------------------------------------------------------
+export function useLifecycle() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const me = user?.id ?? '';
+  const run = async <T,>(p: Promise<T>): Promise<T> => {
+    const r = await p;
+    await qc.invalidateQueries();
+    return r;
+  };
+  return {
+    createProject: (input: api.NewProjectInput) => run(api.createProject(input, me)),
+    updateProject: (id: string, patch: Partial<api.ProjectDetails>) => run(api.updateProject(id, patch, me)),
+    setProjectStatus: (id: string, status: ProjectStatus, reason: string) => run(api.setProjectStatus(id, status, reason, me)),
+    addMember: (projectId: string, personId: string) => run(api.addMember(projectId, personId, me)),
+    removeMember: (projectId: string, personId: string, reassignTo: string) => run(api.removeMember(projectId, personId, reassignTo, me)),
+    setLead: (projectId: string, personId: string) => run(api.setLead(projectId, personId, me)),
+    saveWorkPackage: (projectId: string, wp: Parameters<typeof api.saveWorkPackage>[1]) => run(api.saveWorkPackage(projectId, wp, me)),
+    deleteWorkPackage: (projectId: string, wpId: string, moveTo: string) => run(api.deleteWorkPackage(projectId, wpId, moveTo, me)),
+    saveItem: (projectId: string, input: Parameters<typeof api.saveItem>[1], itemId?: string) => run(api.saveItem(projectId, input, me, itemId)),
+    deleteItem: (projectId: string, itemId: string) => run(api.deleteItem(projectId, itemId, me)),
+    setItemStatus: (projectId: string, itemId: string, status: ItemStatus, note?: string) => run(api.setItemStatus(projectId, itemId, status, me, note)),
+    extendDeadline: (projectId: string, itemId: string, newDue: string, reason: string) => run(api.extendDeadline(projectId, itemId, newDue, reason, me)),
+    addEvidence: (projectId: string, itemId: string, ev: { label: string; url: string }) => run(api.addEvidence(projectId, itemId, ev, me)),
+    removeEvidence: (projectId: string, itemId: string, evidenceId: string) => run(api.removeEvidence(projectId, itemId, evidenceId, me)),
+  };
+}
+
+export const useActivity = (projectId: string) =>
+  useQuery({ queryKey: ['activity', projectId], queryFn: () => api.getActivity(projectId) });
+
+/**
+ * Small helper for forms: tracks "saving…" and turns errors into readable text.
+ *   const { busy, error, go } = useBusy();
+ *   <Button disabled={busy} onClick={() => go(() => life.deleteItem(...), onClose)} />
+ */
+export function useBusy() {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const go = async (action: () => Promise<unknown>, onDone?: () => void) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+      onDone?.();
+    } catch (e) {
+      const code = e instanceof api.LifecycleError ? e.code : 'generic';
+      setError(t(`errors.${code}`));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, setError, go };
 }

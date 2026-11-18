@@ -1,0 +1,114 @@
+/* ---- Menu --------------------------------------------------------------- */
+.menuWrap {
+  position: relative;
+  display: inline-block;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: 220px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e3e7ee;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
+  animation: pop 0.14s var(--ease);
+  /* menus always use light colours, even when opened from a blue banner */
+  --c-ink: #1a1f2b;
+  --c-ink-2: #3a4252;
+  color: #1a1f2b;
+}
+:root[data-theme='dark'] .menu {
+  background: #12233d;
+  border-color: #2b4470;
+  --c-ink: #eef3fa;
+  --c-ink-2: #c3d1e6;
+  color: #eef3fa;
+}
+.menuLeft {
+  right: auto;
+  left: 0;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.menuItem:hover {
+  background: #e8eff8;
+  color: #0f2e57;
+}
+:root[data-theme='dark'] .menuItem:hover {
+  background: #18335a;
+  color: #fff;
+}
+.menuDanger,
+.menuDanger:hover {
+  color: #b7372a;
+}
+.menuItem svg {
+  flex: none;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---- ChipPicker --------------------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--c-card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+.chip:hover {
+  border-color: var(--c-brand);
+  color: var(--c-brand);
+}
+.chipOn,
+.chipOn:hover {
+  background: var(--c-brand);
+  border-color: var(--c-brand);
+  color: #fff;
+}
+
+/* ---- Notice ------------------------------------------------------------- */
+.notice {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border-left: 4px solid var(--tone);
+  background: var(--soft);
+  font-size: var(--t-sm);
+  color: var(--c-ink);
+}
+.notice b {
+  color: var(--tone);
+}
+.n_info { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
+.n_warn { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
+.n_danger { --tone: var(--c-risk); --soft: var(--c-risk-soft); }
+.n_ok { --tone: var(--c-ok); --soft: var(--c-ok-soft); }

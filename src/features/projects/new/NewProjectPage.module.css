@@ -1,0 +1,199 @@
+/* ---- Stepper (inside the blue banner) ----------------------------------- */
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.stepper li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--c-on-dark-2);
+}
+.stepper li span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  font-size: 12px;
+}
+.stepOn {
+  color: #fff !important;
+}
+.stepOn span {
+  background: var(--c-ochre);
+  border-color: var(--c-ochre) !important;
+  color: #1a1f2b;
+}
+.stepDone span {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: transparent !important;
+  color: #fff;
+}
+
+/* ---- Templates ---------------------------------------------------------- */
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--s-4);
+}
+.tpl {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--s-5);
+  text-align: left;
+  background: var(--c-card);
+  border: 1.5px solid var(--c-line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  color: var(--c-ink);
+}
+.tpl:hover {
+  border-color: var(--c-brand);
+}
+.tpl b {
+  font-size: 1rem;
+}
+.tpl span {
+  font-size: var(--t-sm);
+  color: var(--c-ink-2);
+}
+.tpl small {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-brand);
+}
+.tplOn {
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 3px var(--c-brand-soft);
+}
+
+/* ---- Forms -------------------------------------------------------------- */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--s-4);
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 var(--s-4);
+}
+.stack {
+  display: grid;
+  gap: var(--s-4);
+}
+.hint {
+  font-size: var(--t-sm);
+  color: var(--c-ink-3);
+}
+
+/* editable rows in the plan / reports tables */
+.row {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  padding: 10px var(--s-4);
+  border-bottom: 1px solid var(--c-line);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.row input,
+.row select {
+  min-height: 36px;
+  font-size: var(--t-sm);
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.rowWp {
+  grid-template-columns: 76px minmax(160px, 1fr) 180px 150px 150px 32px;
+}
+.rowItem {
+  grid-template-columns: 70px minmax(160px, 1fr) 84px 130px 170px 150px 34px 32px;
+}
+.rowReport {
+  grid-template-columns: minmax(180px, 1fr) 160px 190px 150px 32px;
+}
+.emptyRow {
+  padding: var(--s-5);
+  color: var(--c-ink-3);
+  font-size: var(--t-sm);
+}
+.warnInput {
+  border-color: var(--c-warn) !important;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--c-brand);
+  cursor: pointer;
+}
+
+/* ---- Review ------------------------------------------------------------- */
+.review {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 10px var(--s-4);
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-sm);
+}
+.review dt {
+  font-weight: 600;
+  color: var(--c-ink-3);
+}
+.review dd {
+  margin: 0;
+}
+
+/* ---- Footer ------------------------------------------------------------- */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-line);
+}
+.cancel {
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+@media (max-width: 1100px) {
+  .rowWp,
+  .rowItem,
+  .rowReport {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rowWp > :nth-child(2),
+  .rowItem > :nth-child(2),
+  .rowReport > :nth-child(1) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .grid2,
+  .grid3 {
+    grid-template-columns: 1fr;
+  }
+  .review {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .review dd {
+    margin-bottom: 8px;
+  }
+}

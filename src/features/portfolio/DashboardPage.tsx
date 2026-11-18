@@ -28,7 +28,7 @@ import { nextDeadline } from '@/features/shared/ProjectCard';
 import l from '@/features/shared/layout.module.css';
 import s from './DashboardPage.module.css';
 
-const HEALTH_ORDER: Record<Health, number> = { off_track: 0, at_risk: 1, on_track: 2, not_started: 3 };
+const HEALTH_ORDER: Record<Health, number> = { off_track: 0, at_risk: 1, on_track: 2, not_started: 3, inactive: 4 };
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -44,7 +44,8 @@ export function DashboardPage() {
   const [win, setWin] = useState<'30' | '60' | '90'>('90');
 
   const all = projects ?? [];
-  const live = all.filter((p) => p.status !== 'closed');
+  // Cancelled and closed projects are left out of the portfolio; on-hold ones show at the bottom, greyed.
+  const live = all.filter((p) => p.status !== 'closed' && p.status !== 'cancelled');
 
   const filtered = useMemo(
     () =>

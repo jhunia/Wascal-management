@@ -9,6 +9,8 @@ import { CheckCircle } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { usePostUpdate, useProjects } from '@/api/hooks';
 import { Button, Field, Select, Sheet, TextArea } from '@/ui';
+import { isLive } from '@/lib/health';
+import { canPostUpdate } from '@/lib/permissions';
 import s from './PostUpdateSheet.module.css';
 
 export function PostUpdateSheet({
@@ -24,9 +26,11 @@ export function PostUpdateSheet({
   const post = usePostUpdate();
 
   // Default project: the preset, else the first project I'm on
-  const mine = (projects ?? []).filter((p) => p.teamIds.includes(user!.id) || p.leadId === user!.id);
+  // Only live projects you're allowed to post on (team members + managers); see lib/permissions.ts
+  const allowed = (projects ?? []).filter((p) => isLive(p) && canPostUpdate(user!, p));
+  const mine = allowed.filter((p) => p.teamIds.includes(user!.id) || p.leadId === user!.id);
   const [projectId, setProjectId] = useState(preset.projectId ?? '');
-  const pid = projectId || mine[0]?.id || projects?.[0]?.id || '';
+  const pid = projectId || mine[0]?.id || allowed[0]?.id || '';
   const project = projects?.find((p) => p.id === pid);
 
   const [deliverableId, setDeliverableId] = useState(preset.deliverableId ?? '');
@@ -105,7 +109,7 @@ export function PostUpdateSheet({
               </optgroup>
             )}
             <optgroup label={t('projects.everyone')}>
-              {(projects ?? [])
+              {allowed
                 .filter((p) => !mine.includes(p))
                 .map((p) => (
                   <option key={p.id} value={p.id}>{p.code} · {p.title}</option>

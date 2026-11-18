@@ -7,7 +7,14 @@
 import type { DeadlineItem, Health, Project } from '@/types/domain';
 import { daysUntil } from './dates';
 
-const isOpen = (s: string) => s !== 'done' && s !== 'submitted';
+/** Still needs work from the owner. Finished ('review' = waiting for sign-off,
+ *  'submitted' = sent to funder, 'done') and 'cancelled' items are not open. */
+const isOpen = (s: string) => s === 'not_started' || s === 'in_progress' || s === 'blocked';
+
+/** Live = deadlines matter: planned, active or closing (not on hold, cancelled or closed). */
+export function isLive(p: Project): boolean {
+  return p.status === 'planned' || p.status === 'active' || p.status === 'closing';
+}
 
 /** How many open deliverables/reports are past their due date. */
 export function overdueCount(p: Project): number {
@@ -26,14 +33,15 @@ export function dueWithin(p: Project, days: number): number {
 
 /**
  * The rule:
+ *  - on hold, cancelled or closed    → inactive (grey; no alerts, not counted)
  *  - planned and not started yet     → not_started
  *  - any funder REPORT overdue, or 3+ items overdue, or anything blocked and overdue  → off_track (red)
  *  - 1–2 items overdue, or budget burn > time elapsed + 15 pts → at_risk (amber)
  *  - otherwise                       → on_track (green)
  */
 export function projectHealth(p: Project): Health {
+  if (p.status === 'on_hold' || p.status === 'cancelled' || p.status === 'closed') return 'inactive';
   if (p.status === 'planned' || daysUntil(p.start) > 0) return 'not_started';
-  if (p.status === 'closed') return 'on_track';
 
   const overdue = overdueCount(p);
   const reportLate = p.reports.some((r) => isOpen(r.status) && daysUntil(r.due) < 0);
@@ -64,15 +72,25 @@ export function burnGap(p: Project): number {
   return budgetSpentPct(p) - timeElapsedPct(p);
 }
 
-/** Average progress of all deliverables (0–100). */
+/** Average progress of all deliverables, ignoring cancelled ones (0–100). */
 export function projectProgress(p: Project): number {
-  if (!p.deliverables.length) return 0;
-  return Math.round(p.deliverables.reduce((s, d) => s + d.progress, 0) / p.deliverables.length);
+  const ds = p.deliverables.filter((d) => d.status !== 'cancelled');
+  if (!ds.length) return 0;
+  return Math.round(ds.reduce((s, d) => s + d.progress, 0) / ds.length);
 }
 
-/** Flattens a project's deliverables + reports into dated items. */
-export function deadlinesOf(p: Project): DeadlineItem[] {
-  const fromDeliverables: DeadlineItem[] = p.deliverables.map((d) => ({
+/** The date an item was originally due (before any extensions). */
+export function originalDue(item: { due: string; extensions?: { from: string }[] }): string {
+  return item.extensions?.length ? item.extensions[0].from : item.due;
+}
+
+/**
+ * Flattens a project's deliverables + reports into dated items.
+ * Cancelled items are left out unless `includeCancelled` is true.
+ */
+export function deadlinesOf(p: Project, includeCancelled = false): DeadlineItem[] {
+  const keep = (s: string) => includeCancelled || s !== 'cancelled';
+  const fromDeliverables: DeadlineItem[] = p.deliverables.filter((d) => keep(d.status)).map((d) => ({
     id: d.id,
     kind: d.isMilestone ? 'milestone' : 'deliverable',
     code: d.code,
@@ -83,7 +101,7 @@ export function deadlinesOf(p: Project): DeadlineItem[] {
     projectId: p.id,
     projectCode: p.code,
   }));
-  const fromReports: DeadlineItem[] = p.reports.map((r) => ({
+  const fromReports: DeadlineItem[] = p.reports.filter((r) => keep(r.status)).map((r) => ({
     id: r.id,
     kind: 'report',
     code: r.kind === 'financial' ? 'FIN' : r.kind === 'final' ? 'FINAL' : 'TECH',

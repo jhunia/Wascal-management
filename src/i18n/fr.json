@@ -28,7 +28,14 @@
     "optional": "Facultatif",
     "search": "Rechercher",
     "seeAll": "Tout voir",
-    "nothing": "Rien ici."
+    "nothing": "Rien ici.",
+    "add": "Ajouter",
+    "back": "Retour",
+    "delete": "Supprimer",
+    "loading": "Chargement…",
+    "next": "Suivant",
+    "remove": "Retirer",
+    "save": "Enregistrer"
   },
   "auth": {
     "headline": "Chaque livrable. Chaque échéance. Un seul endroit.",
@@ -65,21 +72,26 @@
     "on_track": "En bonne voie",
     "at_risk": "À risque",
     "off_track": "En retard",
-    "not_started": "Non démarré"
+    "not_started": "Non démarré",
+    "inactive": "Inactif"
   },
   "status": {
     "not_started": "Non commencé",
     "in_progress": "En cours",
     "submitted": "Soumis",
     "done": "Terminé",
-    "blocked": "Bloqué"
+    "blocked": "Bloqué",
+    "review": "En attente de validation",
+    "cancelled": "Annulé"
   },
   "projectStatus": {
-    "all": "Tous",
+    "all": "En cours",
     "planned": "Planifié",
     "active": "Actif",
     "closing": "En clôture",
-    "closed": "Clôturé"
+    "closed": "Clôturé",
+    "on_hold": "En pause",
+    "cancelled": "Annulé"
   },
   "reportKind": {
     "technical": "Rapport technique",
@@ -96,7 +108,9 @@
     "week": "Cette semaine",
     "month": "30 prochains jours",
     "later": "Plus tard",
-    "done": "Terminé"
+    "done": "Terminé",
+    "review": "En attente de validation",
+    "cancelled": "Annulés"
   },
   "filters": {
     "programme": "Programme",
@@ -124,7 +138,8 @@
     "comingUp": "À venir",
     "nothingUrgent": "Rien en retard ni à rendre cette semaine",
     "nothingUrgentHint": "Vos prochaines échéances sont listées ci-dessous.",
-    "reportsDue30": "Rapports bailleurs ≤30 j"
+    "reportsDue30": "Rapports bailleurs ≤30 j",
+    "signoff": "En attente de votre validation"
   },
   "portfolio": {
     "title": "Vue du portefeuille",
@@ -176,7 +191,8 @@
       "deliverables": "Livrables",
       "updates": "Mises à jour",
       "reports": "Rapports bailleurs",
-      "team": "Équipe"
+      "team": "Équipe",
+      "history": "Historique"
     },
     "progress": "Avancement",
     "avgDeliverables": "moyenne des livrables",
@@ -199,7 +215,16 @@
     "team": "Équipe",
     "owns_one": "{{count}} élément",
     "owns_other": "{{count}} éléments",
-    "partners": "Institutions partenaires"
+    "partners": "Institutions partenaires",
+    "manage": "Gérer",
+    "editDetails": "Modifier les informations",
+    "changeStatus": "Changer le statut",
+    "changeLead": "Changer de responsable",
+    "statusNotice": {
+      "on_hold": "En pause depuis le {{date}}",
+      "cancelled": "Annulé le {{date}}",
+      "closed": "Clôturé le {{date}}"
+    }
   },
   "updates": {
     "post": "Publier une mise à jour",
@@ -245,7 +270,8 @@
       "report_due": "Rapport bailleur à rendre",
       "due_soon": "Bientôt dû",
       "stale": "Pas de mise à jour récente",
-      "assigned": "Assigné à vous"
+      "assigned": "Assigné à vous",
+      "signoff": "Validation requise"
     },
     "detail": {
       "escalation": "{{detail}} de retard : escaladé vers vous",
@@ -254,7 +280,8 @@
       "report_due": "{{detail}}",
       "due_soon": "{{detail}} : à rendre sous 7 jours",
       "stale": "Aucune mise à jour depuis plus de 30 jours",
-      "assigned": "{{detail}}"
+      "assigned": "{{detail}}",
+      "signoff": "{{detail}} : terminé, en attente de votre approbation"
     },
     "rules": "Règles : rappels à 30/14/7/1 jours · les éléments en retard notifient le responsable chaque jour · après 3 jours le chef de programme est alerté, après 7 jours la direction · les projets sans mise à jour depuis 30 jours sont signalés."
   },
@@ -350,5 +377,253 @@
   "notFound": {
     "title": "Cette page n’existe pas",
     "back": "Aller à Mon travail"
+  },
+  "dtype": {
+    "report": "Rapport",
+    "dataset": "Jeu de données",
+    "model": "Modèle",
+    "policy_brief": "Note politique",
+    "publication": "Publication",
+    "workshop": "Atelier / événement",
+    "training": "Formation / étudiants",
+    "software": "Logiciel / outil",
+    "other": "Autre"
+  },
+  "errors": {
+    "generic": "Une erreur s’est produite. Veuillez réessayer.",
+    "projectNotFound": "Ce projet n’existe plus.",
+    "itemNotFound": "Cet élément n’existe plus.",
+    "codeTaken": "Ce code est déjà utilisé. Choisissez-en un autre.",
+    "endBeforeStart": "La date de fin doit être après la date de début.",
+    "reasonRequired": "Indiquez une courte raison.",
+    "cannotRemoveLead": "Le chef de projet ne peut pas être retiré.",
+    "reassignToSelf": "Choisissez une autre personne.",
+    "sameDate": "Choisissez une autre date.",
+    "badUrl": "Les liens doivent commencer par https:// (ex. un lien SharePoint)."
+  },
+  "newProject": {
+    "title": "Nouveau projet",
+    "lede": "Créez un projet en quelques étapes. Un modèle propose un plan type ; tout reste modifiable.",
+    "notAllowed": "Vous ne pouvez pas créer de projets",
+    "notAllowedHint": "Les projets sont créés par les chefs de programme, la direction et les administrateurs.",
+    "step": {
+      "template": "Modèle",
+      "basics": "Informations",
+      "plan": "Plan",
+      "reports": "Rapports bailleurs",
+      "review": "Vérification"
+    },
+    "tpl": {
+      "blank": {
+        "name": "Projet vierge",
+        "desc": "Commencez vide et ajoutez vous-même lots et livrables."
+      },
+      "research": {
+        "name": "Projet de recherche",
+        "desc": "Projet de recherche financé type : lancement, recherche, diffusion, avec rapports technique + financier annuels."
+      },
+      "graduate": {
+        "name": "Cohorte de formation",
+        "desc": "Une promotion de doctorat ou master : admissions, cours, séjour de recherche, thèses et diplôme."
+      },
+      "event": {
+        "name": "Événement ou appel",
+        "desc": "Un atelier, un événement parallèle ou un appel à propositions, avec un rapport de clôture."
+      }
+    },
+    "tplCounts": "Lots : {{wps}} · Livrables : {{items}}",
+    "code": "Code",
+    "codeHint": "Court et unique, ex. AGRI-SAHEL. Non modifiable ensuite.",
+    "choose": "Choisir…",
+    "titleField": "Titre",
+    "summary": "Résumé",
+    "start": "Date de début",
+    "end": "Date de fin",
+    "budget": "Budget (EUR)",
+    "team": "Membres de l’équipe",
+    "teamHint": "Le responsable est ajouté automatiquement. L’équipe reste modifiable.",
+    "partnersHint": "Séparez par des virgules.",
+    "toContinue": "Pour continuer :",
+    "err": {
+      "code": "ajoutez un code",
+      "title": "ajoutez un titre",
+      "programme": "choisissez un programme",
+      "funder": "choisissez au moins un bailleur",
+      "wpTitle": "chaque lot doit avoir un code et un titre",
+      "itemTitle": "chaque livrable doit avoir un code et un titre",
+      "itemCodes": "les codes des livrables doivent être uniques",
+      "reportTitle": "chaque rapport doit avoir un titre"
+    },
+    "warn": {
+      "outside": "certaines échéances sont hors des dates du projet (surlignées)"
+    },
+    "addWp": "Ajouter un lot",
+    "addItem": "Ajouter un livrable",
+    "addReport": "Ajouter un rapport bailleur",
+    "addWpFirst": "Ajoutez d’abord un lot.",
+    "noWps": "Aucun lot pour l’instant.",
+    "noItems": "Aucun livrable pour l’instant.",
+    "noReports": "Aucun rapport bailleur pour l’instant.",
+    "items": "Livrables et jalons",
+    "planHint": "Astuce : cochez ◆ pour les jalons. Les responsables peuvent être changés plus tard, et des livrables ajoutés à tout moment.",
+    "reportsHint": "Les rapports bailleurs sont les échéances les plus importantes. Vérifiez-les avec le contrat.",
+    "reviewTitle": "Vérifier et créer",
+    "plan": "Plan",
+    "planSummary": "{{wps}} lots · {{items}} livrables ({{ms}} jalons) · {{reports}} rapports bailleurs",
+    "startsAs": "Démarre comme",
+    "startsPlanned": "Planifié : devient actif le {{date}}",
+    "startsActive": "Actif immédiatement",
+    "create": "Créer le projet"
+  },
+  "editProject": {
+    "title": "Modifier {{code}}",
+    "spent": "Dépensé à ce jour (EUR)",
+    "outside_one": "{{count}} échéance est hors des nouvelles dates. Vérifiez-la dans l’onglet Livrables.",
+    "outside_other": "{{count}} échéances sont hors des nouvelles dates. Vérifiez-les dans l’onglet Livrables.",
+    "note": "Le code du projet n’est pas modifiable. Le responsable et l’équipe se changent dans l’onglet Équipe."
+  },
+  "statusSheet": {
+    "sheetTitle": "Changer le statut : {{code}}",
+    "current": "Actuellement : {{status}}",
+    "do": {
+      "active": "Rendre actif / reprendre",
+      "on_hold": "Mettre en pause",
+      "closing": "Commencer la clôture",
+      "closed": "Clôturer le projet",
+      "cancelled": "Annuler le projet"
+    },
+    "explain": {
+      "active": "Échéances, rappels et alertes fonctionnent normalement.",
+      "on_hold": "Met le projet en pause (ex. financement retardé). Les alertes s’arrêtent ; rien n’est perdu. Reprise possible à tout moment.",
+      "closing": "Phase finale : derniers livrables et rapports finaux.",
+      "closed": "Tout est livré et rapporté. Le projet quitte le portefeuille mais reste dans les archives.",
+      "cancelled": "Arrête définitivement le projet. Rien n’est supprimé : le plan et l’historique sont conservés, mais les alertes s’arrêtent et il est masqué des vues par défaut."
+    },
+    "reason": "Raison (obligatoire)",
+    "reasonOptional": "Note (facultative)",
+    "reasonHint": "Affichée sur la page du projet et conservée dans l’historique.",
+    "ph": {
+      "on_hold": "ex. Deuxième tranche de financement retardée à mars",
+      "cancelled": "ex. Financement retiré par le bailleur",
+      "closed": "ex. Tous les livrables et rapports finaux acceptés"
+    },
+    "checklist": "Avant de clôturer",
+    "openItems_one": "{{count}} livrable ou rapport est encore ouvert.",
+    "openItems_other": "{{count}} livrables ou rapports sont encore ouverts.",
+    "finalOpen": "Le rapport final n’a pas encore été soumis."
+  },
+  "team": {
+    "add": "Ajouter un membre",
+    "addTitle": "Ajouter quelqu’un à {{code}}",
+    "noOne": "Toutes les personnes correspondantes sont déjà dans l’équipe.",
+    "remove": "Retirer du projet",
+    "removeTitle": "Retirer {{name}}",
+    "owns_one": "{{name}} est responsable de {{count}} élément ouvert :",
+    "owns_other": "{{name}} est responsable de {{count}} éléments ouverts :",
+    "ownsNothing": "{{name}} n’a aucun élément ouvert.",
+    "reassignTo": "Confier ses éléments à",
+    "reassignHint": "Tout ce dont cette personne est responsable passe à la personne choisie : rien ne reste sans responsable.",
+    "historyKept": "Ses mises à jour passées restent dans le projet, sous son nom.",
+    "changeLeadFirst": "Nommez d’abord un autre responsable, puis retirez cette personne.",
+    "wpLead": "responsable de lot",
+    "leadTitle": "Changer le responsable de {{code}}",
+    "leadNow": "Responsable actuel : {{name}}. Cette personne reste dans l’équipe.",
+    "makeLead": "Nommer responsable",
+    "onTeam": "dans l’équipe",
+    "actions": "Actions pour {{name}}"
+  },
+  "wp": {
+    "newTitle": "Nouveau lot de travail",
+    "editTitle": "Modifier {{code}}",
+    "delete": "Supprimer le lot",
+    "deleteTitle": "Supprimer {{code}} ?",
+    "hasItems_one": "Il contient {{count}} livrable. Choisissez ce qu’il devient.",
+    "hasItems_other": "Il contient {{count}} livrables. Choisissez ce qu’ils deviennent.",
+    "noItems": "Il ne contient aucun livrable.",
+    "whatItems": "Ses livrables",
+    "moveTo": "Déplacer vers {{code}} · {{title}}",
+    "cancelItems": "Les marquer comme annulés (conservés dans l’historique)"
+  },
+  "item": {
+    "owner": "Responsable",
+    "due": "Échéance",
+    "workPackage": "Lot de travail",
+    "type": "Type",
+    "submittedOn": "Soumis le",
+    "originallyDue": "Échéance initiale {{date}} · déplacée {{n}}×",
+    "reviewTitle": "Terminé : en attente de validation",
+    "reviewManager": "Vérifiez le travail et les preuves, puis approuvez ou renvoyez avec une note.",
+    "reviewOwner": "{{name}} va vérifier et valider.",
+    "blockedTitle": "Bloqué",
+    "blockedHint": "Quelque chose empêche d’avancer. Publiez une mise à jour expliquant ce qu’il faut.",
+    "cancelledTitle": "Annulé",
+    "cancelledHint": "N’est plus requis. Conservé pour mémoire et ne compte pas comme en retard.",
+    "readOnly": "Vous pouvez consulter cet élément. Seuls son responsable et les gestionnaires du projet peuvent le modifier.",
+    "start": "Commencer",
+    "finish": "Marquer comme terminé",
+    "markDone": "Marquer comme fait",
+    "markSubmitted": "Marquer comme soumis au bailleur",
+    "acceptedByFunder": "Accepté par le bailleur",
+    "approve": "Approuver (valider)",
+    "returnBtn": "Renvoyer avec une note",
+    "returnWhy": "Que reste-t-il à faire ?",
+    "returnHint": "Le responsable verra cette note dans l’historique.",
+    "unblock": "Débloquer",
+    "block": "Marquer bloqué",
+    "changeDue": "Changer l’échéance",
+    "currentDue": "Échéance actuelle",
+    "newDue": "Nouvelle échéance",
+    "extendWhy": "Raison",
+    "extendHint": "Conservée avec la date initiale. Les bailleurs posent souvent la question.",
+    "extendPh": "ex. Prolongation approuvée par le BMFTR le 12 nov.",
+    "afterEnd": "C’est après la date de fin du projet.",
+    "saveDue": "Enregistrer la date",
+    "extensions": "Changements d’échéance",
+    "approvedBy": "par {{name}} le {{date}}",
+    "evidence": "Preuves",
+    "noEvidence": "Aucun fichier lié pour l’instant.",
+    "evLabel": "Nom, ex. Rapport final v2",
+    "evUrl": "Lien",
+    "addEvidence": "Ajouter le lien",
+    "manage": "Gérer",
+    "editDetails": "Modifier",
+    "cancelItem": "Annuler l’élément",
+    "restore": "Restaurer",
+    "deleteTitle": "Supprimer définitivement ?",
+    "deleteHint": "Uniquement en cas d’erreur. S’il n’est plus requis, annulez-le plutôt pour le garder en mémoire.",
+    "cancelInstead": "L’annuler plutôt",
+    "deleteForever": "Supprimer définitivement",
+    "history": "Historique",
+    "newDeliverable": "Nouveau livrable",
+    "newReport": "Nouveau rapport bailleur",
+    "isMilestone": "C’est un jalon ◆",
+    "needWp": "Ajoutez d’abord un lot de travail (onglet Livrables).",
+    "reportPh": "ex. Rapport technique intermédiaire A2",
+    "dueEditNote": "Pour changer l’échéance, utilisez « Changer l’échéance » afin que le changement soit enregistré."
+  },
+  "history": {
+    "none": "Aucun changement enregistré.",
+    "note": "Chaque changement est enregistré avec son auteur et sa date. Cette liste n’est pas modifiable."
+  },
+  "activity": {
+    "project_created": "a créé le projet",
+    "project_edited": "a modifié les informations",
+    "status_changed": "a changé le statut",
+    "member_added": "a ajouté un membre",
+    "member_removed": "a retiré un membre",
+    "lead_changed": "a changé le responsable",
+    "wp_added": "a ajouté un lot",
+    "wp_edited": "a modifié un lot",
+    "wp_removed": "a supprimé un lot",
+    "item_added": "a ajouté",
+    "item_edited": "a modifié",
+    "item_removed": "a supprimé",
+    "item_status": "a mis à jour le statut",
+    "item_extended": "a changé une échéance",
+    "item_reassigned": "a réattribué",
+    "evidence_added": "a lié une preuve",
+    "evidence_removed": "a retiré une preuve",
+    "signoff_approved": "a validé",
+    "signoff_returned": "a renvoyé pour compléments"
   }
 }

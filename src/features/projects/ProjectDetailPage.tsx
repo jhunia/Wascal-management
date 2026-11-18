@@ -1,18 +1,27 @@
 /* ==========================================================================
    PROJECT DETAIL  (/projects/:projectId/:tab?)
    Header with the project's vital signs, then tabs:
-     overview · timeline · deliverables · updates · reports · team
+     overview · timeline · deliverables · updates · reports · team · history
+   "Manage" menu (leads, programme heads, executives, admins):
+     Edit details · Change status (on hold / cancel / close / resume) · Change lead
    Each tab's content is in ./tabs/. The tab is part of the URL so it can
    be linked/bookmarked (e.g. /projects/p-pv2h/timeline).
    ========================================================================== */
+import { useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, NotePencil, FilePdf } from '@phosphor-icons/react';
+import { ArrowLeft, CaretDown, Crown, FilePdf, NotePencil, PencilSimple, Swap } from '@phosphor-icons/react';
 import { useLookup, useProject } from '@/api/hooks';
+import { useAuth } from '@/auth/AuthContext';
 import { formatDate } from '@/lib/dates';
 import { projectHealth } from '@/lib/health';
+import { canManageProject, canPostUpdate } from '@/lib/permissions';
 import { useComposer } from '@/layout/Composer';
-import { Avatar, Button, ButtonLink, EmptyState, HealthBadge, PageHeader, Skeleton, Tag } from '@/ui';
+import { Avatar, Button, ButtonLink, EmptyState, HealthBadge, Menu, Notice, PageHeader, Skeleton, Tag } from '@/ui';
+import { EditProjectSheet } from './sheets/EditProjectSheet';
+import { StatusSheet } from './sheets/StatusSheet';
+import { ChangeLeadSheet } from './sheets/TeamSheets';
+import { HistoryTab } from './tabs/HistoryTab';
 import { OverviewTab } from './tabs/OverviewTab';
 import { TimelineTab } from './tabs/TimelineTab';
 import { DeliverablesTab } from './tabs/DeliverablesTab';
@@ -22,7 +31,7 @@ import { TeamTab } from './tabs/TeamTab';
 import { cx } from '@/lib/cx';
 import s from './ProjectDetailPage.module.css';
 
-const TABS = ['overview', 'timeline', 'deliverables', 'updates', 'reports', 'team'] as const;
+const TABS = ['overview', 'timeline', 'deliverables', 'updates', 'reports', 'team', 'history'] as const;
 type TabKey = (typeof TABS)[number];
 
 export function ProjectDetailPage() {
@@ -31,6 +40,8 @@ export function ProjectDetailPage() {
   const { data: p, isLoading } = useProject(projectId);
   const { person, funder, programme } = useLookup();
   const { openComposer } = useComposer();
+  const { user } = useAuth();
+  const [sheet, setSheet] = useState<null | 'edit' | 'status' | 'lead'>(null);
 
   if (isLoading) {
     return (
@@ -51,6 +62,8 @@ export function ProjectDetailPage() {
 
   const active: TabKey = (TABS as readonly string[]).includes(tab) ? (tab as TabKey) : 'overview';
   const lead = person(p.leadId);
+  const manage = canManageProject(user!, p);
+  const paused = p.status === 'on_hold' || p.status === 'cancelled' || p.status === 'closed';
 
   return (
     <>
@@ -71,12 +84,25 @@ export function ProjectDetailPage() {
         lede={p.summary}
         actions={
           <>
+            {manage && (
+              <Menu
+                label={t('project.manage')}
+                trigger={<Button icon={<CaretDown size={14} weight="bold" />}>{t('project.manage')}</Button>}
+                items={[
+                  { label: t('project.editDetails'), icon: <PencilSimple size={18} />, onSelect: () => setSheet('edit') },
+                  { label: t('project.changeStatus'), icon: <Swap size={18} />, onSelect: () => setSheet('status') },
+                  { label: t('project.changeLead'), icon: <Crown size={18} />, onSelect: () => setSheet('lead') },
+                ]}
+              />
+            )}
             <ButtonLink to={`/reports?project=${p.id}`} icon={<FilePdf size={18} />}>
               {t('project.statusReport')}
             </ButtonLink>
-            <Button variant="accent" icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer({ projectId: p.id })}>
-              {t('updates.post')}
-            </Button>
+            {canPostUpdate(user!, p) && !paused && (
+              <Button variant="accent" icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer({ projectId: p.id })}>
+                {t('updates.post')}
+              </Button>
+            )}
           </>
         }
       >
@@ -116,6 +142,20 @@ export function ProjectDetailPage() {
         </dl>
       </PageHeader>
 
+      {paused && (
+        <div className={s.statusNotice}>
+          <Notice tone={p.status === 'cancelled' ? 'danger' : p.status === 'closed' ? 'ok' : 'warn'} title={t(`project.statusNotice.${p.status}`, { date: p.statusChangedOn ? formatDate(p.statusChangedOn) : '' })}>
+            {p.statusReason && <>“{p.statusReason}”</>}
+            {manage && (
+              <>
+                {' '}
+                <button className={s.inlineLink} onClick={() => setSheet('status')}>{t('project.changeStatus')}</button>
+              </>
+            )}
+          </Notice>
+        </div>
+      )}
+
       <nav className={s.tabs} aria-label={t('project.sections')}>
         {TABS.map((k) => (
           <NavLink key={k} to={`/projects/${p.id}/${k}`} className={cx(s.tab, active === k && s.tabOn)} replace>
@@ -133,7 +173,12 @@ export function ProjectDetailPage() {
         {active === 'updates' && <UpdatesTab project={p} />}
         {active === 'reports' && <ReportsTab project={p} />}
         {active === 'team' && <TeamTab project={p} />}
+        {active === 'history' && <HistoryTab project={p} />}
       </div>
+
+      {sheet === 'edit' && <EditProjectSheet project={p} onClose={() => setSheet(null)} />}
+      {sheet === 'status' && <StatusSheet project={p} onClose={() => setSheet(null)} />}
+      {sheet === 'lead' && <ChangeLeadSheet project={p} onClose={() => setSheet(null)} />}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Icon } from '@phosphor-icons/react';
-import { ArrowFatLinesUp, BellSimpleSlash, Checks, Clock, FileText, Heartbeat, Hourglass, UserPlus, WarningOctagon } from '@phosphor-icons/react';
+import { ArrowFatLinesUp, BellSimpleSlash, Checks, Clock, FileText, Heartbeat, Hourglass, SealCheck, UserPlus, WarningOctagon } from '@phosphor-icons/react';
 import type { Alert } from '@/types/domain';
 import { useAlerts, useMarkAlertsRead } from '@/api/hooks';
 import { formatShort } from '@/lib/dates';
@@ -22,6 +22,7 @@ const ICON: Record<Alert['kind'], Icon> = {
   due_soon: Clock,
   stale: Hourglass,
   assigned: UserPlus,
+  signoff: SealCheck,
 };
 
 export function AlertsPage() {

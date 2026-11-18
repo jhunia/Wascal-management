@@ -30,6 +30,7 @@
 .at_risk { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
 .off_track { --tone: var(--c-risk); --soft: var(--c-risk-soft); }
 .not_started { --tone: var(--c-idle); --soft: var(--c-idle-soft); }
+.inactive { --tone: var(--c-idle); --soft: var(--c-idle-soft); }
 
 /* ---- StatusPill --------------------------------------------------------- */
 .pill {
@@ -47,6 +48,8 @@
 .st_submitted { --bg: var(--c-ochre-soft); --fg: var(--c-ochre-ink); }
 .st_done { --bg: var(--c-ok-soft); --fg: var(--c-ok); }
 .st_blocked { --bg: var(--c-risk-soft); --fg: var(--c-risk); }
+.st_review { --bg: var(--c-brand); --fg: #fff; }
+.st_cancelled { --bg: transparent; --fg: var(--c-ink-3); text-decoration: line-through; }
 
 /* ---- DueChip ------------------------------------------------------------ */
 .due {

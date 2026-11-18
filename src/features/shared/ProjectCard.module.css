@@ -23,6 +23,7 @@
 .card[data-health='off_track'] { --stripe: var(--c-risk); }
 .card[data-health='at_risk'] { --stripe: var(--c-warn); }
 .card[data-health='on_track'] { --stripe: var(--c-ok); }
+.card[data-health='inactive'] { --stripe: var(--c-idle); opacity: 0.75; }
 .card:hover {
   text-decoration: none;
   border-color: var(--c-line-strong);

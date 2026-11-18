@@ -1,9 +1,10 @@
 /* ==========================================================================
    DEADLINE LEDGER: the list of dated items, grouped into
-   "Overdue / This week / Next 30 days / Later". Used by My Work, the
-   calendar's agenda view and the project Deliverables tab.
+   "Overdue / This week / Next 30 days / Later / Awaiting sign-off / Done /
+   Cancelled". Used by My Work, the calendar's agenda view and the project
+   Deliverables tab. Clicking a row opens the item panel
+   (src/features/projects/sheets/ItemSheet.tsx).
    ========================================================================== */
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FileText, Flag, Package, NotePencil } from '@phosphor-icons/react';
 import type { DeadlineItem } from '@/types/domain';
@@ -11,12 +12,15 @@ import { daysUntil, formatShort } from '@/lib/dates';
 import { isItemOpen } from '@/lib/health';
 import { useLookup } from '@/api/hooks';
 import { useComposer } from '@/layout/Composer';
+import { useItemPanel } from '@/layout/ItemPanel';
 import { Avatar, DueChip, StatusPill, Tag } from '@/ui';
 import s from './DeadlineLedger.module.css';
 
-export type Bucket = 'overdue' | 'week' | 'month' | 'later' | 'done';
+export type Bucket = 'overdue' | 'week' | 'month' | 'later' | 'review' | 'done' | 'cancelled';
 
 export function bucketOf(item: DeadlineItem): Bucket {
+  if (item.status === 'review') return 'review';
+  if (item.status === 'cancelled') return 'cancelled';
   if (!isItemOpen(item.status)) return 'done';
   const d = daysUntil(item.due);
   if (d < 0) return 'overdue';
@@ -31,15 +35,16 @@ export function DeadlineRow({ item, showProject = true }: { item: DeadlineItem; 
   const { t } = useTranslation();
   const { person } = useLookup();
   const { openComposer } = useComposer();
+  const { openItem } = useItemPanel();
   const Icon = KIND_ICON[item.kind];
   const done = !isItemOpen(item.status);
   return (
     <li className={s.row} data-done={done || undefined}>
       <DueChip due={item.due} done={done} showDate={false} />
       <div className={s.what}>
-        <Link to={`/projects/${item.projectId}/deliverables`} className={s.title}>
+        <button className={s.title} onClick={() => openItem({ projectId: item.projectId, itemId: item.id })}>
           <span className={s.code}>{item.code}</span> {item.title}
-        </Link>
+        </button>
         <div className={s.meta}>
           {showProject && <Tag>{item.projectCode}</Tag>}
           <span className={s.kind}>

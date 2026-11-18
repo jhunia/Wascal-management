@@ -14,7 +14,7 @@ An internal web app for WASCAL that tracks projects, deliverables, milestones an
 4. [How a screen gets its data](#4-how-a-screen-gets-its-data)
 5. [Screens → files](#5-screens--files)
 6. [The design system (colours, fonts, components)](#6-the-design-system)
-7. [Business rules: health and alerts](#7-business-rules-health-and-alerts)
+7. [Business rules: health and alerts](#7-business-rules-health-and-alerts) · [7b. Project lifecycle](#7b-project-lifecycle-how-projects-are-created-changed-and-closed)
 8. [Translations (English / French)](#8-translations-english--french)
 9. [Mock data](#9-mock-data)
 10. [How to… (common changes, step by step)](#10-how-to-common-changes-step-by-step)
@@ -99,18 +99,29 @@ WASCAL-tracker/
     │   ├── Surface.tsx      PageHeader (deep-blue banner), Card, Stat tile, EmptyState, Skeleton loaders, Tag
     │   ├── Bits.tsx         Avatar, AvatarStack, ProgressBar (with time marker), Segmented switch
     │   ├── Sheet.tsx        Slide-in panel (right on laptop, bottom sheet on phone)
-    │   └── Field.tsx        Form field wrapper + TextInput, TextArea, Select, FilterSelect
+    │   ├── Field.tsx        Form field wrapper + TextInput, TextArea, Select, FilterSelect
+    │   └── Extras.tsx       Menu (⋯ / "Manage" dropdowns), ChipPicker (pick several), Notice (coloured message)
     │
     ├── layout/
     │   ├── AppShell.tsx     The frame: white sidebar with WASCAL logo (laptop), top bar, bottom tab bar + "More" (phone)
     │   ├── nav.ts           ★ Menu items: label, icon, URL, who can see it, shown on phone?
-    │   └── Composer.tsx     Lets any screen open the "Post update" sheet: useComposer().openComposer()
+    │   ├── Composer.tsx     Lets any screen open the "Post update" sheet: useComposer().openComposer()
+    │   └── ItemPanel.tsx    Lets any screen open a deliverable/report: useItemPanel().openItem() / newItem()
     │
     ├── features/            ★ THE SCREENS, one folder per area
     │   ├── auth/            Sign-in screen
     │   ├── mywork/          My Work (home)
     │   ├── portfolio/       Portfolio dashboard (management view)
-    │   ├── projects/        Projects list, Project detail, Gantt, and tabs/ (one file per tab)
+    │   ├── projects/        Projects list, Project detail, Gantt, and:
+    │   │   ├── tabs/                 one file per project tab (Overview … Team, History)
+    │   │   ├── new/                  ★ New project wizard + templates.ts (pre-filled plans)
+    │   │   └── sheets/               ★ the slide-in panels that CHANGE a project:
+    │   │       ├── ItemSheet.tsx         a deliverable/report: status, sign-off, due date, evidence, edit, delete
+    │   │       ├── StatusSheet.tsx       on hold / cancel / close / resume (+ allowed transitions)
+    │   │       ├── EditProjectSheet.tsx  title, dates, funders, budget…
+    │   │       ├── TeamSheets.tsx        add member, remove member (with reassignment), change lead
+    │   │       ├── WorkPackageSheet.tsx  add / edit / delete a work package
+    │   │       └── HistoryList.tsx       "who changed what, when" list
     │   ├── calendar/        Deadlines calendar
     │   ├── alerts/          Alerts centre
     │   ├── reports/         Printable project status report + portfolio summary + CSV export
@@ -125,8 +136,9 @@ WASCAL-tracker/
     │
     ├── api/                 ★ DATA LAYER: the only place screens get data from
     │   ├── hooks.ts         useProjects(), useProject(id), useDeadlines(), useAlerts(), usePostUpdate()…
-    │   ├── endpoints.ts     The functions behind the hooks. TODAY: read mock data. LATER: call the server.
-    │   └── db.ts            Fake in-browser database (mock data + your saved changes). Deleted later.
+    │   ├── endpoints.ts     Reading functions (projects, deadlines, alerts…). TODAY: mock data. LATER: the server.
+    │   ├── lifecycle.ts     ★ Changing functions: create/edit project, status, team, plan, sign-off, extensions…
+    │   └── db.ts            Fake in-browser database (mock data + your saved changes + history). Deleted later.
     │
     ├── mocks/               FAKE DATA (deleted when the backend exists)
     │   ├── projects.ts      11 WASCAL-style projects with work packages, deliverables, reports
@@ -136,6 +148,7 @@ WASCAL-tracker/
     │
     ├── lib/                 PLAIN HELPER FUNCTIONS (no UI)
     │   ├── health.ts        ★ Health rules (green/amber/red), progress, budget burn, deadline lists
+    │   ├── permissions.ts   ★ Who may do what (create projects, manage, sign off, see budgets…)
     │   ├── dates.ts         Days-until, "in 5 days", date formats, urgency buckets
     │   └── cx.ts            cx() to join class names, money() "€1.2M", initials() "AO"
     │
@@ -186,16 +199,19 @@ WASCAL-tracker/
 | Screen | URL | Main file | What's on it |
 |---|---|---|---|
 | Sign-in | `/sign-in` | `features/auth/SignInPage.tsx` | Email box (only `@wascal.org`), demo personas, EN/FR switch |
-| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Greeting, 4 clickable tiles, my deadlines grouped by urgency, my projects, latest updates |
+| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Greeting + summary, **Waiting for your sign-off** (leads), Needs your attention, Coming up, my projects, latest updates |
 | Portfolio | `/portfolio` | `features/portfolio/DashboardPage.tsx` | Health tiles, filters, **deadline radar** (`shared/DeadlineStrip.tsx`), health board table, by programme / by country |
-| Projects | `/projects` | `features/projects/ProjectsPage.tsx` | Search, filters, status tabs, grid of `ProjectCard`s |
-| Project detail | `/projects/:id/:tab` | `features/projects/ProjectDetailPage.tsx` | Header + tabs. Each tab is a file in `features/projects/tabs/` |
+| Projects | `/projects` | `features/projects/ProjectsPage.tsx` | Search, filters, status tabs (cancelled/closed hidden under "All current"), **New project** button |
+| New project | `/projects/new` | `features/projects/new/NewProjectPage.tsx` | 5-step wizard: template → basics → plan → funder reports → review |
+| Project detail | `/projects/:id/:tab` | `features/projects/ProjectDetailPage.tsx` | Header with **Manage** menu (edit details, change status, change lead), status notice if on hold/cancelled/closed, then tabs (one file each in `features/projects/tabs/`) |
 | ↳ Overview | `…/overview` | `tabs/OverviewTab.tsx` | Progress / time / budget / overdue tiles, what's next, work packages, latest news |
 | ↳ Timeline | `…/timeline` | `tabs/TimelineTab.tsx` → `Gantt.tsx` | Gantt chart of work packages with deliverable/milestone/report markers |
-| ↳ Deliverables | `…/deliverables` | `tabs/DeliverablesTab.tsx` | Every dated item, filter by work package |
+| ↳ Deliverables | `…/deliverables` | `tabs/DeliverablesTab.tsx` | Work packages (add/edit/delete) + every deliverable/milestone/report; add new ones |
 | ↳ Updates | `…/updates` | `tabs/UpdatesTab.tsx` | Progress diary (newest first) |
-| ↳ Funder reports | `…/reports` | `tabs/ReportsTab.tsx` | Technical/financial/final reports due to funders |
-| ↳ Team | `…/team` | `tabs/TeamTab.tsx` | Staff, partners, countries |
+| ↳ Funder reports | `…/reports` | `tabs/ReportsTab.tsx` | Technical/financial/final reports due to funders; add reports |
+| ↳ Team | `…/team` | `tabs/TeamTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries |
+| ↳ History | `…/history` | `tabs/HistoryTab.tsx` | Every change: who, what, when (audit trail) |
+| Item panel | (sheet, any page) | `features/projects/sheets/ItemSheet.tsx` | Opens when you click any deliverable/report row |
 | Calendar | `/calendar` | `features/calendar/CalendarPage.tsx` | Month grid (laptop) / agenda list (phone) |
 | Alerts | `/alerts` | `features/alerts/AlertsPage.tsx` | Escalations, overdue, reports due, due soon, stale projects |
 | Reports | `/reports?kind=…&project=…` | `features/reports/ReportsPage.tsx` | Printable status report or portfolio summary; Print/PDF; CSV |
@@ -293,6 +309,53 @@ Generated from the data (the backend will run the same rules nightly):
 
 ---
 
+## 7b. Project lifecycle: how projects are created, changed and closed
+
+All changes go through `src/api/lifecycle.ts` and are recorded in the project's **History** tab.
+
+### Who can do what: `src/lib/permissions.ts`
+| Action | Who |
+|---|---|
+| Create a project | Admins, executives, programme heads (`canCreateProject`) |
+| Edit details, change status, change team/lead, edit the plan, change due dates, sign off | The project lead + admins, executives, programme heads (`canManageProject`) |
+| Start / finish / block an item, add evidence, post progress | The item's owner + the managers above (`canWorkOnItem`) |
+| Post updates on a project | Team members + managers (`canPostUpdate`) |
+
+⚠️ In the browser these only hide buttons. The real backend must check the same rules.
+
+### Project statuses (`StatusSheet.tsx → NEXT`)
+```
+planned → active → closing → closed
+   │        │  ↑      ↑
+   │        ▼  │      │
+   └──→ on_hold ──────┘          any of these → cancelled  (and cancelled/closed → active to reinstate)
+```
+- **On hold / Cancelled / Closed** need a reason, shown on the project page.
+- These projects are **inactive**: grey health, no alerts, left out of My Work, the calendar and the portfolio totals. Nothing is deleted.
+- The **Projects** page hides cancelled and closed projects under "All current". Their own chips show them.
+
+### Item statuses (deliverables, milestones, funder reports)
+```
+not_started → in_progress → review (owner finished) → done (lead signed off)
+                   ↕                 └→ returned with a note → in_progress
+                blocked
+funder reports: … → submitted (sent to funder) → done (accepted)
+any → cancelled (kept for the record, never "late")
+```
+- An owner who finishes (or posts an update at 100%) sends the item to **review**. The lead sees it under **Waiting for your sign-off** on My Work and gets a "Sign-off needed" alert.
+- Managers who finish their own items skip review.
+
+### Due-date changes (extensions)
+"Change due date" in the item panel keeps the **original date**, the **reason** and **who approved it**. The item then shows "Originally due … · moved 1×". Editing an item never changes its date silently.
+
+### Team changes
+Removing someone lists everything they own (items and work packages they lead) and hands it to a person you choose, so nothing is left without an owner. Their past updates stay under their name. The lead can't be removed; change the lead first.
+
+### Templates for new projects: `features/projects/new/templates.ts`
+Blank · Research project · Graduate programme cohort · Event or call. Dates are worked out from the project's start/end. Annual technical + financial reports are added 3 months after each project year, plus final reports.
+
+---
+
 ## 8. Translations (English / French)
 
 All interface text lives in **`src/i18n/en.json`** and **`src/i18n/fr.json`**, under the **same keys**.
@@ -312,6 +375,8 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 
 - **Projects** (`mocks/projects.ts`): real WASCAL programme and project names (DAS-Clim, NIGERIA4H2, PV2H, COINS, DecLaRe, iGST-WA, IMP-EGH, WISE, CICLES-TIX, COP31, H2-Sahel). **All dates, budgets, people and deliverables are invented.**
 - **Dates are relative to today**: `D(-10)` means 10 days ago and `D(14)` means in two weeks. So the demo always has live, overdue and upcoming items, whatever day you open it.
+- **Your changes are saved in this browser.** The first time you create or change something, the whole project list is copied into localStorage (`wascal-tracker:db:v2`) and used from then on, so its dates stop moving. **Settings → Reset demo data** goes back to the fresh mock data.
+- One WISE-2026 milestone starts as **Awaiting sign-off**, so the sign-off flow is visible straight away when signed in as Dr. Ama Owusu.
 - **People** (`mocks/people.ts`) are fictional. The default persona is *Dr. Ama Owusu* (Programme Head). If you sign in with an unknown `@wascal.org` email, you get Ama's data under your own name.
 
 ---
@@ -367,6 +432,15 @@ Edit `src/layout/nav.ts`. `mobile: true` puts it in the phone bottom bar (keep i
 ### Add a mock project
 Copy one of the functions in `src/mocks/projects.ts` (e.g. `declare()`), change the values, and add it to the list in `buildProjects()` at the bottom.
 
+### Change who can do what
+Edit the functions in `src/lib/permissions.ts`. Every button that changes something asks one of them first, so one edit changes the whole app.
+
+### Change which status can follow which
+Edit `NEXT` (allowed next statuses) and `NEEDS_REASON` at the top of `features/projects/sheets/StatusSheet.tsx`, and the explanations under `statusSheet` in the translation files.
+
+### Add or change a project template
+Edit `TEMPLATES` in `features/projects/new/templates.ts` (work packages, deliverables, report pattern). Add its name and description under `newProject.tpl.<id>` in `en.json` and `fr.json`.
+
 ### Change the health rules or alert rules
 Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts → getAlerts()`. Lead-time chips in Settings: `LEAD_OPTIONS` in `SettingsPage.tsx`.
 
@@ -384,7 +458,7 @@ Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts �
 
 The frontend was built so the backend swap touches **two places**:
 
-**1. Data: `src/api/endpoints.ts`.** Replace each function body with a real HTTP call. The function names and return types stay the same:
+**1. Data: `src/api/endpoints.ts` (reading) and `src/api/lifecycle.ts` (changing).** Replace each function body with a real HTTP call. The function names and return types stay the same. The lifecycle functions map to REST calls such as `POST /projects`, `PATCH /projects/:id`, `POST /projects/:id/status`, `POST /projects/:id/members`, `DELETE /projects/:id/members/:personId?reassignTo=…`, `POST /items/:id/status`, `POST /items/:id/extensions` and `GET /projects/:id/activity`. Errors should come back with the same codes as `LifecycleError` (e.g. `codeTaken`), so the screens show the right message:
 ```ts
 const API = import.meta.env.VITE_API_URL; // e.g. https://tracker-api.wascal.org
 

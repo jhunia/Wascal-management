@@ -20,10 +20,16 @@
 .group[data-bucket='overdue'] .groupHead {
   color: var(--c-risk);
 }
+.group[data-bucket='review'] .groupHead {
+  color: var(--c-brand);
+}
 .group[data-bucket='week'] .groupHead {
   color: var(--c-ochre-ink);
 }
-:root[data-theme='dark'] .group[data-bucket='week'] .groupHead {
+:root[data-theme='dark'] .group[data-bucket='review'] .groupHead {
+  color: var(--c-brand);
+}
+.group[data-bucket='week'] .groupHead {
   color: var(--c-ochre);
 }
 .rows {
@@ -60,6 +66,11 @@
 }
 .title {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
   color: var(--c-ink);
   font-weight: 600;
   line-height: 1.35;

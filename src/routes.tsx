@@ -11,6 +11,7 @@ import { MyWorkPage } from '@/features/mywork/MyWorkPage';
 import { DashboardPage } from '@/features/portfolio/DashboardPage';
 import { ProjectsPage } from '@/features/projects/ProjectsPage';
 import { ProjectDetailPage } from '@/features/projects/ProjectDetailPage';
+import { NewProjectPage } from '@/features/projects/new/NewProjectPage';
 import { CalendarPage } from '@/features/calendar/CalendarPage';
 import { AlertsPage } from '@/features/alerts/AlertsPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
       { path: 'my-work', element: <MyWorkPage /> },
       { path: 'portfolio', element: <DashboardPage /> },
       { path: 'projects', element: <ProjectsPage /> },
+      { path: 'projects/new', element: <NewProjectPage /> },
       { path: 'projects/:projectId', element: <ProjectDetailPage /> },
       { path: 'projects/:projectId/:tab', element: <ProjectDetailPage /> },
       { path: 'calendar', element: <CalendarPage /> },

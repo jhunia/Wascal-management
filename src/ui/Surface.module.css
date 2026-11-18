@@ -116,12 +116,14 @@
   padding: var(--s-3) var(--s-5);
   border-bottom: 1px solid var(--c-line);
   min-height: 56px;
+  flex-wrap: wrap;
 }
 .cardTitleWrap {
   display: flex;
   align-items: baseline;
   gap: var(--s-2);
   min-width: 0;
+  margin-right: auto; /* actions wrap under the title on narrow screens */
 }
 .cardTitle {
   font-size: 1rem;

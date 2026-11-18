@@ -28,7 +28,14 @@
     "optional": "Optional",
     "search": "Search",
     "seeAll": "See all",
-    "nothing": "Nothing here."
+    "nothing": "Nothing here.",
+    "add": "Add",
+    "back": "Back",
+    "delete": "Delete",
+    "loading": "Loading…",
+    "next": "Next",
+    "remove": "Remove",
+    "save": "Save changes"
   },
   "auth": {
     "headline": "Every deliverable. Every deadline. One place.",
@@ -65,21 +72,26 @@
     "on_track": "On track",
     "at_risk": "At risk",
     "off_track": "Off track",
-    "not_started": "Not started"
+    "not_started": "Not started",
+    "inactive": "Inactive"
   },
   "status": {
     "not_started": "Not started",
     "in_progress": "In progress",
     "submitted": "Submitted",
     "done": "Done",
-    "blocked": "Blocked"
+    "blocked": "Blocked",
+    "review": "Awaiting sign-off",
+    "cancelled": "Cancelled"
   },
   "projectStatus": {
-    "all": "All",
+    "all": "All current",
     "planned": "Planned",
     "active": "Active",
     "closing": "Closing",
-    "closed": "Closed"
+    "closed": "Closed",
+    "on_hold": "On hold",
+    "cancelled": "Cancelled"
   },
   "reportKind": {
     "technical": "Technical report",
@@ -96,7 +108,9 @@
     "week": "This week",
     "month": "Next 30 days",
     "later": "Later",
-    "done": "Done"
+    "done": "Done",
+    "review": "Awaiting sign-off",
+    "cancelled": "Cancelled"
   },
   "filters": {
     "programme": "Programme",
@@ -124,7 +138,8 @@
     "comingUp": "Coming up",
     "nothingUrgent": "Nothing overdue or due this week",
     "nothingUrgentHint": "Your next deadlines are listed below.",
-    "reportsDue30": "Funder reports due ≤30 days"
+    "reportsDue30": "Funder reports due ≤30 days",
+    "signoff": "Waiting for your sign-off"
   },
   "portfolio": {
     "title": "Portfolio overview",
@@ -176,7 +191,8 @@
       "deliverables": "Deliverables",
       "updates": "Updates",
       "reports": "Funder reports",
-      "team": "Team"
+      "team": "Team",
+      "history": "History"
     },
     "progress": "Progress",
     "avgDeliverables": "average of deliverables",
@@ -199,7 +215,16 @@
     "team": "Team",
     "owns_one": "{{count}} item",
     "owns_other": "{{count}} items",
-    "partners": "Partner institutions"
+    "partners": "Partner institutions",
+    "manage": "Manage",
+    "editDetails": "Edit details",
+    "changeStatus": "Change status",
+    "changeLead": "Change lead",
+    "statusNotice": {
+      "on_hold": "On hold since {{date}}",
+      "cancelled": "Cancelled on {{date}}",
+      "closed": "Closed on {{date}}"
+    }
   },
   "updates": {
     "post": "Post update",
@@ -245,7 +270,8 @@
       "report_due": "Funder report due",
       "due_soon": "Due soon",
       "stale": "No recent update",
-      "assigned": "Assigned to you"
+      "assigned": "Assigned to you",
+      "signoff": "Sign-off needed"
     },
     "detail": {
       "escalation": "{{detail}} overdue: escalated to you",
@@ -254,7 +280,8 @@
       "report_due": "{{detail}}",
       "due_soon": "{{detail}}: due within 7 days",
       "stale": "No progress update for over 30 days",
-      "assigned": "{{detail}}"
+      "assigned": "{{detail}}",
+      "signoff": "{{detail}}: finished, waiting for your approval"
     },
     "rules": "Rules: reminders at 30/14/7/1 days · overdue items notify the owner daily · after 3 days the programme head is alerted, after 7 days management · projects with no update for 30 days are flagged."
   },
@@ -350,5 +377,253 @@
   "notFound": {
     "title": "This page doesn't exist",
     "back": "Go to My Work"
+  },
+  "dtype": {
+    "report": "Report",
+    "dataset": "Dataset",
+    "model": "Model",
+    "policy_brief": "Policy brief",
+    "publication": "Publication",
+    "workshop": "Workshop / event",
+    "training": "Training / students",
+    "software": "Software / tool",
+    "other": "Other"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "projectNotFound": "This project no longer exists.",
+    "itemNotFound": "This item no longer exists.",
+    "codeTaken": "That code is already used. Pick another one.",
+    "endBeforeStart": "The end date must be after the start date.",
+    "reasonRequired": "Please give a short reason.",
+    "cannotRemoveLead": "The project lead can't be removed.",
+    "reassignToSelf": "Pick someone else to take over.",
+    "sameDate": "Pick a different date.",
+    "badUrl": "Links must start with https:// (e.g. a SharePoint link)."
+  },
+  "newProject": {
+    "title": "New project",
+    "lede": "Set up a project in a few steps. A template fills in a typical plan; you can change everything.",
+    "notAllowed": "You can't create projects",
+    "notAllowedHint": "Projects are created by programme heads, executives and administrators.",
+    "step": {
+      "template": "Template",
+      "basics": "Basics",
+      "plan": "Plan",
+      "reports": "Funder reports",
+      "review": "Review"
+    },
+    "tpl": {
+      "blank": {
+        "name": "Blank project",
+        "desc": "Start empty and add work packages and deliverables yourself."
+      },
+      "research": {
+        "name": "Research project",
+        "desc": "Typical funded research project: inception, research, dissemination, with annual technical + financial reports."
+      },
+      "graduate": {
+        "name": "Graduate programme cohort",
+        "desc": "A doctoral or master's intake: admissions, coursework, research stay, theses and graduation."
+      },
+      "event": {
+        "name": "Event or call",
+        "desc": "A workshop, conference side event or call for proposals, with a closure report."
+      }
+    },
+    "tplCounts": "Work packages: {{wps}} · Deliverables: {{items}}",
+    "code": "Code",
+    "codeHint": "Short and unique, e.g. AGRI-SAHEL. Can't be changed later.",
+    "choose": "Choose…",
+    "titleField": "Title",
+    "summary": "Short summary",
+    "start": "Start date",
+    "end": "End date",
+    "budget": "Budget (EUR)",
+    "team": "Team members",
+    "teamHint": "The lead is added automatically. You can change the team later.",
+    "partnersHint": "Separate with commas.",
+    "toContinue": "To continue:",
+    "err": {
+      "code": "add a code",
+      "title": "add a title",
+      "programme": "choose a programme",
+      "funder": "choose at least one funder",
+      "wpTitle": "every work package needs a code and title",
+      "itemTitle": "every deliverable needs a code and title",
+      "itemCodes": "deliverable codes must be unique",
+      "reportTitle": "every report needs a title"
+    },
+    "warn": {
+      "outside": "some due dates fall outside the project dates (highlighted)"
+    },
+    "addWp": "Add work package",
+    "addItem": "Add deliverable",
+    "addReport": "Add funder report",
+    "addWpFirst": "Add a work package first.",
+    "noWps": "No work packages yet.",
+    "noItems": "No deliverables yet.",
+    "noReports": "No funder reports yet.",
+    "items": "Deliverables & milestones",
+    "planHint": "Tip: tick ◆ for milestones. Owners can be changed later, and new deliverables can be added at any time.",
+    "reportsHint": "Funder reports are the most important deadlines. Check them against the contract.",
+    "reviewTitle": "Check and create",
+    "plan": "Plan",
+    "planSummary": "{{wps}} work packages · {{items}} deliverables ({{ms}} milestones) · {{reports}} funder reports",
+    "startsAs": "Starts as",
+    "startsPlanned": "Planned: becomes active on {{date}}",
+    "startsActive": "Active straight away",
+    "create": "Create project"
+  },
+  "editProject": {
+    "title": "Edit {{code}}",
+    "spent": "Spent so far (EUR)",
+    "outside_one": "{{count}} deadline falls outside the new dates. Check it on the Deliverables tab.",
+    "outside_other": "{{count}} deadlines fall outside the new dates. Check them on the Deliverables tab.",
+    "note": "The project code can't be changed. The lead and team are changed on the Team tab."
+  },
+  "statusSheet": {
+    "sheetTitle": "Change status: {{code}}",
+    "current": "Currently: {{status}}",
+    "do": {
+      "active": "Make active / resume",
+      "on_hold": "Put on hold",
+      "closing": "Start closing",
+      "closed": "Close project",
+      "cancelled": "Cancel project"
+    },
+    "explain": {
+      "active": "Deadlines, reminders and alerts run normally.",
+      "on_hold": "Pauses the project (e.g. funding delayed). Alerts stop; nothing is lost. You can resume at any time.",
+      "closing": "Final phase: wrapping up the last deliverables and the final reports.",
+      "closed": "Everything is delivered and reported. The project leaves the portfolio but stays in the records.",
+      "cancelled": "Stops the project for good. Nothing is deleted: the plan and history are kept, but alerts stop and it's hidden from the default views."
+    },
+    "reason": "Reason (required)",
+    "reasonOptional": "Note (optional)",
+    "reasonHint": "Shown on the project page and kept in the history.",
+    "ph": {
+      "on_hold": "e.g. Second funding tranche delayed until March",
+      "cancelled": "e.g. Funding withdrawn by the donor",
+      "closed": "e.g. All deliverables and final reports accepted"
+    },
+    "checklist": "Before closing",
+    "openItems_one": "{{count}} deliverable or report is still open.",
+    "openItems_other": "{{count}} deliverables or reports are still open.",
+    "finalOpen": "The final report has not been submitted yet."
+  },
+  "team": {
+    "add": "Add member",
+    "addTitle": "Add someone to {{code}}",
+    "noOne": "Everyone matching is already on the team.",
+    "remove": "Remove from project",
+    "removeTitle": "Remove {{name}}",
+    "owns_one": "{{name}} owns {{count}} open item:",
+    "owns_other": "{{name}} owns {{count}} open items:",
+    "ownsNothing": "{{name}} owns no open items.",
+    "reassignTo": "Hand their items over to",
+    "reassignHint": "Everything they own moves to this person, so nothing is left without an owner.",
+    "historyKept": "Their past updates stay in the project, under their name.",
+    "changeLeadFirst": "Make someone else the lead first, then remove this person.",
+    "wpLead": "work package lead",
+    "leadTitle": "Change the lead of {{code}}",
+    "leadNow": "Current lead: {{name}}. They stay on the team.",
+    "makeLead": "Make project lead",
+    "onTeam": "on the team",
+    "actions": "Actions for {{name}}"
+  },
+  "wp": {
+    "newTitle": "New work package",
+    "editTitle": "Edit {{code}}",
+    "delete": "Delete work package",
+    "deleteTitle": "Delete {{code}}?",
+    "hasItems_one": "It has {{count}} deliverable. Choose what happens to it.",
+    "hasItems_other": "It has {{count}} deliverables. Choose what happens to them.",
+    "noItems": "It has no deliverables.",
+    "whatItems": "Its deliverables",
+    "moveTo": "Move to {{code}} · {{title}}",
+    "cancelItems": "Mark them as cancelled (kept in history)"
+  },
+  "item": {
+    "owner": "Owner",
+    "due": "Due date",
+    "workPackage": "Work package",
+    "type": "Type",
+    "submittedOn": "Submitted on",
+    "originallyDue": "Originally due {{date}} · moved {{n}}×",
+    "reviewTitle": "Finished: waiting for sign-off",
+    "reviewManager": "Check the work and evidence, then approve it or return it with a note.",
+    "reviewOwner": "{{name}} will check it and sign it off.",
+    "blockedTitle": "Blocked",
+    "blockedHint": "Something is stopping progress. Post an update explaining what's needed.",
+    "cancelledTitle": "Cancelled",
+    "cancelledHint": "No longer required. It's kept for the record and doesn't count as late.",
+    "readOnly": "You can view this item. Only its owner and the project's managers can change it.",
+    "start": "Start work",
+    "finish": "Mark as finished",
+    "markDone": "Mark as done",
+    "markSubmitted": "Mark as submitted to funder",
+    "acceptedByFunder": "Accepted by funder",
+    "approve": "Approve (sign off)",
+    "returnBtn": "Return with note",
+    "returnWhy": "What still needs doing?",
+    "returnHint": "The owner sees this note in the history.",
+    "unblock": "Unblock",
+    "block": "Mark blocked",
+    "changeDue": "Change due date",
+    "currentDue": "Current due date",
+    "newDue": "New due date",
+    "extendWhy": "Reason",
+    "extendHint": "Kept with the original date. Funders often ask about changes.",
+    "extendPh": "e.g. Extension approved by BMFTR on 12 Nov",
+    "afterEnd": "This is after the project's end date.",
+    "saveDue": "Save new date",
+    "extensions": "Due-date changes",
+    "approvedBy": "by {{name}} on {{date}}",
+    "evidence": "Evidence",
+    "noEvidence": "No files linked yet.",
+    "evLabel": "Name, e.g. Final report v2",
+    "evUrl": "Link",
+    "addEvidence": "Add link",
+    "manage": "Manage",
+    "editDetails": "Edit details",
+    "cancelItem": "Cancel item",
+    "restore": "Restore",
+    "deleteTitle": "Delete for good?",
+    "deleteHint": "Only for mistakes. If it's simply no longer needed, cancel it instead so it stays on record.",
+    "cancelInstead": "Cancel it instead",
+    "deleteForever": "Delete permanently",
+    "history": "History",
+    "newDeliverable": "New deliverable",
+    "newReport": "New funder report",
+    "isMilestone": "This is a milestone ◆",
+    "needWp": "Add a work package first (Deliverables tab).",
+    "reportPh": "e.g. Interim technical report Y2",
+    "dueEditNote": "To change the due date, use \"Change due date\" so the change is recorded."
+  },
+  "history": {
+    "none": "No changes recorded yet.",
+    "note": "Every change is recorded with who made it and when. This list can't be edited."
+  },
+  "activity": {
+    "project_created": "created the project",
+    "project_edited": "edited the details",
+    "status_changed": "changed the status",
+    "member_added": "added a team member",
+    "member_removed": "removed a team member",
+    "lead_changed": "changed the lead",
+    "wp_added": "added a work package",
+    "wp_edited": "edited a work package",
+    "wp_removed": "deleted a work package",
+    "item_added": "added",
+    "item_edited": "edited",
+    "item_removed": "deleted",
+    "item_status": "updated the status",
+    "item_extended": "changed a due date",
+    "item_reassigned": "reassigned",
+    "evidence_added": "linked evidence",
+    "evidence_removed": "removed evidence",
+    "signoff_approved": "signed off",
+    "signoff_returned": "returned for more work"
   }
 }
