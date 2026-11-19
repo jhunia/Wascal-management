@@ -1,76 +1,39 @@
-/* ---- PageHeader: deep-blue banner (mirrors the website's page banners) ---
-   The banner stretches edge to edge of the main column using a ::before
-   background; .main in AppShell clips the overflow. Inside the banner the
-   colour tokens are redefined for white-on-blue, so Tags, HealthBadges and
-   secondary Buttons placed in it adapt automatically. */
+/* ---- PageHeader: Microsoft 365-style page header ----------------------
+   Title (semibold), optional small label above, description, and the page's
+   command buttons on the right, sitting on the light canvas. */
 .banner {
-  position: relative;
-  z-index: 0;
   display: grid;
-  gap: var(--s-5);
-  margin: calc(var(--page-top, 32px) * -1) 0 var(--s-6);
-  padding: var(--s-8) 0 var(--s-8);
-  color: #fff;
-
-  --c-ink: #ffffff;
-  --c-ink-2: var(--c-on-dark);
-  --c-ink-3: var(--c-on-dark-2);
-  --c-line: rgba(255, 255, 255, 0.14);
-  --c-line-strong: rgba(255, 255, 255, 0.3);
-  --c-card: rgba(255, 255, 255, 0.08);
-  --c-paper: rgba(255, 255, 255, 0.07);
-  --c-paper-2: rgba(255, 255, 255, 0.14);
-  --c-brand-soft: rgba(255, 255, 255, 0.12);
-  --c-brand-deep: #ffffff; /* text that is "deep blue" on white becomes white here */
-  --btn-hover: #ffffff; /* outlined buttons stay readable on hover */
-  --c-card: rgba(255, 255, 255, 0.08);
-  --c-ok: #8fe0b4;
-  --c-ok-soft: rgba(92, 194, 139, 0.2);
-  --c-warn: #ffc76e;
-  --c-warn-soft: rgba(224, 163, 58, 0.22);
-  --c-risk: #ffab9e;
-  --c-risk-soft: rgba(240, 128, 111, 0.22);
-  --c-idle: #c3d1e6;
-  --c-idle-soft: rgba(255, 255, 255, 0.12);
-}
-.banner::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 -100vmax;
-  background-color: var(--c-banner);
-  background-image: linear-gradient(120deg, rgba(27, 83, 155, 0.6), rgba(11, 35, 67, 0) 60%);
+  gap: var(--s-4);
+  margin: 0 0 var(--s-5);
 }
 .bannerMain {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s-4) var(--s-6);
+  gap: var(--s-3) var(--s-6);
   flex-wrap: wrap;
 }
 .bannerText {
   min-width: 0;
-  max-width: 860px;
+  max-width: 900px;
 }
 .bannerEyebrow {
-  font-size: 13px;
+  font-size: var(--t-sm);
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--c-ochre);
-  margin-bottom: 8px;
+  color: var(--c-ink-3);
+  margin-bottom: 2px;
 }
 .pageTitle {
-  font-size: clamp(1.6rem, 2.6vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.15;
-  color: #fff;
+  font-size: var(--t-2xl);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-ink);
 }
 .lede {
-  margin-top: 10px;
-  color: var(--c-on-dark);
-  font-size: 1rem;
-  max-width: 68ch;
+  margin-top: 4px;
+  color: var(--c-ink-3);
+  font-size: var(--t-md);
+  max-width: 80ch;
 }
 .actions {
   display: flex;
@@ -80,30 +43,16 @@
 .bannerExtra {
   min-width: 0;
 }
-.banner [role='tablist'] {
-  background: rgba(255, 255, 255, 0.1);
-}
-.banner [role='tab'][aria-selected='true'] {
-  background: #fff;
-  color: var(--c-banner);
-}
 @media (max-width: 720px) {
-  .banner {
-    padding: var(--s-6) 0;
-    gap: var(--s-4);
-  }
   .pageTitle {
-    font-size: 1.5rem;
-  }
-  .lede {
-    font-size: 0.9375rem;
+    font-size: var(--t-xl);
   }
 }
 
 /* ---- Card --------------------------------------------------------------- */
 .card {
   background: var(--c-card);
-  border: 1px solid var(--c-line);
+  border: 0;
   border-radius: var(--r-md);
   box-shadow: var(--shadow-1);
   min-width: 0;
@@ -114,9 +63,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: var(--s-3) var(--s-5);
+  padding: var(--s-3) var(--s-4);
   border-bottom: 1px solid var(--c-line);
-  min-height: 56px;
+  min-height: 48px;
   flex-wrap: wrap;
 }
 .cardTitleWrap {
@@ -127,8 +76,8 @@
   margin-right: auto; /* actions wrap under the title on narrow screens */
 }
 .cardTitle {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--t-lg);
+  font-weight: 600;
 }
 .cardMeta {
   font-size: var(--t-sm);
@@ -148,7 +97,7 @@
   text-align: left;
   padding: var(--s-4) var(--s-5);
   background: var(--c-card);
-  border: 1px solid var(--c-line);
+  border: 1px solid transparent;
   border-radius: var(--r-md);
   box-shadow: var(--shadow-1);
   min-width: 0;
@@ -183,7 +132,7 @@
 }
 .statValue {
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;

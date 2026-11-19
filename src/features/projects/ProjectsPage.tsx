@@ -2,7 +2,8 @@
    PROJECTS  (/projects): searchable, filterable grid of all projects.
    Filters: free-text search · status · programme · "only mine".
    ========================================================================== */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MagnifyingGlass, FolderSimpleDashed, Lightbulb, Plus } from '@phosphor-icons/react';
 import type { ProjectStatus } from '@/types/domain';
@@ -21,7 +22,10 @@ export function ProjectsPage() {
   const { user } = useAuth();
   const { data: projects, isLoading } = useProjects();
   const { programmes } = useLookup();
-  const [q, setQ] = useState('');
+  // the search box in the top bar sends people here with ?q=…
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get('q') ?? '');
+  useEffect(() => setQ(params.get('q') ?? ''), [params]);
   const [status, setStatus] = useState<StatusFilter>('all');
   const [prog, setProg] = useState('all');
   const [mine, setMine] = useState<'all' | 'mine'>('all');

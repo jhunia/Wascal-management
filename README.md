@@ -62,7 +62,7 @@ Settings for the server live in `.env` (copied from `.env.example`): database fi
 | **i18next** | English and French text (`src/i18n/en.json`, `fr.json`). |
 | **date-fns** | Date maths and formatting. |
 | **Phosphor Icons** | Icons (phosphoricons.com). |
-| **Fontsource (Inter)** | The WASCAL website's font, bundled so it works offline. |
+| **Fontsource (Inter)** | Installed fallback font. The app now uses Segoe UI (Microsoft 365's font) first; Inter is used only where Segoe UI is missing. |
 | **vite-plugin-pwa** | Lets phones install the app and keeps it working with a weak connection. |
 
 ### API server (the part that holds the data and the rules) — `server/`
@@ -113,7 +113,7 @@ WASCAL-tracker/
     ├── routes.tsx               ★ URL → screen table
     ├── types/domain.ts          ★ The data shapes (shared with the server)
     ├── styles/                  tokens.css (★ colours, fonts…) + global.css
-    ├── ui/                      ★ The component kit: Button, Card, PageHeader (blue banner), Sheet,
+    ├── ui/                      ★ The component kit: Button, Card, PageHeader (page title row), Sheet,
     │                              Field, Menu (dropdowns), TagInput, ChipPicker, Notice, signals…
     ├── layout/
     │   ├── AppShell.tsx         Sidebar / top bar / phone tab bar
@@ -125,6 +125,7 @@ WASCAL-tracker/
     │   ├── mywork/              My Work
     │   ├── portfolio/           Portfolio (overseers)
     │   ├── projects/            Projects list, project page, Gantt, tabs/, new/ (wizard + templates),
+    │   │                          planner/ (Board, Grid, Schedule, Charts: the Planner-style views),
     │   │                          sheets/ (item, status, edit, team, work package, history),
     │   │                          LimitedProjectView.tsx (what non-members see)
     │   ├── requests/            Project requests (ask → approve / decline)
@@ -180,10 +181,14 @@ WASCAL-tracker/
 |---|---|---|---|
 | Sign-in | `/sign-in` | `features/auth/SignInPage.tsx` | Email box (only `@wascal.org`), demo personas, EN/FR switch |
 | My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Greeting + summary, **Waiting for your sign-off** (leads), Needs your attention, Coming up, my projects, latest updates |
-| Portfolio | `/portfolio` | `features/portfolio/DashboardPage.tsx` | Health tiles, filters, **deadline radar** (`shared/DeadlineStrip.tsx`), health board table, by programme / by country |
+| Dashboard (was "Portfolio") | `/portfolio` | `features/portfolio/DashboardPage.tsx` | Health tiles, filters, **deadline radar** (`shared/DeadlineStrip.tsx`), health board table, by programme / by country |
 | Projects | `/projects` | `features/projects/ProjectsPage.tsx` | Search, filters, status tabs (cancelled/closed hidden under "All current"), **New project** button |
 | New project | `/projects/new` | `features/projects/new/NewProjectPage.tsx` | 5-step wizard: template → basics → plan → funder reports → review |
-| Project detail | `/projects/:id/:tab` | `features/projects/ProjectDetailPage.tsx` | Header with **Manage** menu (edit details, change status, change lead), status notice if on hold/cancelled/closed, then tabs (one file each in `features/projects/tabs/`) |
+| Project detail | `/projects/:id/:tab` | `features/projects/ProjectDetailPage.tsx` | Header with **Manage** menu (edit details, change status, change lead), status notice if on hold/cancelled/closed, then tabs |
+| ↳ Board (default) | `…/board?group=bucket` | `planner/PlanTab.tsx` → `PlanBoard.tsx` | Planner-style columns of task cards; group by bucket/progress/assigned to/due date; drag to move |
+| ↳ Grid | `…/grid` | `planner/PlanGrid.tsx` | All tasks in one sortable table |
+| ↳ Schedule | `…/schedule` | `planner/PlanSchedule.tsx` | Month calendar of this plan's tasks |
+| ↳ Charts | `…/charts` | `planner/PlanCharts.tsx` | Status doughnut, tasks per bucket, tasks per person |
 | ↳ Overview | `…/overview` | `tabs/OverviewTab.tsx` | Progress / time / budget / overdue tiles, what's next, work packages, latest news |
 | ↳ Timeline | `…/timeline` | `tabs/TimelineTab.tsx` → `Gantt.tsx` | Gantt chart of work packages with deliverable/milestone/report markers |
 | ↳ Deliverables | `…/deliverables` | `tabs/DeliverablesTab.tsx` | Work packages (add/edit/delete) + every deliverable/milestone/report; add new ones |
@@ -208,15 +213,36 @@ The **frame** around all screens (sidebar, top bar, phone tab bar) is `layout/Ap
 ## 6. The design system
 
 ### Look & feel
-**The tracker uses the WASCAL website's design** (the redesign in `D:\WASCAL`), so staff feel they're in the same family:
-- **Colours:** WASCAL blue `#1b539b`, deep blue `#0f2e57`, ochre accent `#e0a33a`, cool-grey page background `#f4f6f9`, white cards. These are the exact values from the website's `global.css`.
-- **Font:** **Inter** only, like the website. Dates and numbers use Inter's *tabular figures* (class `mono`), so columns of numbers line up.
-- **Real brand assets:** the official WASCAL logo in the sidebar, on sign-in and on printed reports; the website's favicon; a WASCAL field photo on sign-in.
-- **Deep-blue page banners** with an ochre label on top of every screen, mirroring the website's page banners (`PageHeader` in `src/ui/Surface.tsx`).
-- **Ochre = the one main action** on a screen ("Post update", "Print"). Blue = normal primary buttons and links.
-- **Calm by default, loud when it matters:** only overdue items (red) and items due this week (ochre) get coloured pills. Everything later is plain text.
+**The tracker looks and works like Microsoft 365**, because WASCAL staff already use Planner, Teams and SharePoint every day. Same layout, same habits, WASCAL rules underneath.
+- **Suite bar** (dark blue strip at the top, `src/layout/AppShell.tsx`): app launcher (the 3×3 "waffle"), app name, search box in the middle, then *Post update*, *Activity* bell, *Settings* gear and your picture (sign out lives there).
+- **App rail** on the left (narrow grey column with icon + label, like Teams/Planner): My Work, Dashboard, Plans, Calendar, Activity, Requests, Reports. On phones it becomes a bottom tab bar with a "More" sheet.
+- **Colours:** Microsoft's neutral greys (`#f5f5f5` page, white surfaces) with WASCAL blue `#1b539b` as the brand colour. Status colours are Microsoft's: green `#107c10` done, orange `#bc4b09` warning, red `#c50f1f` late.
+- **Font:** Segoe UI (the Windows/Office font), 14px base, falling back to the system font on phones and Macs.
+- **Shapes:** 4px corners, soft shadows instead of borders, 32px buttons: the Fluent look.
+- **Calm by default, loud when it matters:** only late items (red) and items due this week (orange) get coloured pills.
 
-**Banners re-colour what's inside them.** Inside `PageHeader`, the colour tokens are switched to white-on-blue (see `.banner` in `Surface.module.css`). A `Tag`, `HealthBadge`, secondary `Button` or `Segmented` placed in a banner therefore adapts on its own. You don't need special "dark" versions.
+**Names:** we use plain names (Plans, Lists, Rules, Approvals, Dashboards), never Microsoft's product names or logos.
+
+### Plans: the project page works like Planner
+Opening a project shows the **Board** first, exactly like opening a plan in Planner. Code: `src/features/projects/planner/`.
+
+| Planner idea | In the tracker | File |
+|---|---|---|
+| Plan | A project | `ProjectDetailPage.tsx` |
+| Bucket | A work package (plus a **Funder reports** bucket) | `planModel.ts → bucketsOf()` |
+| Task | A deliverable, milestone or funder report | `planModel.ts → tasksOf()` |
+| Progress: Not started / In progress / Completed | Same three. *Blocked* and *Awaiting sign-off* show as coloured labels on the card | `planModel.ts → progressGroup()` |
+| Round tick to complete | Same, **but WASCAL sign-off applies**: when the owner ticks it, it goes to *Awaiting sign-off*; a lead/head who is not the owner ticks it to *Completed*; a funder report becomes *Submitted* | `planModel.ts → completeAction()` |
+| Board / Grid / Schedule / Charts views | Same four tabs | `PlanBoard.tsx`, `PlanGrid.tsx`, `PlanSchedule.tsx`, `PlanCharts.tsx` |
+| Group by Bucket / Progress / Assigned to / Due date | Same, top-right of the Board | `PlanTab.tsx` |
+| Filter | *Assigned to me*, *Show cancelled* | `PlanTab.tsx` |
+| Drag a card to another column | Bucket → moves work package (managers); Progress → changes status (owner or manager, sign-off rules apply); Assigned to → reassigns (managers). Due date is **not** draggable: date changes need a reason, so open the task | `PlanBoard.tsx → drop()` |
+| "+ Add task" in a bucket | Same (managers): creates a deliverable owned by you, due at the work package's end | `PlanBoard.tsx → addTask()` |
+| Task details pane | Click any card/row: the item panel opens on the right | `layout/ItemPanel.tsx` |
+
+What WASCAL adds on top of Planner: the remaining tabs (Overview, Timeline/Gantt, Deliverables, Updates, Funder reports, Team, History), confidentiality, sign-off, budgets and the audit trail.
+
+The Group-by and filter choices sit in the web address (`?group=progress&mine=1`), so a view can be bookmarked or shared as-is. Colours for the views are in `planner.module.css`.
 
 ### Tokens: `src/styles/tokens.css`
 Every visual value is a CSS variable. **Change it there and the whole app follows.**
@@ -247,7 +273,7 @@ The **dark theme** is the block `:root[data-theme='dark']` in the same file. It 
 | `HealthBadge` | Project health (pill; `compact` = dot only) | `<HealthBadge health="at_risk" />` |
 | `StatusPill` | Deliverable status | `<StatusPill status="in_progress" />` |
 | `DueChip` | When it's due: red if late, ochre if ≤7 days, plain date otherwise | `<DueChip due="2026-12-01" />` |
-| `PageHeader` | Deep-blue banner at the top of every screen. `above` for back links/badges, `children` for extra rows | `<PageHeader eyebrow="…" title="…" lede="…" actions={…} />` |
+| `PageHeader` | Title row at the top of every screen (plain, like Microsoft 365 page headers). `above` for back links/badges, `children` for extra rows | `<PageHeader eyebrow="…" title="…" lede="…" actions={…} />` |
 | `Card` | Panels | `<Card title="…" meta="3" actions={…} flush>…</Card>` |
 | `Stat` | Number tiles (clickable with `onClick`) | `<Stat label="Overdue" value={3} tone="risk" />` |
 | `ProgressBar` | % bars, optional time marker | `<ProgressBar value={60} marker={45} />` |
@@ -404,13 +430,13 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 3. If it should also change in dark mode, edit the same variable inside `:root[data-theme='dark']`.
 
 ### Change the font
-The app uses Inter to match the website. To change it:
-1. `npm install @fontsource-variable/<font-name>`
-2. In `src/main.tsx`, replace `import '@fontsource-variable/inter'`.
-3. In `tokens.css`, update `--f-body` (headings and numbers follow it). The font family name is shown on fontsource.org.
+The app uses Segoe UI (Microsoft 365's font), falling back to Inter. To change it:
+1. Edit `--f-body` in `src/styles/tokens.css` (it is a list: the first font the device has wins).
+2. For a web font, `npm install @fontsource-variable/<font-name>` and import it in `src/main.tsx`.
+3. Then put its name first in `--f-body` (headings and numbers follow it). The font family name is shown on fontsource.org.
 
 ### Keep the app in step with the WASCAL website
-If the website's colours change, copy the new values from the website's `src/styles/global.css` (`--blue`, `--blue-deep`, `--ochre`, `--surface`, …) into the matching tokens here (`--c-brand`, `--c-banner`/`--c-brand-deep`, `--c-ochre`, `--c-paper`, …). If the logo changes, replace `public/wascal-logo.png`.
+The layout follows Microsoft 365; only the brand blue and logo come from the website. If the website's colours change, copy the new values from the website's `src/styles/global.css` (`--blue`, `--blue-deep`, `--ochre`, `--surface`, …) into the matching tokens here (`--c-brand`, `--c-banner`/`--c-brand-deep`, `--c-ochre`, `--c-paper`, …). If the logo changes, replace `public/wascal-logo.png`.
 
 ### Change some wording
 Search for the text in `src/i18n/en.json`, edit it, and do the same in `fr.json`.

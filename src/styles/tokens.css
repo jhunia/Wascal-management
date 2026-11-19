@@ -1,68 +1,70 @@
 /* ==========================================================================
    DESIGN TOKENS: the single source of truth for the look of the app.
-   Values are taken from the WASCAL website (wascal.org redesign) so the
-   tracker and the website look like one family:
-     brand blue #1b539b · deep blue #0f2e57 · ochre accent #e0a33a
-     cool-grey surfaces · Inter as the only typeface
+   The app follows the MICROSOFT 365 look staff already know (Fluent design:
+   Segoe UI, light grey canvas, white surfaces, 4px corners, soft shadows),
+   with WASCAL's blue as the brand colour and WASCAL's logo.
    Change a value here and every screen follows.
    Naming:  --c-*  colours   --s-*  spacing   --r-*  corner radius
             --f-*  font family   --t-*  text size   --z-*  stacking order
    ========================================================================== */
 
 :root {
-  /* ---- Surfaces & text -------------------------------------------------- */
-  --c-paper: #f4f6f9;          /* page background (website "surface")        */
-  --c-paper-2: #eaeef4;        /* sunken areas, hover rows, table headers    */
-  --c-card: #ffffff;           /* cards, tables, sheets                      */
-  --c-ink: #1a1f2b;            /* main text                                  */
-  --c-ink-2: #3a4252;          /* secondary text                             */
-  --c-ink-3: #5b6475;          /* muted text, captions                       */
-  --c-line: #e3e7ee;           /* hairline borders                           */
-  --c-line-strong: #d5dbe5;    /* inputs, stronger borders                   */
+  /* ---- Surfaces & text (Fluent neutrals) ------------------------------- */
+  --c-paper: #f5f5f5;          /* app canvas (behind cards)                  */
+  --c-paper-2: #f0f0f0;        /* hover rows, table headers, sunken areas    */
+  --c-card: #ffffff;           /* cards, panels, sheets                      */
+  --c-ink: #242424;            /* main text                                  */
+  --c-ink-2: #424242;          /* secondary text                             */
+  --c-ink-3: #616161;          /* muted text, captions                       */
+  --c-line: #e0e0e0;           /* hairline borders                           */
+  --c-line-strong: #d1d1d1;    /* inputs, stronger borders                   */
 
-  /* ---- WASCAL brand ----------------------------------------------------- */
-  --c-brand: #1b539b;          /* WASCAL blue: links, primary buttons        */
-  --c-brand-deep: #0f2e57;     /* deep blue: page banners, hover             */
-  --c-brand-ink: #0b2343;      /* darkest blue: banner gradient              */
-  --c-brand-soft: #e8eff8;     /* blue tint: selected menu item, chips       */
-  --c-ochre: #e0a33a;          /* ochre accent: main call to action, today   */
+  /* ---- WASCAL brand (used where Microsoft uses its blue) ---------------- */
+  --c-brand: #1b539b;          /* primary buttons, links, selected items     */
+  --c-brand-deep: #0f2e57;     /* hover / pressed                            */
+  --c-brand-ink: #0b2343;
+  --c-brand-soft: #ebf1f9;     /* selected tab / row background              */
+  --c-ochre: #e0a33a;          /* WASCAL accent: today line, highlights      */
   --c-ochre-hover: #d0922a;
-  --c-ochre-ink: #6b440c;      /* text on ochre tints                        */
-  --c-ochre-soft: #fbf1e1;
+  --c-ochre-ink: #8a5a0c;
+  --c-ochre-soft: #fdf3e2;
 
-  /* ---- Health / status signals ----------------------------------------- */
-  --c-ok: #1e7a4c;
-  --c-ok-soft: #e3f3ea;
-  --c-warn: #a96300;
-  --c-warn-soft: #fdf0dc;
-  --c-risk: #b7372a;
-  --c-risk-soft: #fbe7e4;
-  --c-idle: #6b7486;
-  --c-idle-soft: #eceff4;
+  /* ---- Status (Fluent palette, as in Planner) --------------------------- */
+  --c-ok: #107c10;             /* completed / on track                       */
+  --c-ok-soft: #f1faf1;
+  --c-warn: #bc4b09;           /* at risk / due soon                         */
+  --c-warn-soft: #fdf6f3;
+  --c-risk: #c50f1f;           /* late / off track                           */
+  --c-risk-soft: #fdf3f4;
+  --c-idle: #616161;           /* not started / inactive                     */
+  --c-idle-soft: #f0f0f0;
+  --c-progress: #1b539b;       /* in progress                                */
 
-  /* ---- Sidebar ---------------------------------------------------------- */
-  --c-rail: #ffffff;
-  --c-rail-text: var(--c-ink-2);
-  --c-rail-active-bg: var(--c-brand-soft);
-  --c-rail-active-text: var(--c-brand-deep);
+  /* ---- Suite bar (top) and app rail (left), like Microsoft 365 ---------- */
+  --c-suite: #0f2e57;          /* top bar background (WASCAL deep blue)      */
+  --c-suite-text: #ffffff;
+  --c-rail: #ebebeb;           /* left app rail                              */
+  --c-rail-text: #424242;
+  --c-rail-active-bg: #ffffff;
+  --c-rail-active-text: #1b539b;
 
-  /* Page banners: deep-blue background + light text (same as the website) */
+  /* kept for older styles that still reference them */
   --c-banner: #0f2e57;
   --c-on-dark: #dce6f4;
   --c-on-dark-2: #c3d1e6;
 
-  /* ---- Typography: Inter only, like the website ------------------------ */
-  --f-body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-display: var(--f-body); /* headings */
-  --f-mono: var(--f-body);    /* codes/dates: Inter with tabular figures */
+  /* ---- Typography: Segoe UI, Microsoft 365's font ----------------------- */
+  --f-body: 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, 'Inter Variable', Roboto, 'Helvetica Neue', sans-serif;
+  --f-display: var(--f-body);
+  --f-mono: var(--f-body);
 
-  --t-xs: 0.75rem;   /* 12px */
-  --t-sm: 0.875rem;  /* 14px */
-  --t-md: 0.9375rem; /* 15px: base size */
-  --t-lg: 1.125rem;  /* 18px */
-  --t-xl: 1.5rem;    /* 24px */
-  --t-2xl: 2rem;     /* 32px */
-  --t-3xl: 2.75rem;  /* 44px */
+  --t-xs: 0.75rem;    /* 12px caption   */
+  --t-sm: 0.8125rem;  /* 13px           */
+  --t-md: 0.875rem;   /* 14px body (Fluent base size) */
+  --t-lg: 1rem;       /* 16px           */
+  --t-xl: 1.25rem;    /* 20px subtitle  */
+  --t-2xl: 1.75rem;   /* 28px title     */
+  --t-3xl: 2.5rem;
 
   /* ---- Spacing (4px scale) ---------------------------------------------- */
   --s-1: 4px;
@@ -75,20 +77,21 @@
   --s-10: 40px;
   --s-12: 48px;
 
-  /* ---- Shape & depth (website: 12px cards, 8px buttons) ---------------- */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  /* ---- Shape & depth (Fluent) ------------------------------------------- */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
   --r-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(15, 46, 87, 0.06);
-  --shadow-2: 0 2px 14px rgba(15, 46, 87, 0.12);
-  --shadow-3: 0 18px 40px rgba(11, 35, 67, 0.22);
+  --shadow-1: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --shadow-2: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
+  --shadow-3: 0 0 8px rgba(0, 0, 0, 0.12), 0 14px 28px rgba(0, 0, 0, 0.14);
 
   /* ---- Layout ----------------------------------------------------------- */
-  --rail-width: 252px;      /* desktop sidebar width */
-  --tabbar-height: 64px;    /* phone bottom tab bar  */
-  --content-max: 1280px;
-  --gutter: 32px;           /* page side padding (16px on phones) */
+  --suite-height: 48px;     /* top suite bar          */
+  --rail-width: 68px;       /* left app rail (icons + labels, like Teams) */
+  --tabbar-height: 60px;    /* phone bottom tab bar   */
+  --content-max: 1440px;
+  --gutter: 24px;           /* page side padding (16px on phones) */
 
   /* ---- Stacking --------------------------------------------------------- */
   --z-rail: 20;
@@ -96,7 +99,7 @@
   --z-sheet: 50;
   --z-toast: 60;
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: cubic-bezier(0.33, 0, 0.67, 1);
   color-scheme: light;
 }
 
@@ -106,41 +109,41 @@
   }
 }
 
-/* ---- Dark theme ---------------------------------------------------------
-   Used when Settings → Appearance is "Dark", or "System" and the device is dark.
-   Built from WASCAL's deep blues so it still feels on-brand. */
+/* ---- Dark theme (Fluent dark neutrals) ---------------------------------- */
 :root[data-theme='dark'] {
-  --c-paper: #0a1628;
-  --c-paper-2: #10203a;
-  --c-card: #12233d;
-  --c-ink: #eef3fa;
-  --c-ink-2: #c3d1e6;
-  --c-ink-3: #93a5c0;
-  --c-line: #1f3456;
-  --c-line-strong: #2b4470;
-  --c-brand: #6ea3e6;
-  --c-brand-deep: #0b2343;
-  --c-brand-ink: #071a33;
-  --c-brand-soft: #18335a;
+  --c-paper: #1f1f1f;
+  --c-paper-2: #2b2b2b;
+  --c-card: #292929;
+  --c-ink: #ffffff;
+  --c-ink-2: #d6d6d6;
+  --c-ink-3: #adadad;
+  --c-line: #3d3d3d;
+  --c-line-strong: #525252;
+  --c-brand: #77a6e0;
+  --c-brand-deep: #9cbfeb;
+  --c-brand-ink: #0b2343;
+  --c-brand-soft: #22334a;
   --c-ochre: #e7ad48;
   --c-ochre-hover: #f0bb5c;
   --c-ochre-ink: #f6d39a;
   --c-ochre-soft: #3a2c13;
-  --c-ok: #5cc28b;
-  --c-ok-soft: #12352a;
-  --c-warn: #f0b04f;
-  --c-warn-soft: #3a2a10;
-  --c-risk: #f0806f;
-  --c-risk-soft: #3f1d1c;
-  --c-idle: #93a5c0;
-  --c-idle-soft: #1a2c48;
+  --c-ok: #54b054;
+  --c-ok-soft: #1f2e1f;
+  --c-warn: #f1a46b;
+  --c-warn-soft: #3a261a;
+  --c-risk: #f1707b;
+  --c-risk-soft: #3b1f22;
+  --c-idle: #adadad;
+  --c-idle-soft: #333333;
+  --c-progress: #77a6e0;
+  --c-suite: #0b2343;
+  --c-rail: #141414;
+  --c-rail-text: #d6d6d6;
+  --c-rail-active-bg: #292929;
+  --c-rail-active-text: #77a6e0;
   --c-banner: #0b2343;
-  --c-rail: #0d1c33;
-  --c-rail-text: var(--c-ink-2);
-  --c-rail-active-bg: #18335a;
-  --c-rail-active-text: #ffffff;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-2: 0 4px 18px rgba(0, 0, 0, 0.4);
-  --shadow-3: 0 18px 40px rgba(0, 0, 0, 0.55);
+  --shadow-1: 0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28);
+  --shadow-3: 0 0 8px rgba(0, 0, 0, 0.24), 0 14px 28px rgba(0, 0, 0, 0.28);
   color-scheme: dark;
 }

@@ -1,4 +1,4 @@
-/* ---- Stepper (inside the blue banner) ----------------------------------- */
+/* ---- Stepper ----------------------------------------------------------- */
 .stepper {
   list-style: none;
   margin: 0;
@@ -11,9 +11,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--t-sm);
+  font-size: var(--t-md);
   font-weight: 600;
-  color: var(--c-on-dark-2);
+  color: var(--c-ink-3);
 }
 .stepper li span {
   display: grid;
@@ -21,20 +21,21 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-card);
   font-size: 12px;
 }
 .stepOn {
-  color: #fff !important;
+  color: var(--c-ink) !important;
 }
 .stepOn span {
-  background: var(--c-ochre);
-  border-color: var(--c-ochre) !important;
-  color: #1a1f2b;
+  background: var(--c-brand);
+  border-color: var(--c-brand) !important;
+  color: #fff;
 }
 .stepDone span {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: transparent !important;
+  background: var(--c-ok);
+  border-color: var(--c-ok) !important;
   color: #fff;
 }
 

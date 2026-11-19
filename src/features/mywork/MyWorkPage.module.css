@@ -1,4 +1,4 @@
-/* Summary row inside the blue banner: small, quiet numbers */
+/* Summary row under the header: small, quiet numbers */
 .summary {
   list-style: none;
   margin: 0;
@@ -11,28 +11,32 @@
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  padding: 7px 14px;
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--c-on-dark);
-  font-size: var(--t-sm);
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+  box-shadow: var(--shadow-1);
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
   font-weight: 600;
 }
 .sum b {
   font-size: 1.05rem;
-  color: #fff;
+  color: var(--c-ink);
   font-variant-numeric: tabular-nums;
 }
 .sum_risk {
-  background: #c0392b;
+  background: var(--c-risk);
+  color: #fff;
+}
+.sum_risk b {
   color: #fff;
 }
 .sum_ochre {
-  background: var(--c-ochre);
-  color: #1a1f2b;
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
 }
 .sum_ochre b {
-  color: #1a1f2b;
+  color: var(--c-warn);
 }
 
 .projects {

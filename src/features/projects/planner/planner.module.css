@@ -1,0 +1,526 @@
+/* Planner-style views: Board, Grid, Schedule, Charts. */
+
+/* ---- status colours used across the views ------------------------------- */
+.icDone { color: var(--c-ok); }
+.icProgress { color: var(--c-progress); }
+.icIdle { color: var(--c-ink-3); }
+.lateText { color: var(--c-risk) !important; font-weight: 600; }
+.muted { color: var(--c-ink-3); }
+
+/* ---- labels (coloured chips at the top of a card) ----------------------- */
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.label {
+  padding: 1px 8px;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.l_milestone { background: #ede4f7; color: #5c2e91; }
+.l_report { background: #fdf0e3; color: #8a3707; }
+.l_blocked { background: var(--c-risk-soft); color: var(--c-risk); }
+.l_review { background: #e3eefa; color: #0f548c; }
+.l_cancelled { background: var(--c-idle-soft); color: var(--c-ink-3); }
+:root[data-theme='dark'] .l_milestone { background: #3a2a4d; color: #d3b8f2; }
+:root[data-theme='dark'] .l_report { background: #4a2f1c; color: #f6c08f; }
+:root[data-theme='dark'] .l_review { background: #1d344d; color: #9cc5f0; }
+
+/* ---- round complete check ----------------------------------------------- */
+.check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1.5px solid var(--c-ink-3);
+  border-radius: 50%;
+  background: var(--c-card);
+  color: transparent;
+  cursor: pointer;
+}
+.check:hover:not(:disabled) {
+  border-color: var(--c-ok);
+  color: var(--c-ok);
+}
+.checkDone {
+  background: var(--c-ok);
+  border-color: var(--c-ok);
+  color: #fff !important;
+}
+.checkOff {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* ---- board -------------------------------------------------------------- */
+.boardError {
+  margin-bottom: var(--s-3);
+}
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  overflow-x: auto;
+  padding-bottom: var(--s-4);
+  min-height: 60vh;
+}
+.column {
+  flex: 0 0 290px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border-radius: var(--r-md);
+  transition: background 0.12s;
+}
+.columnOver {
+  background: var(--c-brand-soft);
+  outline: 2px dashed var(--c-brand);
+  outline-offset: -2px;
+}
+.colHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+.colHead h3 {
+  font-size: var(--t-md);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.colCode {
+  color: var(--c-brand);
+  margin-right: 2px;
+}
+.colCount {
+  font-size: 12px;
+  color: var(--c-ink-3);
+}
+.colBody {
+  display: grid;
+  gap: var(--s-2);
+}
+.addTask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+  box-shadow: var(--shadow-1);
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+.addTask:hover {
+  color: var(--c-brand);
+}
+.addInput {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--c-brand);
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+  font-size: var(--t-md);
+}
+.doneToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+/* ---- card --------------------------------------------------------------- */
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition: box-shadow 0.12s;
+}
+.card:hover {
+  box-shadow: var(--shadow-2);
+}
+.card:focus-visible {
+  outline: 2px solid var(--c-brand);
+}
+.draggable {
+  cursor: grab;
+}
+.cardDone .cardTitle {
+  color: var(--c-ink-3);
+  text-decoration: line-through;
+}
+.cardTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cardTitle {
+  font-size: var(--t-md);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cardCode {
+  color: var(--c-brand);
+  font-weight: 600;
+}
+.cardBar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c-paper-2);
+  overflow: hidden;
+}
+.cardBar span {
+  display: block;
+  height: 100%;
+  background: var(--c-progress);
+}
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--c-ink-2);
+}
+.cardDue,
+.cardAttach {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cardOwner {
+  margin-left: auto;
+}
+
+/* ---- grid --------------------------------------------------------------- */
+.gridWrap {
+  overflow-x: auto;
+  background: var(--c-card);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-md);
+}
+.grid th {
+  text-align: left;
+  padding: 0 10px;
+  height: 40px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  border-bottom: 1px solid var(--c-line);
+  white-space: nowrap;
+}
+.grid td {
+  padding: 0 10px;
+  height: 44px;
+  border-bottom: 1px solid var(--c-line);
+  white-space: nowrap;
+}
+.grid tbody tr {
+  cursor: pointer;
+}
+.grid tbody tr:hover {
+  background: var(--c-paper);
+}
+.rowDone .gTitle {
+  color: var(--c-ink-3);
+  text-decoration: line-through;
+}
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  color: inherit;
+}
+.gCheck {
+  width: 36px;
+}
+.gTitle {
+  white-space: normal !important;
+  min-width: 220px;
+}
+.gProgress,
+.gOwner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gEmpty {
+  text-align: center;
+  color: var(--c-ink-3);
+  height: 80px !important;
+}
+
+/* ---- schedule ----------------------------------------------------------- */
+.schedule {
+  background: var(--c-card);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.schedNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--c-line);
+}
+.schedNav h3 {
+  margin: 0 12px 0 6px;
+  font-size: var(--t-lg);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.schedGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.schedWd {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink-3);
+  border-bottom: 1px solid var(--c-line);
+}
+.schedDay {
+  min-height: 108px;
+  padding: 4px 6px;
+  border-right: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.schedDay:nth-child(7n) {
+  border-right: 0;
+}
+.schedOut {
+  background: var(--c-paper);
+}
+.schedOut .schedNum {
+  opacity: 0.45;
+}
+.schedNum {
+  font-size: 12px;
+  font-weight: 600;
+  align-self: flex-start;
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.schedToday .schedNum {
+  background: var(--c-brand);
+  color: #fff;
+}
+.schedTask {
+  display: block;
+  width: 100%;
+  padding: 2px 6px;
+  border: 0;
+  border-left: 3px solid var(--c-progress);
+  border-radius: 2px;
+  background: var(--c-brand-soft);
+  color: var(--c-ink);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.schedReport {
+  border-left-color: #c66400;
+  background: #fdf0e3;
+}
+.schedLate {
+  border-left-color: var(--c-risk);
+  background: var(--c-risk-soft);
+}
+.schedDone {
+  border-left-color: var(--c-ok);
+  background: var(--c-ok-soft);
+  color: var(--c-ink-3);
+  text-decoration: line-through;
+}
+:root[data-theme='dark'] .schedReport { background: #4a2f1c; }
+
+/* ---- charts ------------------------------------------------------------- */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--s-4);
+  align-items: start;
+}
+.donutWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  flex-wrap: wrap;
+}
+.donut {
+  width: 170px;
+  height: 170px;
+}
+.donutNum {
+  font-size: 30px;
+  font-weight: 600;
+  fill: var(--c-ink);
+}
+.donutTxt {
+  font-size: 12px;
+  fill: var(--c-ink-3);
+}
+.sl_not_started { stroke: #8a8886; }
+.sl_in_progress { stroke: var(--c-progress); }
+.sl_late { stroke: var(--c-risk); }
+.sl_completed { stroke: var(--c-ok); }
+.bg_not_started { background: #8a8886; }
+.bg_in_progress { background: var(--c-progress); }
+.bg_late { background: var(--c-risk); }
+.bg_completed { background: var(--c-ok); }
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--t-md);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.legend b {
+  margin-left: auto;
+  padding-left: 16px;
+}
+.barList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.barList li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-sm);
+}
+.barList b {
+  text-align: right;
+}
+.barLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stackBar {
+  display: flex;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--c-paper-2);
+}
+.stackBar span {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .column {
+    flex-basis: 82vw;
+  }
+  .schedDay {
+    min-height: 70px;
+  }
+  .schedTask {
+    font-size: 10px;
+  }
+  .barList li {
+    grid-template-columns: 110px minmax(0, 1fr) 24px;
+  }
+}
+
+/* ---- toolbar above the views -------------------------------------------- */
+.planTab {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  font-size: var(--t-md);
+}
+.toolLabel {
+  color: var(--c-ink-3);
+  font-weight: 600;
+}
+.toolCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.toolGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.toolGroup select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--c-line-2, var(--c-line));
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+  color: var(--c-ink);
+  font: inherit;
+}

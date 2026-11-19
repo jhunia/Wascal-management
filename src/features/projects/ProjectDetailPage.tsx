@@ -1,6 +1,7 @@
 /* ==========================================================================
    PROJECT DETAIL  (/projects/:projectId/:tab?)
    Header with the project's vital signs, then tabs:
+     board · grid · schedule · charts   (the Plans views, like Planner)
      overview · timeline · deliverables · updates · reports · team · history
    "Manage" menu (leads, programme heads, executives, admins):
      Edit details · Change status (on hold / cancel / close / resume) · Change lead
@@ -29,15 +30,17 @@ import { DeliverablesTab } from './tabs/DeliverablesTab';
 import { UpdatesTab } from './tabs/UpdatesTab';
 import { ReportsTab } from './tabs/ReportsTab';
 import { TeamTab } from './tabs/TeamTab';
+import { PlanTab, type PlanView } from './planner/PlanTab';
 import { cx } from '@/lib/cx';
 import s from './ProjectDetailPage.module.css';
 
-const TABS = ['overview', 'timeline', 'deliverables', 'updates', 'reports', 'team', 'history'] as const;
+const PLAN_VIEWS: PlanView[] = ['board', 'grid', 'schedule', 'charts'];
+const TABS = ['board', 'grid', 'schedule', 'charts', 'overview', 'timeline', 'deliverables', 'updates', 'reports', 'team', 'history'] as const;
 type TabKey = (typeof TABS)[number];
 
 export function ProjectDetailPage() {
   const { t } = useTranslation();
-  const { projectId = '', tab = 'overview' } = useParams();
+  const { projectId = '', tab = 'board' } = useParams();
   const { data: p, isLoading } = useProject(projectId);
   const { person, funder, programme } = useLookup();
   const { openComposer } = useComposer();
@@ -66,7 +69,7 @@ export function ProjectDetailPage() {
   // Not on this project: general information + key dates only
   if (p.access === 'limited') return <LimitedProjectView project={p} />;
 
-  const active: TabKey = (TABS as readonly string[]).includes(tab) ? (tab as TabKey) : 'overview';
+  const active: TabKey = (TABS as readonly string[]).includes(tab) ? (tab as TabKey) : 'board';
   const lead = person(p.leadId);
   const manage = p.can.manage;
   const paused = p.status === 'on_hold' || p.status === 'cancelled' || p.status === 'closed';
@@ -177,7 +180,7 @@ export function ProjectDetailPage() {
 
       <nav className={s.tabs} aria-label={t('project.sections')}>
         {TABS.map((k) => (
-          <NavLink key={k} to={`/projects/${p.id}/${k}`} className={cx(s.tab, active === k && s.tabOn)} replace>
+          <NavLink key={k} to={`/projects/${p.id}/${k}`} className={cx(s.tab, active === k && s.tabOn, k === 'charts' && s.tabSplit)} replace>
             {t(`project.tab.${k}`)}
             {k === 'deliverables' && <span className="mono">{p.deliverables.length}</span>}
             {k === 'reports' && p.reports.length > 0 && <span className="mono">{p.reports.length}</span>}
@@ -186,6 +189,7 @@ export function ProjectDetailPage() {
       </nav>
 
       <div className={s.body}>
+        {(PLAN_VIEWS as string[]).includes(active) && <PlanTab project={p} view={active as PlanView} />}
         {active === 'overview' && <OverviewTab project={p} />}
         {active === 'timeline' && <TimelineTab project={p} />}
         {active === 'deliverables' && <DeliverablesTab project={p} />}

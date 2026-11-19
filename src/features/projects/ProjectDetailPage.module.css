@@ -3,80 +3,78 @@
   gap: var(--s-4);
 }
 
-/* ---- Inside the blue banner -------------------------------------------- */
+/* ---- Page header (Microsoft 365 style, on the light canvas) ------------ */
 .back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: var(--t-sm);
   font-weight: 600;
-  color: var(--c-on-dark);
-  margin-bottom: var(--s-4);
+  color: var(--c-ink-3);
+  margin-bottom: var(--s-2);
 }
 .back:hover {
-  color: #fff;
+  color: var(--c-brand);
 }
 .headTop {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
   flex-wrap: wrap;
-  margin-bottom: var(--s-3);
+  margin-bottom: var(--s-1);
 }
 .code {
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.04em;
-  color: #1a1f2b;
-  background: var(--c-ochre);
-  padding: 3px 10px;
-  border-radius: 6px;
+  color: var(--c-brand);
+  background: var(--c-brand-soft);
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
 }
 .confidential {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: #fff;
-  color: #b7372a;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--c-risk-soft);
+  color: var(--c-risk);
   font-size: 12px;
   font-weight: 700;
 }
 .status {
   font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--c-on-dark-2);
+  font-weight: 600;
+  color: var(--c-ink-3);
 }
 .status.closing,
 .status.on_hold {
-  color: var(--c-ochre);
+  color: var(--c-warn);
 }
 .status.cancelled {
-  color: #ffab9e;
+  color: var(--c-risk);
 }
 .facts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3) var(--s-8);
   margin: 0;
-  padding: var(--s-4) 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: var(--s-3) var(--s-4);
+  background: var(--c-card);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
 }
 .facts dt {
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--c-on-dark-2);
+  font-weight: 400;
+  color: var(--c-ink-3);
 }
 .facts dd {
-  margin: 5px 0 0;
-  font-size: var(--t-sm);
+  margin: 2px 0 0;
+  font-size: var(--t-md);
   font-weight: 600;
-  color: #fff;
+  color: var(--c-ink);
 }
 .lead {
   display: flex;
@@ -91,7 +89,7 @@
 
 /* ---- Status notice (on hold / cancelled / closed) ------------------------ */
 .statusNotice {
-  margin: calc(var(--s-2) * -1) 0 var(--s-5);
+  margin: 0 0 var(--s-4);
 }
 .inlineLink {
   border: 0;
@@ -110,8 +108,8 @@
 .tabs {
   display: flex;
   gap: var(--s-1);
-  border-bottom: 1px solid var(--c-line-strong);
-  margin: calc(var(--s-6) * -1) 0 var(--s-6);
+  border-bottom: 1px solid var(--c-line);
+  margin: 0 0 var(--s-5);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -153,7 +151,7 @@
   bottom: -1px;
   height: 3px;
   border-radius: 3px 3px 0 0;
-  background: var(--c-ochre);
+  background: var(--c-brand);
 }
 
 @media (max-width: 720px) {
@@ -164,4 +162,18 @@
     padding: 0 var(--s-3);
     font-size: var(--t-sm);
   }
+}
+
+/* divider after the four Plans views (Board · Grid · Schedule · Charts) */
+.tabSplit {
+  margin-right: var(--s-3);
+}
+.tabSplit::before {
+  content: '';
+  position: absolute;
+  right: calc(-1 * var(--s-2));
+  top: 25%;
+  bottom: 25%;
+  width: 1px;
+  background: var(--c-line);
 }

@@ -3,10 +3,10 @@
   "nav": {
     "main": "Menu principal",
     "myWork": "Mon travail",
-    "portfolio": "Portefeuille",
-    "projects": "Projets",
+    "portfolio": "Tableau de bord",
+    "projects": "Plans",
     "calendar": "Calendrier",
-    "alerts": "Alertes",
+    "alerts": "Activité",
     "reports": "Rapports",
     "settings": "Paramètres",
     "admin": "Admin",
@@ -205,7 +205,11 @@
       "updates": "Mises à jour",
       "reports": "Rapports bailleurs",
       "team": "Équipe",
-      "history": "Historique"
+      "history": "Historique",
+      "board": "Tableau",
+      "grid": "Grille",
+      "schedule": "Planification",
+      "charts": "Graphiques"
     },
     "progress": "Avancement",
     "avgDeliverables": "moyenne des livrables",
@@ -749,5 +753,69 @@
     "notSure": "Je ne sais pas",
     "send": "Envoyer la demande",
     "fromRequest": "Montage du projet demandé « {{title}} »"
+  },
+  "shell": {
+    "apps": "Applications",
+    "appName": "Suivi des projets",
+    "search": "Rechercher un plan (code, titre, partenaire)"
+  },
+  "plan": {
+    "groupBy": "Regrouper par",
+    "group": {
+      "bucket": "Compartiment",
+      "progress": "Progression",
+      "assignee": "Attribué à",
+      "due": "Date d'échéance"
+    },
+    "filter": "Filtrer",
+    "onlyMine": "Attribuées à moi",
+    "showCancelled": "Afficher les annulées",
+    "progress": {
+      "not_started": "Non commencée",
+      "in_progress": "En cours",
+      "completed": "Terminée"
+    },
+    "due": {
+      "late": "En retard",
+      "today": "Aujourd'hui",
+      "tomorrow": "Demain",
+      "thisWeek": "Cette semaine",
+      "nextWeek": "Semaine prochaine",
+      "future": "Plus tard",
+      "completed": "Terminées"
+    },
+    "label": {
+      "milestone": "Jalon",
+      "report": "Rapport bailleur",
+      "blocked": "Bloquée",
+      "review": "En attente de validation",
+      "cancelled": "Annulée"
+    },
+    "col": {
+      "task": "Nom de la tâche",
+      "bucket": "Compartiment",
+      "progress": "Progression",
+      "due": "Échéance",
+      "assigned": "Attribué à",
+      "labels": "Étiquettes"
+    },
+    "chart": {
+      "status": "État",
+      "remaining": "tâches restantes",
+      "bucket": "Compartiment",
+      "members": "Membres"
+    },
+    "slice": {
+      "not_started": "Non commencées",
+      "in_progress": "En cours",
+      "late": "En retard",
+      "completed": "Terminées"
+    },
+    "markComplete": "Marquer comme terminée",
+    "completed": "Terminée",
+    "completedN": "Terminées ({{count}})",
+    "addTask": "Ajouter une tâche",
+    "taskName": "Nom de la tâche",
+    "noTasks": "Aucune tâche."
   }
 }

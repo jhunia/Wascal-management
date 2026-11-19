@@ -3,10 +3,10 @@
   "nav": {
     "main": "Main menu",
     "myWork": "My Work",
-    "portfolio": "Portfolio",
-    "projects": "Projects",
+    "portfolio": "Dashboard",
+    "projects": "Plans",
     "calendar": "Calendar",
-    "alerts": "Alerts",
+    "alerts": "Activity",
     "reports": "Reports",
     "settings": "Settings",
     "admin": "Admin",
@@ -205,7 +205,11 @@
       "updates": "Updates",
       "reports": "Funder reports",
       "team": "Team",
-      "history": "History"
+      "history": "History",
+      "board": "Board",
+      "grid": "Grid",
+      "schedule": "Schedule",
+      "charts": "Charts"
     },
     "progress": "Progress",
     "avgDeliverables": "average of deliverables",
@@ -749,5 +753,69 @@
     "notSure": "Not sure",
     "send": "Send request",
     "fromRequest": "Setting up the requested project \"{{title}}\""
+  },
+  "shell": {
+    "apps": "Apps",
+    "appName": "Project Tracker",
+    "search": "Search plans by code, title or partner"
+  },
+  "plan": {
+    "groupBy": "Group by",
+    "group": {
+      "bucket": "Bucket",
+      "progress": "Progress",
+      "assignee": "Assigned to",
+      "due": "Due date"
+    },
+    "filter": "Filter",
+    "onlyMine": "Assigned to me",
+    "showCancelled": "Show cancelled",
+    "progress": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "due": {
+      "late": "Late",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "thisWeek": "This week",
+      "nextWeek": "Next week",
+      "future": "Future",
+      "completed": "Completed"
+    },
+    "label": {
+      "milestone": "Milestone",
+      "report": "Funder report",
+      "blocked": "Blocked",
+      "review": "Awaiting sign-off",
+      "cancelled": "Cancelled"
+    },
+    "col": {
+      "task": "Task name",
+      "bucket": "Bucket",
+      "progress": "Progress",
+      "due": "Due date",
+      "assigned": "Assigned to",
+      "labels": "Labels"
+    },
+    "chart": {
+      "status": "Status",
+      "remaining": "tasks left",
+      "bucket": "Bucket",
+      "members": "Members"
+    },
+    "slice": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "late": "Late",
+      "completed": "Completed"
+    },
+    "markComplete": "Mark complete",
+    "completed": "Completed",
+    "completedN": "Completed ({{count}})",
+    "addTask": "Add task",
+    "taskName": "Enter a task name",
+    "noTasks": "No tasks match."
   }
 }

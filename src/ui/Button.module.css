@@ -1,11 +1,12 @@
-/* Buttons follow the WASCAL website: 8px corners, bold label,
-   blue = primary, ochre = the one main action on a screen. */
+/* Buttons follow Microsoft 365 (Fluent): 32px tall, 4px corners, semibold label.
+   primary / accent = solid brand blue (the main action), secondary = outlined,
+   ghost = text only (like a command-bar button), danger = red. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--r-sm);
   font-weight: 600;
   line-height: 1.2;
@@ -24,21 +25,22 @@
 }
 
 .md {
-  height: 40px;
-  padding: 0 var(--s-4);
-  font-size: var(--t-sm);
-}
-.sm {
   height: 32px;
   padding: 0 var(--s-3);
-  font-size: 13px;
+  font-size: var(--t-md);
+}
+.sm {
+  height: 24px;
+  padding: 0 var(--s-2);
+  font-size: var(--t-sm);
+  gap: 4px;
 }
 .iconOnly.md {
-  width: 40px;
+  width: 32px;
   padding: 0;
 }
 .iconOnly.sm {
-  width: 32px;
+  width: 24px;
   padding: 0;
 }
 .block {
@@ -61,14 +63,17 @@
   background: #3576cc;
 }
 
-/* Ochre: the main call to action (e.g. "Post update") */
+/* The main action on a screen (e.g. "Post update"): solid brand blue, like Microsoft 365 */
 .accent {
-  background: var(--c-ochre);
-  color: #1a1f2b;
+  background: var(--c-brand);
+  color: #fff;
 }
 .accent:hover:not(:disabled) {
-  background: var(--c-ochre-hover);
-  color: #1a1f2b;
+  background: var(--c-brand-deep);
+  color: #fff;
+}
+:root[data-theme='dark'] .accent {
+  background: #2a66b5;
 }
 
 /* Outlined */
