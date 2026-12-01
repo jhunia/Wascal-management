@@ -1,0 +1,142 @@
+/* Welcome tour (WelcomeTour.tsx): dim layer with a lit-up "hole", and the card. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 1);
+}
+.blocker {
+  position: absolute;
+  inset: 0;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(38, 30, 20, 0.55);
+  animation: fade 0.2s var(--ease);
+}
+/* the lit-up part: a rounded hole made with a huge shadow around it */
+.spot {
+  position: fixed;
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 4px var(--c-ochre), 0 0 0 9999px rgba(38, 30, 20, 0.55);
+  pointer-events: none;
+  transition: left 0.3s var(--ease), top 0.3s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease);
+}
+
+.card {
+  position: fixed;
+  z-index: 1;
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--c-card);
+  box-shadow: var(--shadow-3);
+  border-top: 6px solid var(--c-ochre);
+  animation: pop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.cardCentred {
+  left: 50%;
+  top: 50%;
+  width: min(440px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  text-align: center;
+  animation: popCentred 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--s-3);
+  border-radius: 50%;
+  background: var(--c-ochre-soft);
+  color: var(--c-ochre-ink);
+}
+.eyebrow {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ochre-ink);
+}
+.card h2 {
+  margin-top: 4px;
+  font-size: var(--t-xl);
+}
+.body {
+  margin-top: var(--s-2);
+  color: var(--c-ink-2);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.tip {
+  margin-top: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  text-align: left;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: var(--s-4);
+}
+.dotStep {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--c-line-strong);
+  transition: width 0.2s var(--ease);
+}
+.dotDone {
+  background: var(--c-ochre);
+}
+.dotOn {
+  width: 20px;
+  background: var(--c-ochre);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.grow {
+  flex: 1;
+}
+.skip {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--c-ink-3);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+.skip:hover {
+  color: var(--c-ink);
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .backLabel {
+    display: none;
+  }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+@keyframes popCentred {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dim, .card, .cardCentred { animation: none; }
+  .spot { transition: none; }
+}

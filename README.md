@@ -127,6 +127,7 @@ WASCAL-tracker/
     │   ├── mywork/              My Work
     │   ├── deadlines/           ★ The deadline ALARM: red/orange banner, daily pop-up, tab title,
     │   │                          desktop alert (pressure.ts decides how loud; DeadlineAlarm.tsx shows it)
+    │   ├── tour/                The quick welcome tour shown the first time someone opens the app
     │   ├── portfolio/           Overview (leadership dashboard)
     │   ├── projects/            Projects list, project page, Gantt, tabs/, new/ (wizard + templates),
     │   │                          planner/ (Board, Grid, Schedule, Charts: the Planner-style views),
@@ -335,6 +336,20 @@ Leadership said missed deadlines cost WASCAL money, so deadlines are **deliberat
 - **Daily pop-up** (`DailyDeadlineCheck`): the first time you open the app each day, "Before you start, Ama…" with every pressing item. It also offers **Alert me on this computer** (turns on desktop notifications in the browser).
 - Change the numbers (3 days, 14 days) in `THRESHOLDS` at the top of `pressure.ts`. Wording: `alarm` in the translation files. Animations switch off for people who set "reduce motion" on their device.
 - Still to build for production: the same alarm by **email / Teams** every morning (the server would run `alertsFor()` nightly; see §11).
+
+### The welcome tour: `src/features/tour/WelcomeTour.tsx`
+The first time someone opens the app (web or desktop), a **quick 4–5 step tour** dims the screen and lights up the real buttons one by one:
+
+1. **Welcome**: what the tracker is for.
+2. **The menu**: My work, Projects, Calendar, What's new, Reports in one line each (leadership also hear about the **Overview** and where **New project** is).
+3. **Post update**: only for people who are on a project.
+4. **The bell**: what's new, and how it turns red and rings when something is late.
+5. **You're all set**: where to start, and how to see the tour again.
+
+- It shows **once per person per computer**. **Not now / Skip tour**, **Esc** or the arrow keys work at any time.
+- To see it again: click your name → **Take the tour**, or **Settings → Quick tour**.
+- The daily deadline pop-up waits until the tour is closed, so they don't stack.
+- The parts it lights up are marked `data-tour="menu" | "post-update" | "bell"` in `AppShell.tsx`. Wording: `tour` in the translation files.
 
 "Read" state is stored in the database (`alert_reads`), so it follows you between laptop and phone.
 

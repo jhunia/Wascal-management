@@ -793,5 +793,50 @@
     "plusToday_other": "{{count}} aujourd'hui",
     "plusSoon_one": "{{count}} bientôt",
     "plusSoon_other": "{{count}} bientôt"
+  },
+  "tour": {
+    "replay": "Visite guidée",
+    "cardTitle": "Visite rapide",
+    "cardHint": "Une minute pour découvrir les principaux boutons.",
+    "stepOf": "{{n}} sur {{total}}",
+    "start": "Faire la visite",
+    "notNow": "Plus tard",
+    "skip": "Passer",
+    "back": "Retour",
+    "next": "Suivant",
+    "finish": "C'est parti",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenue, {{name}} !",
+        "body": "C'est ici que WASCAL suit tous ses projets : qui fait quoi, pour quand, et où en est le travail. Voici les principaux boutons en une minute."
+      },
+      "menu": {
+        "title": "Votre menu",
+        "body": "Mon travail : vos tâches et échéances.\nProjets : ouvrez-en un pour voir ses tâches en tableau, liste ou chronologie.\nCalendrier : toutes les échéances par mois.\nNouveautés et Rapports : actualités et rapports aux bailleurs."
+      },
+      "menuLead": {
+        "title": "Votre menu",
+        "body": "Mon travail : vos tâches et échéances.\nVue d'ensemble : la santé de chaque projet d'un coup d'œil.\nProjets : tableau, liste ou chronologie de chaque projet.\nCalendrier, Nouveautés et Rapports : échéances, actualités et rapports aux bailleurs.",
+        "tip": "Les nouveaux projets s'ajoutent depuis Projets → Nouveau projet."
+      },
+      "post": {
+        "title": "Publier une mise à jour",
+        "body": "Dites en quelques lignes où en est votre travail. La page du projet et la direction le voient immédiatement."
+      },
+      "bell": {
+        "title": "Ne ratez aucune échéance",
+        "body": "La cloche montre ce qui est nouveau pour vous. Quand quelque chose est en retard, elle devient rouge et sonne, et un bandeau reste en haut de chaque page jusqu'à ce que ce soit réglé."
+      },
+      "done": {
+        "title": "Tout est prêt, {{name}}",
+        "body": "Commencez par Mon travail pour voir ce qui vous attend.",
+        "tip": "Revoir cette visite ? Cliquez sur votre nom → Visite guidée."
+      },
+      "doneLead": {
+        "title": "Tout est prêt, {{name}}",
+        "body": "Commencez par la Vue d'ensemble pour voir l'état de chaque projet.",
+        "tip": "Revoir cette visite ? Cliquez sur votre nom → Visite guidée."
+      }
+    }
   }
 }

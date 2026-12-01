@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/auth/AuthContext';
 import { usePrefs, type Prefs } from '@/settings/PrefsContext';
+import { useTour } from '@/features/tour/WelcomeTour';
 import { resetDemoData } from '@/api/endpoints';
 import { Avatar, Button, Card, PageHeader, Segmented } from '@/ui';
 import l from '@/features/shared/layout.module.css';
@@ -16,6 +17,7 @@ const LEAD_OPTIONS = [60, 30, 14, 7, 3, 1];
 
 export function SettingsPage() {
   const { t } = useTranslation();
+  const { startTour } = useTour();
   const { prefs, setPrefs } = usePrefs();
   const { user, signOut } = useAuth();
   const qc = useQueryClient();
@@ -81,6 +83,14 @@ export function SettingsPage() {
                 { value: 'fr', label: 'Français' },
               ]}
             />
+          </Card>
+          <Card title={t('tour.cardTitle')}>
+            <p className={s.hint}>{t('tour.cardHint')}</p>
+            <div className={s.reset}>
+              <Button variant="accent" onClick={startTour}>
+                {t('tour.replay')}
+              </Button>
+            </div>
           </Card>
           <Card title={t('settings.proto')} className={s.proto}>
             <p className={s.hint}>{t('settings.protoHint')}</p>

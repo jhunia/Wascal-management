@@ -793,5 +793,50 @@
     "plusToday_other": "{{count}} due today",
     "plusSoon_one": "{{count}} due soon",
     "plusSoon_other": "{{count}} due soon"
+  },
+  "tour": {
+    "replay": "Take the tour",
+    "cardTitle": "Quick tour",
+    "cardHint": "A one-minute walk through the main buttons.",
+    "stepOf": "{{n}} of {{total}}",
+    "start": "Show me around",
+    "notNow": "Not now",
+    "skip": "Skip tour",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Get started",
+    "steps": {
+      "welcome": {
+        "title": "Welcome, {{name}}!",
+        "body": "This is where WASCAL keeps track of every project: who is doing what, by when, and how it's going. Here's a one-minute look at the main buttons."
+      },
+      "menu": {
+        "title": "Your menu",
+        "body": "My work: your tasks and deadlines.\nProjects: open one to see its tasks as a board, list or timeline.\nCalendar: every deadline by month.\nWhat's new and Reports: news and funder reports."
+      },
+      "menuLead": {
+        "title": "Your menu",
+        "body": "My work: your tasks and deadlines.\nOverview: every project's health at a glance.\nProjects: open one for its board, list or timeline.\nCalendar, What's new and Reports: deadlines, news and funder reports.",
+        "tip": "New projects are added from Projects → New project."
+      },
+      "post": {
+        "title": "Post an update",
+        "body": "Tell everyone how your work is going in a few lines. The project page and leadership see it straight away."
+      },
+      "bell": {
+        "title": "Never miss a deadline",
+        "body": "The bell shows what's new for you. When something is late it turns red and rings, and a banner appears at the top of every page until it's dealt with."
+      },
+      "done": {
+        "title": "You're all set, {{name}}",
+        "body": "Start with My work to see what's on your plate.",
+        "tip": "Want this tour again? Click your name → Take the tour."
+      },
+      "doneLead": {
+        "title": "You're all set, {{name}}",
+        "body": "Start with the Overview to see how every project is doing.",
+        "tip": "Want this tour again? Click your name → Take the tour."
+      }
+    }
   }
 }

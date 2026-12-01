@@ -13,7 +13,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bell, CaretUpDown, DotsThreeOutline, GearSix, MagnifyingGlass, NotePencil, SignOut } from '@phosphor-icons/react';
+import { Bell, CaretUpDown, Compass, DotsThreeOutline, GearSix, MagnifyingGlass, NotePencil, SignOut } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAlerts, useProjects } from '@/api/hooks';
 import { NAV } from './nav';
@@ -21,6 +21,7 @@ import { ComposerProvider, useComposer } from './Composer';
 import { ItemPanelProvider } from './ItemPanel';
 import { useDeadlinePressure } from '@/features/deadlines/pressure';
 import { DailyDeadlineCheck, DeadlineBanner, useDeadlineSignals } from '@/features/deadlines/DeadlineAlarm';
+import { TourProvider, useTour } from '@/features/tour/WelcomeTour';
 import { Avatar, Button, Menu, Sheet } from '@/ui';
 import { cx } from '@/lib/cx';
 import s from './AppShell.module.css';
@@ -29,7 +30,9 @@ export function AppShell() {
   return (
     <ComposerProvider>
       <ItemPanelProvider>
-        <Frame />
+        <TourProvider>
+          <Frame />
+        </TourProvider>
       </ItemPanelProvider>
     </ComposerProvider>
   );
@@ -45,6 +48,7 @@ function Frame() {
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const [q, setQ] = useState('');
+  const tour = useTour();
   // "Post update" only for people on at least one live project
   const canPost = (projects ?? []).some((p) => p.can.postUpdate);
   const unread = alerts?.filter((a) => !a.read).length ?? 0;
@@ -60,12 +64,13 @@ function Frame() {
   };
 
   const meMenu = [
+    { label: t('tour.replay'), icon: <Compass size={18} />, onSelect: tour.startTour },
     { label: t('nav.settings'), icon: <GearSix size={18} />, onSelect: () => navigate('/settings') },
     { label: t('auth.signOut'), icon: <SignOut size={18} />, onSelect: signOut },
   ];
 
   const bell = (
-    <Link to="/alerts" className={cx(s.iconBtn, isOn('/alerts') && s.iconOn, pressure.level === 'critical' && s.bellAlarm)} aria-label={t('nav.alerts')} title={t('nav.alerts')}>
+    <Link to="/alerts" data-tour="bell" className={cx(s.iconBtn, isOn('/alerts') && s.iconOn, pressure.level === 'critical' && s.bellAlarm)} aria-label={t('nav.alerts')} title={t('nav.alerts')}>
       <Bell size={20} weight={isOn('/alerts') ? 'fill' : 'regular'} />
       {unread > 0 && <em className={s.dot}>{unread > 9 ? '9+' : unread}</em>}
     </Link>
@@ -80,7 +85,7 @@ function Frame() {
           <span>{t('shell.appName')}</span>
         </Link>
 
-        <nav className={s.menu} aria-label={t('nav.main')}>
+        <nav className={s.menu} aria-label={t('nav.main')} data-tour="menu">
           {visible
             .filter((n) => n.section === 'main')
             .map((n) => (
@@ -131,7 +136,7 @@ function Frame() {
           </form>
           <div className={s.topActions}>
             {canPost && (
-              <Button variant="accent" className={s.postBtn} icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()}>
+              <Button variant="accent" data-tour="post-update" className={s.postBtn} icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()}>
                 <span className={s.postLabel}>{t('updates.post')}</span>
               </Button>
             )}
@@ -153,7 +158,8 @@ function Frame() {
 
         {/* ---------- Deadline alarm (late / due soon) ---------- */}
         <DeadlineBanner pressure={pressure} />
-        <DailyDeadlineCheck pressure={pressure} />
+        {/* the daily deadline pop-up waits until the welcome tour is closed */}
+        {!tour.open && <DailyDeadlineCheck pressure={pressure} />}
 
         {/* ---------- Page ---------- */}
         <main className={s.content} id="main">
@@ -162,7 +168,7 @@ function Frame() {
       </div>
 
       {/* ---------- Bottom tab bar (phone) ---------- */}
-      <nav className={s.tabbar} aria-label={t('nav.main')}>
+      <nav className={s.tabbar} aria-label={t('nav.main')} data-tour="menu">
         {visible
           .filter((n) => n.mobile)
           .map((n) => (
