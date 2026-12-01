@@ -8,8 +8,7 @@
 import type { DeadlineItem, Health, Project } from '../types/domain';
 import { daysUntil } from './day';
 
-/** Still needs work from the owner. Finished ('review' = waiting for sign-off,
- *  'submitted' = sent to funder, 'done') and 'cancelled' items are not open. */
+/** Still needs work from the owner. Finished ('submitted' = sent to funder, 'done') and 'cancelled' items are not open. */
 const isOpen = (s: string) => s === 'not_started' || s === 'in_progress' || s === 'blocked';
 
 /** Live = deadlines matter: planned, active or closing (not on hold, cancelled or closed). */

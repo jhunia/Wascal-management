@@ -17,7 +17,6 @@ import { AlertsPage } from '@/features/alerts/AlertsPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { AdminPage } from '@/features/settings/AdminPage';
-import { RequestsPage } from '@/features/requests/RequestsPage';
 import { NotFoundPage } from '@/features/NotFoundPage';
 
 export const router = createBrowserRouter([
@@ -39,7 +38,6 @@ export const router = createBrowserRouter([
       { path: 'projects/:projectId/:tab', element: <ProjectDetailPage /> },
       { path: 'calendar', element: <CalendarPage /> },
       { path: 'alerts', element: <AlertsPage /> },
-      { path: 'requests', element: <RequestsPage /> },
       { path: 'reports', element: <ReportsPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'admin', element: <AdminPage /> },

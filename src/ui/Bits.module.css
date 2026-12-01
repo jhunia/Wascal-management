@@ -10,9 +10,6 @@
   letter-spacing: 0.02em;
   user-select: none;
 }
-:root[data-theme='dark'] .avatar {
-  color: #cfe0f7;
-}
 .stack {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,6 @@
-/* Buttons follow Microsoft 365 (Fluent): 32px tall, 4px corners, semibold label.
-   primary / accent = solid brand blue (the main action), secondary = outlined,
-   ghost = text only (like a command-bar button), danger = red. */
+/* Buttons: 38px tall, softly rounded, semibold label.
+   primary / accent = solid WASCAL blue (the main action), secondary = quiet
+   card-coloured button with a hairline, ghost = text only, danger = brick red. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -25,22 +25,22 @@
 }
 
 .md {
-  height: 32px;
-  padding: 0 var(--s-3);
+  height: 38px;
+  padding: 0 var(--s-4);
   font-size: var(--t-md);
 }
 .sm {
-  height: 24px;
-  padding: 0 var(--s-2);
+  height: 30px;
+  padding: 0 var(--s-3);
   font-size: var(--t-sm);
   gap: 4px;
 }
 .iconOnly.md {
-  width: 32px;
+  width: 38px;
   padding: 0;
 }
 .iconOnly.sm {
-  width: 24px;
+  width: 30px;
   padding: 0;
 }
 .block {
@@ -56,31 +56,22 @@
   background: var(--c-brand-deep);
   color: #fff;
 }
-:root[data-theme='dark'] .primary {
-  background: #2a66b5;
-}
-:root[data-theme='dark'] .primary:hover:not(:disabled) {
-  background: #3576cc;
-}
-
 /* The main action on a screen (e.g. "Post update"): solid brand blue, like Microsoft 365 */
 .accent {
   background: var(--c-brand);
   color: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 2px 6px rgba(29, 82, 150, 0.25);
 }
 .accent:hover:not(:disabled) {
   background: var(--c-brand-deep);
   color: #fff;
 }
-:root[data-theme='dark'] .accent {
-  background: #2a66b5;
-}
-
 /* Outlined */
 .secondary {
   background: var(--c-card);
   border-color: var(--c-line-strong);
   color: var(--c-ink);
+  box-shadow: 0 1px 1px rgba(64, 48, 24, 0.04);
 }
 .secondary:hover:not(:disabled) {
   border-color: var(--btn-hover, var(--c-brand));

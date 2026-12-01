@@ -1,15 +1,16 @@
 /* ==========================================================================
-   APP SHELL: the Microsoft 365-style frame around every signed-in screen.
-     Suite bar (top, WASCAL deep blue):  app launcher ▦ · app name · search ·
-                                         Post update · Activity bell · Settings · Me
-     App rail (left, laptop):            icon + label for each area, like Teams
-     Phone (≤ 960px):                    compact suite bar + bottom tab bar + "More"
+   APP SHELL: the frame around every signed-in screen.
+     Sidebar (left, laptop):  WASCAL logo · menu · settings · YOU (name,
+                              role, sign out) at the bottom
+     Top bar (above page):    search · "Post update" · notifications bell
+     Phone (≤ 960px):         slim top bar (logo, bell, you) + bottom tab bar
+                              + "More" sheet for the rest of the menu
    The current screen renders where <Outlet/> is. Menu items: ./nav.ts
    ========================================================================== */
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bell, DotsNine, DotsThreeOutline, GearSix, MagnifyingGlass, NotePencil, SignOut } from '@phosphor-icons/react';
+import { Bell, CaretUpDown, DotsThreeOutline, GearSix, MagnifyingGlass, NotePencil, SignOut } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAlerts, useProjects } from '@/api/hooks';
 import { NAV } from './nav';
@@ -44,91 +45,104 @@ function Frame() {
   const unread = alerts?.filter((a) => !a.read).length ?? 0;
   const visible = NAV.filter((n) => !n.show || (user && n.show(user)));
   const isOn = (to: string) => location.pathname === to || location.pathname.startsWith(`${to}/`);
+  const firstName = user!.name.replace(/^(Dr|Prof|Mr|Mrs|Ms)\.?\s+/i, '').split(' ')[0];
 
   const search = (e: FormEvent) => {
     e.preventDefault();
     navigate(`/projects?q=${encodeURIComponent(q.trim())}`);
   };
 
+  const meMenu = [
+    { label: t('nav.settings'), icon: <GearSix size={18} />, onSelect: () => navigate('/settings') },
+    { label: t('auth.signOut'), icon: <SignOut size={18} />, onSelect: signOut },
+  ];
+
+  const bell = (
+    <Link to="/alerts" className={cx(s.iconBtn, isOn('/alerts') && s.iconOn)} aria-label={t('nav.alerts')} title={t('nav.alerts')}>
+      <Bell size={20} weight={isOn('/alerts') ? 'fill' : 'regular'} />
+      {unread > 0 && <em className={s.dot}>{unread > 9 ? '9+' : unread}</em>}
+    </Link>
+  );
+
   return (
     <div className={s.shell}>
-      {/* ---------- Suite bar ---------- */}
-      <header className={s.suite}>
-        <Menu
-          label={t('shell.apps')}
-          trigger={
-            <button className={s.waffle} aria-label={t('shell.apps')}>
-              <DotsNine size={22} weight="bold" />
-            </button>
-          }
-          items={visible.map((n) => ({ label: t(n.label), icon: <n.icon size={18} />, onSelect: () => navigate(n.to) }))}
-        />
-        <Link to="/my-work" className={s.appName}>
-          <b>WASCAL</b>
+      {/* ---------- Sidebar (laptop) ---------- */}
+      <aside className={s.side}>
+        <Link to="/my-work" className={s.brand} aria-label={t('shell.home')}>
+          <img src="/wascal-logo.png" alt="WASCAL" width={132} height={80} />
           <span>{t('shell.appName')}</span>
         </Link>
 
-        <form className={s.search} onSubmit={search} role="search">
-          <MagnifyingGlass size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('shell.search')} aria-label={t('shell.search')} />
-        </form>
-
-        <div className={s.suiteActions}>
-          {canPost && (
-            <button className={s.suiteBtn} onClick={() => openComposer()} title={t('updates.post')}>
-              <NotePencil size={20} />
-              <span className={s.suiteLabel}>{t('updates.post')}</span>
-            </button>
-          )}
-          <Link to="/alerts" className={s.suiteIcon} aria-label={t('nav.alerts')} title={t('nav.alerts')}>
-            <Bell size={20} weight={isOn('/alerts') ? 'fill' : 'regular'} />
-            {unread > 0 && <em className={s.dot}>{unread > 9 ? '9+' : unread}</em>}
-          </Link>
-          <Link to="/settings" className={s.suiteIcon} aria-label={t('nav.settings')} title={t('nav.settings')}>
-            <GearSix size={20} />
-          </Link>
-          <Menu
-            label={user!.name}
-            align="right"
-            trigger={
-              <button className={s.me} aria-label={user!.name}>
-                <Avatar person={user!} size={30} />
-              </button>
-            }
-            items={[
-              { label: <span className={s.meItem}><b>{user!.name}</b><small>{t(`roles.${user!.role}`)} · {user!.email}</small></span>, onSelect: () => navigate('/settings') },
-              { label: t('auth.signOut'), icon: <SignOut size={18} />, onSelect: signOut },
-            ]}
-          />
-        </div>
-      </header>
-
-      <div className={s.body}>
-        {/* ---------- App rail (laptop) ---------- */}
-        <nav className={s.rail} aria-label={t('nav.main')}>
+        <nav className={s.menu} aria-label={t('nav.main')}>
           {visible
             .filter((n) => n.section === 'main')
             .map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(s.railLink, isActive && s.active)}>
-                <span className={s.railIcon}>
-                  <n.icon size={22} weight={isOn(n.to) ? 'fill' : 'regular'} />
-                  {n.to === '/alerts' && unread > 0 && <em className={s.badge}>{unread > 9 ? '9+' : unread}</em>}
-                </span>
-                <span className={s.railLabel}>{t(n.label)}</span>
-              </NavLink>
-            ))}
-          <span className={s.railSpacer} />
-          {visible
-            .filter((n) => n.section === 'footer' && n.to !== '/settings')
-            .map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(s.railLink, isActive && s.active)}>
-                <span className={s.railIcon}>
-                  <n.icon size={22} weight={isOn(n.to) ? 'fill' : 'regular'} />
-                </span>
-                <span className={s.railLabel}>{t(n.label)}</span>
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(s.link, isActive && s.linkOn)}>
+                <n.icon size={20} weight={isOn(n.to) ? 'fill' : 'regular'} />
+                <span>{t(n.label)}</span>
+                {n.to === '/alerts' && unread > 0 && <em className={s.count}>{unread > 9 ? '9+' : unread}</em>}
               </NavLink>
             ))}
         </nav>
+
+        <nav className={cx(s.menu, s.menuFoot)} aria-label={t('nav.more')}>
+          {visible
+            .filter((n) => n.section === 'footer')
+            .map((n) => (
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(s.link, s.linkSmall, isActive && s.linkOn)}>
+                <n.icon size={18} weight={isOn(n.to) ? 'fill' : 'regular'} />
+                <span>{t(n.label)}</span>
+              </NavLink>
+            ))}
+        </nav>
+
+        <Menu
+          label={user!.name}
+          trigger={
+            <button className={s.me}>
+              <Avatar person={user!} size={36} />
+              <span className={s.meText}>
+                <b>{user!.name}</b>
+                <small>{t(`roles.${user!.role}`)}</small>
+              </span>
+              <CaretUpDown size={16} className={s.meCaret} />
+            </button>
+          }
+          items={meMenu}
+        />
+      </aside>
+
+      <div className={s.main}>
+        {/* ---------- Top bar ---------- */}
+        <header className={s.top}>
+          <Link to="/my-work" className={s.phoneBrand} aria-label={t('shell.home')}>
+            <img src="/wascal-logo.png" alt="WASCAL" width={84} height={51} />
+          </Link>
+          <form className={s.search} onSubmit={search} role="search">
+            <MagnifyingGlass size={17} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('shell.search')} aria-label={t('shell.search')} />
+          </form>
+          <div className={s.topActions}>
+            {canPost && (
+              <Button variant="accent" className={s.postBtn} icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()}>
+                <span className={s.postLabel}>{t('updates.post')}</span>
+              </Button>
+            )}
+            {bell}
+            <span className={s.phoneMe}>
+              <Menu
+                label={user!.name}
+                align="right"
+                trigger={
+                  <button className={s.iconBtn} aria-label={t('shell.you', { name: firstName })}>
+                    <Avatar person={user!} size={30} />
+                  </button>
+                }
+                items={meMenu}
+              />
+            </span>
+          </div>
+        </header>
 
         {/* ---------- Page ---------- */}
         <main className={s.content} id="main">
@@ -160,11 +174,11 @@ function Frame() {
               <NavLink key={n.to} to={n.to} className={s.moreLink} onClick={() => setMoreOpen(false)}>
                 <n.icon size={22} />
                 <span>{t(n.label)}</span>
-                {n.to === '/alerts' && unread > 0 && <em className={s.badgeInline}>{unread}</em>}
+                {n.to === '/alerts' && unread > 0 && <em className={s.count}>{unread}</em>}
               </NavLink>
             ))}
           <div className={s.moreMe}>
-            <Avatar person={user!} size={36} />
+            <Avatar person={user!} size={40} />
             <div className={s.meText}>
               <b>{user!.name}</b>
               <small>{user!.email}</small>

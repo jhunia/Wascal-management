@@ -298,7 +298,7 @@ function wise(): SeedProject {
     workPackages: [w1],
     deliverables: [
       dl('E1', 'Call published', 'other', w1, 'u-binta', -35, 'done', 100, true),
-      dl('E2', 'Applications close', 'other', w1, 'u-binta', 1, 'review', 100, true),
+      dl('E2', 'Applications close', 'other', w1, 'u-binta', 1, 'done', 100, true),
       dl('E3', 'Evaluation panel scores', 'report', w1, 'u-ama', 14, 'not_started', 0),
       dl('E4', 'Pitch day in Accra', 'workshop', w1, 'u-esi', 40, 'not_started', 0, true),
     ],

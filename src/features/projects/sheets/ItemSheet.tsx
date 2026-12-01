@@ -32,7 +32,7 @@ import {
 import type { Deliverable, DeliverableType, ItemStatus, Project, ReportObligation } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
 import { useActivity, useBusy, useLifecycle, useLookup, useProject } from '@/api/hooks';
-import { canSignOff, canWorkOnItem } from '@/lib/permissions';
+import { canWorkOnItem } from '@/lib/permissions';
 import { formatDate, relativeDue, toISO, today } from '@/lib/dates';
 import { originalDue } from '@/lib/health';
 import { useComposer } from '@/layout/Composer';
@@ -44,7 +44,7 @@ import s from './sheets.module.css';
 const TYPES: DeliverableType[] = ['report', 'dataset', 'model', 'policy_brief', 'publication', 'workshop', 'training', 'software', 'other'];
 const REPORT_KINDS: ReportObligation['kind'][] = ['technical', 'financial', 'final'];
 
-type Mode = 'view' | 'edit' | 'extend' | 'return' | 'delete';
+type Mode = 'view' | 'edit' | 'extend' | 'delete';
 
 export function ItemSheet({ target, onClose }: { target: ItemTarget; onClose: () => void }) {
   const { t } = useTranslation();
@@ -91,7 +91,6 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const title = item.title;
   const manage = p.can.manage;
   const work = canWorkOnItem(user!, p, item.ownerId);
-  const signer = canSignOff(user!, p, item.ownerId); // a manager who is not the owner
   const open = item.status === 'not_started' || item.status === 'in_progress' || item.status === 'blocked';
   const wp = d ? p.workPackages.find((w) => w.id === d.workPackageId) : undefined;
 
@@ -99,7 +98,6 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const [newDue, setNewDue] = useState(item.due);
   const [reason, setReason] = useState('');
   const [funderRef, setFunderRef] = useState('');
-  const [note, setNote] = useState('');
   const [evLabel, setEvLabel] = useState('');
   const [evUrl, setEvUrl] = useState('');
 
@@ -160,15 +158,6 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
       </dl>
 
       {/* ---- status messages ---- */}
-      {item.status === 'review' && (
-        <Notice tone="info" title={t('item.reviewTitle')}>
-          {signer
-            ? t('item.reviewManager')
-            : item.ownerId === p.leadId
-              ? t('item.reviewLeadOwn')
-              : t('item.reviewOwner', { name: person(p.leadId)?.name })}
-        </Notice>
-      )}
       {item.status === 'blocked' && <Notice tone="danger" title={t('item.blockedTitle')}>{t('item.blockedHint')}</Notice>}
       {item.status === 'cancelled' && <Notice tone="warn" title={t('item.cancelledTitle')}>{t('item.cancelledHint')}</Notice>}
       {!work && <Notice tone="info">{t('item.readOnly')}</Notice>}
@@ -182,8 +171,8 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
             </Button>
           )}
           {(item.status === 'in_progress' || item.status === 'not_started') && work && !isReport && (
-            <Button variant="accent" icon={<CheckCircle size={18} weight="fill" />} disabled={busy} onClick={() => status(signer ? 'done' : 'review')}>
-              {signer ? t('item.markDone') : t('item.finish')}
+            <Button variant="accent" icon={<CheckCircle size={18} weight="fill" />} disabled={busy} onClick={() => status('done')}>
+              {t('item.markDone')}
             </Button>
           )}
           {open && item.status !== 'blocked' && work && isReport && (
@@ -195,16 +184,6 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
             <Button icon={<SealCheck size={18} />} disabled={busy} onClick={() => status('done')}>
               {t('item.acceptedByFunder')}
             </Button>
-          )}
-          {item.status === 'review' && signer && (
-            <>
-              <Button variant="accent" icon={<SealCheck size={18} weight="fill" />} disabled={busy} onClick={() => status('done')}>
-                {t('item.approve')}
-              </Button>
-              <Button icon={<ArrowCounterClockwise size={16} />} onClick={() => setMode('return')}>
-                {t('item.returnBtn')}
-              </Button>
-            </>
           )}
           {item.status === 'blocked' && work && (
             <Button icon={<Play size={16} />} disabled={busy} onClick={() => status('in_progress')}>
@@ -228,21 +207,6 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
               {t('updates.post')}
             </Button>
           )}
-        </div>
-      )}
-
-      {/* ---- return with note ---- */}
-      {mode === 'return' && (
-        <div className={s.inline}>
-          <Field label={t('item.returnWhy')} hint={t('item.returnHint')}>
-            <TextArea rows={3} value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
-          </Field>
-          <div className={s.row}>
-            <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
-            <Button variant="primary" disabled={busy || note.trim().length < 3} onClick={() => go(() => life.setItemStatus(p.id, item.id, 'in_progress', note.trim()), () => setMode('view'))}>
-              {t('item.returnBtn')}
-            </Button>
-          </div>
         </div>
       )}
 

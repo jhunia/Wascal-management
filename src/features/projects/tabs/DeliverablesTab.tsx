@@ -98,7 +98,7 @@ export function DeliverablesTab({ project: p }: { project: Project }) {
         }
         flush
       >
-        <DeadlineLedger items={items} showProject={false} groups={['overdue', 'week', 'month', 'later', 'review', 'done', 'cancelled']} />
+        <DeadlineLedger items={items} showProject={false} groups={['overdue', 'week', 'month', 'later', 'done', 'cancelled']} />
       </Card>
 
       {wpSheet && <WorkPackageSheet project={p} wp={wpSheet.wp} onClose={() => setWpSheet(null)} />}

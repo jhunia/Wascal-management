@@ -3,15 +3,14 @@
   "nav": {
     "main": "Menu principal",
     "myWork": "Mon travail",
-    "portfolio": "Tableau de bord",
-    "projects": "Plans",
+    "portfolio": "Vue d'ensemble",
+    "projects": "Projets",
     "calendar": "Calendrier",
-    "alerts": "Activité",
+    "alerts": "Nouveautés",
     "reports": "Rapports",
     "settings": "Paramètres",
     "admin": "Admin",
-    "more": "Plus",
-    "requests": "Demandes"
+    "more": "Plus"
   },
   "roles": {
     "admin": "Administrateur",
@@ -54,8 +53,8 @@
     "errFormat": "Cette adresse e-mail ne semble pas valide.",
     "signOut": "Se déconnecter",
     "f1": "Des rappels avant chaque livrable et rapport bailleur",
-    "f2": "Validation et historique complet de chaque changement",
-    "f3": "Vous ne voyez que les projets sur lesquels vous travaillez",
+    "f2": "Un historique complet de chaque changement : qui, quoi, quand",
+    "f3": "La direction voit tout ; chaque équipe tient son projet à jour",
     "f4": "Sur ordinateur et téléphone, en français et en anglais",
     "err": {
       "domain": "Seuls les comptes @wascal.org peuvent se connecter.",
@@ -92,7 +91,6 @@
     "submitted": "Soumis",
     "done": "Terminé",
     "blocked": "Bloqué",
-    "review": "En attente de validation",
     "cancelled": "Annulé"
   },
   "projectStatus": {
@@ -120,7 +118,6 @@
     "month": "30 prochains jours",
     "later": "Plus tard",
     "done": "Terminé",
-    "review": "En attente de validation",
     "cancelled": "Annulés"
   },
   "filters": {
@@ -149,8 +146,7 @@
     "comingUp": "À venir",
     "nothingUrgent": "Rien en retard ni à rendre cette semaine",
     "nothingUrgentHint": "Vos prochaines échéances sont listées ci-dessous.",
-    "reportsDue30": "Rapports bailleurs ≤30 j",
-    "signoff": "En attente de votre validation"
+    "reportsDue30": "Rapports bailleurs ≤30 j"
   },
   "portfolio": {
     "title": "Vue du portefeuille",
@@ -292,10 +288,7 @@
       "due_soon": "Bientôt dû",
       "stale": "Pas de mise à jour récente",
       "assigned": "Assigné à vous",
-      "signoff": "Validation requise",
-      "returned": "Renvoyé vers vous",
-      "due_changed": "Échéance modifiée",
-      "request": "Demande de projet"
+      "due_changed": "Échéance modifiée"
     },
     "detail": {
       "escalation": "{{detail}} de retard : escaladé vers vous",
@@ -305,10 +298,7 @@
       "due_soon": "{{detail}} : à rendre sous 7 jours",
       "stale": "Aucune mise à jour depuis plus de 30 jours",
       "assigned": "{{detail}}",
-      "signoff": "{{detail}} : terminé, en attente de votre approbation",
-      "returned": "{{detail}}",
-      "due_changed": "{{detail}}",
-      "request": "Demandé par {{detail}} : en attente de décision"
+      "due_changed": "{{detail}}"
     },
     "rules": "Règles : rappels à 30/14/7/1 jours · les éléments en retard notifient le responsable chaque jour · après 3 jours le chef de programme est alerté, après 7 jours la direction · les projets sans mise à jour depuis 30 jours sont signalés."
   },
@@ -367,10 +357,6 @@
     "quiet": "Heures calmes",
     "quietHint": "Pas de notifications push 20h–7h",
     "language": "Langue",
-    "appearance": "Apparence",
-    "system": "Système",
-    "light": "Clair",
-    "dark": "Sombre",
     "proto": "Outils du prototype",
     "protoHint": "Uniquement en développement. Retirés quand la connexion Microsoft sera branchée.",
     "persona": "Se connecter en tant qu’une autre personne",
@@ -609,23 +595,15 @@
     "type": "Type",
     "submittedOn": "Soumis le",
     "originallyDue": "Échéance initiale {{date}} · déplacée {{n}}×",
-    "reviewTitle": "Terminé : en attente de validation",
-    "reviewManager": "Vérifiez le travail et les preuves, puis approuvez ou renvoyez avec une note.",
-    "reviewOwner": "{{name}} va vérifier et valider.",
     "blockedTitle": "Bloqué",
     "blockedHint": "Quelque chose empêche d’avancer. Publiez une mise à jour expliquant ce qu’il faut.",
     "cancelledTitle": "Annulé",
     "cancelledHint": "N’est plus requis. Conservé pour mémoire et ne compte pas comme en retard.",
     "readOnly": "Vous pouvez consulter cet élément. Seuls son responsable et les gestionnaires du projet peuvent le modifier.",
     "start": "Commencer",
-    "finish": "Marquer comme terminé",
     "markDone": "Marquer comme fait",
     "markSubmitted": "Marquer comme soumis au bailleur",
     "acceptedByFunder": "Accepté par le bailleur",
-    "approve": "Approuver (valider)",
-    "returnBtn": "Renvoyer avec une note",
-    "returnWhy": "Que reste-t-il à faire ?",
-    "returnHint": "Le responsable verra cette note dans l’historique.",
     "unblock": "Débloquer",
     "block": "Marquer bloqué",
     "changeDue": "Changer l’échéance",
@@ -658,7 +636,6 @@
     "needWp": "Ajoutez d’abord un lot de travail (onglet Livrables).",
     "reportPh": "ex. Rapport technique intermédiaire A2",
     "dueEditNote": "Pour changer l’échéance, utilisez « Changer l’échéance » afin que le changement soit enregistré.",
-    "reviewLeadOwn": "C’est le travail du responsable : l’adjoint, le chef de programme ou la direction le valide.",
     "funderRef": "Référence de l’accord du bailleur",
     "funderRefHint": "ex. la lettre ou l’e-mail du bailleur approuvant la nouvelle date.",
     "funderRefPh": "ex. e-mail BMFTR du 12 nov., réf. 01LG2089"
@@ -686,8 +663,6 @@
     "item_reassigned": "a réattribué",
     "evidence_added": "a lié une preuve",
     "evidence_removed": "a retiré une preuve",
-    "signoff_approved": "a validé",
-    "signoff_returned": "a renvoyé pour compléments",
     "confidential_changed": "a changé la confidentialité",
     "progress_changed": "a changé l’avancement"
   },
@@ -717,47 +692,11 @@
     "status": "Statut",
     "sheetNote": "Informations générales uniquement : vous n’êtes pas dans l’équipe de ce projet."
   },
-  "requests": {
-    "title": "Demandes de projet",
-    "lede": "Besoin d’un nouveau projet ? Décrivez-le ici. La direction et les chefs de programme examinent les demandes et montent le projet (bailleurs, budget, plan).",
-    "ledeReviewer": "Demandes du personnel. Approuvez pour monter le projet (vous ajoutez bailleurs, budget et plan) ou refusez avec une note.",
-    "new": "Demander un projet",
-    "view": "Quelles demandes",
-    "pending": "En attente",
-    "decided": "Traitées",
-    "nonePending": "Aucune demande en attente",
-    "noneDecided": "Aucune demande traitée",
-    "noneHint": "Utilisez « Demander un projet » pour en proposer un.",
-    "status": {
-      "pending": "En attente de décision",
-      "approved": "Approuvée",
-      "declined": "Refusée"
-    },
-    "approve": "Approuver et monter",
-    "decline": "Refuser",
-    "declineTitle": "Refuser « {{title}} »",
-    "declineWhy": "Pourquoi est-elle refusée ?",
-    "declineHint": "Le demandeur verra cette note.",
-    "withdraw": "Retirer",
-    "withdrawConfirm": "Retirer cette demande ?",
-    "openProject": "Ouvrir le projet",
-    "reason": "Pourquoi",
-    "proposedLead": "Responsable suggéré",
-    "expectedStart": "Début souhaité",
-    "decidedBy": "Décidé par {{name}} le {{date}}",
-    "formNote": "Vous décrivez l’idée. La direction et les chefs de programme décident, et fixent bailleurs, budget et plan si elle est retenue.",
-    "whatTitle": "Nom du projet",
-    "whatDesc": "De quoi s’agit-il ?",
-    "whatDescHint": "Quelques phrases : objectif, bénéficiaires, résultats attendus.",
-    "why": "Pourquoi est-ce nécessaire ?",
-    "notSure": "Je ne sais pas",
-    "send": "Envoyer la demande",
-    "fromRequest": "Montage du projet demandé « {{title}} »"
-  },
   "shell": {
-    "apps": "Applications",
     "appName": "Suivi des projets",
-    "search": "Rechercher un plan (code, titre, partenaire)"
+    "search": "Chercher un projet par nom, code ou partenaire",
+    "home": "Aller à Mon travail",
+    "you": "{{name}}, votre compte"
   },
   "plan": {
     "groupBy": "Regrouper par",
@@ -788,7 +727,6 @@
       "milestone": "Jalon",
       "report": "Rapport bailleur",
       "blocked": "Bloquée",
-      "review": "En attente de validation",
       "cancelled": "Annulée"
     },
     "col": {

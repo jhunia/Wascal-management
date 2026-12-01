@@ -26,9 +26,6 @@
 .group[data-bucket='week'] .groupHead {
   color: var(--c-ochre-ink);
 }
-:root[data-theme='dark'] .group[data-bucket='review'] .groupHead {
-  color: var(--c-brand);
-}
 .group[data-bucket='week'] .groupHead {
   color: var(--c-ochre);
 }

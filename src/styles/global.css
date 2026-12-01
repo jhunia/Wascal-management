@@ -31,6 +31,10 @@ h1, h2, h3, h4 {
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
+h1, h2 {
+  font-family: var(--f-display);
+  font-weight: 560;
+}
 
 p {
   margin: 0;
@@ -64,6 +68,10 @@ button {
 
 ::selection {
   background: var(--c-ochre-soft);
+}
+
+:focus-visible {
+  outline-color: var(--c-brand);
 }
 
 /* ---- Helpers used across screens -------------------------------------- */

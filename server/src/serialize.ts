@@ -27,7 +27,6 @@ export interface DbProject {
   spentEUR: number;
   countries: string;
   partners: string;
-  requestId: string | null;
   members: { userId: string; role: string }[];
   funders: { funderId: string }[];
   workPackages: { id: string; code: string; title: string; leadId: string; start: string; end: string }[];
@@ -76,7 +75,6 @@ export function loadProjects(id?: string): DbProject[] {
     spentEUR: p.spentEUR,
     countries: p.countries,
     partners: p.partners,
-    requestId: p.requestId,
     members: members.filter((m) => m.projectId === p.id).map(({ userId, role }) => ({ userId, role })),
     funders: funders.filter((f) => f.projectId === p.id).map(({ funderId }) => ({ funderId })),
     workPackages: wps
@@ -118,7 +116,6 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
     access,
     myRole: projectRoleOf(v, db),
     can,
-    requestId: db.requestId ?? undefined,
   };
 
   if (access === 'limited') {

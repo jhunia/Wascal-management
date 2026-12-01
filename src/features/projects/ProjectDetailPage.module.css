@@ -140,9 +140,6 @@
 .tabOn {
   color: var(--c-brand-deep);
 }
-:root[data-theme='dark'] .tabOn {
-  color: #fff;
-}
 .tabOn::after {
   content: '';
   position: absolute;

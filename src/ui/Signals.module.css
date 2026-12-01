@@ -72,8 +72,6 @@
 }
 .u_overdue { --bg: var(--c-risk); --fg: #fff; }
 .u_urgent { --bg: var(--c-ochre-soft); --fg: var(--c-ochre-ink); }
-:root[data-theme='dark'] .u_overdue { --fg: #1a0a08; }
-
 .dueQuiet {
   font-size: var(--t-sm);
   font-weight: 500;

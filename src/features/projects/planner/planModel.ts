@@ -4,17 +4,16 @@
      bucket   = a work package (deliverables) or "Funder reports" (reports)
      task     = a deliverable, milestone or funder report
      progress = Not started · In progress · Completed (Planner's three states);
-                WASCAL detail is kept as labels: Awaiting sign-off, Blocked,
-                Milestone, Funder report
+                WASCAL detail is kept as labels: Blocked, Milestone, Funder report
    ========================================================================== */
 import type { ItemStatus, Person, Project } from '@/types/domain';
 import { daysUntil } from '@/lib/day';
-import { canSignOff, canWorkOnItem } from '@/lib/permissions';
+import { canWorkOnItem } from '@/lib/permissions';
 
 export const REPORTS_BUCKET = '__reports';
 
 export type ProgressGroup = 'not_started' | 'in_progress' | 'completed';
-export type Label = 'milestone' | 'report' | 'blocked' | 'review' | 'cancelled';
+export type Label = 'milestone' | 'report' | 'blocked' | 'cancelled';
 
 export interface Task {
   id: string;
@@ -54,11 +53,10 @@ export function tasksOf(p: Project, includeCancelled = false): Task[] {
       status: d.status,
       progress: d.progress,
       group,
-      late: group !== 'completed' && d.status !== 'review' && daysUntil(d.due) < 0,
+      late: group !== 'completed' && daysUntil(d.due) < 0,
       labels: [
         ...(d.isMilestone ? (['milestone'] as const) : []),
         ...(d.status === 'blocked' ? (['blocked'] as const) : []),
-        ...(d.status === 'review' ? (['review'] as const) : []),
         ...(d.status === 'cancelled' ? (['cancelled'] as const) : []),
       ],
       evidenceCount: d.evidence?.length ?? 0,
@@ -100,17 +98,15 @@ export function bucketsOf(p: Project): Bucket[] {
 }
 
 /**
- * What clicking a task's round "complete" circle does, following WASCAL's rules:
- *  - the owner finishing a deliverable  → Awaiting sign-off (review)
- *  - a manager who is NOT the owner     → Completed (done)
- *  - a funder report                    → Submitted to funder
- *  - not allowed / already completed    → null (circle is read-only)
+ * What clicking a task's round "complete" circle does (like Planner, no sign-off step):
+ *  - a deliverable                    → Completed (done)
+ *  - a funder report                  → Submitted to funder
+ *  - not allowed / already completed  → null (circle is read-only)
+ * Allowed for the task's owner and the project's managers.
  */
 export function completeAction(t: Task, me: Person, p: Project): ItemStatus | null {
-  if (t.group === 'completed' || t.status === 'review' && !canSignOff(me, p, t.ownerId)) return null;
-  if (!canWorkOnItem(me, p, t.ownerId)) return null;
-  if (t.kind === 'report') return 'submitted';
-  return canSignOff(me, p, t.ownerId) ? 'done' : 'review';
+  if (t.group === 'completed' || !canWorkOnItem(me, p, t.ownerId)) return null;
+  return t.kind === 'report' ? 'submitted' : 'done';
 }
 
 /** Planner's "Due date" grouping. */

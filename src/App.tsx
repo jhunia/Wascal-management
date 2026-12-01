@@ -1,7 +1,7 @@
 /* ==========================================================================
    APP: wraps everything in the "providers" (shared services):
      QueryClientProvider → data fetching/caching (TanStack Query)
-     PrefsProvider       → theme, language, notification settings
+     PrefsProvider       → language and notification settings
      AuthProvider        → who is signed in
      RouterProvider      → which screen to show for the URL (see routes.tsx)
    ========================================================================== */

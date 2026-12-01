@@ -16,10 +16,9 @@ import { useItemPanel } from '@/layout/ItemPanel';
 import { Avatar, DueChip, StatusPill, Tag } from '@/ui';
 import s from './DeadlineLedger.module.css';
 
-export type Bucket = 'overdue' | 'week' | 'month' | 'later' | 'review' | 'done' | 'cancelled';
+export type Bucket = 'overdue' | 'week' | 'month' | 'later' | 'done' | 'cancelled';
 
 export function bucketOf(item: DeadlineItem): Bucket {
-  if (item.status === 'review') return 'review';
   if (item.status === 'cancelled') return 'cancelled';
   if (!isItemOpen(item.status)) return 'done';
   const d = daysUntil(item.due);

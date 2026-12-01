@@ -1,5 +1,6 @@
 /* ==========================================================================
-   USER PREFERENCES: theme, language and notification choices.
+   USER PREFERENCES: language and notification choices.
+   (The app is light mode only: there is no theme setting.)
    Saved in the browser (localStorage) for now; later saved per user on
    the server so they follow you between laptop and phone.
    ========================================================================== */
@@ -7,7 +8,6 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import i18n from '@/i18n';
 
 export interface Prefs {
-  theme: 'system' | 'light' | 'dark';
   language: 'en' | 'fr';
   channels: { inApp: boolean; email: boolean; push: boolean };
   /** days before a deadline to remind */
@@ -17,7 +17,6 @@ export interface Prefs {
 }
 
 const DEFAULTS: Prefs = {
-  theme: 'system',
   language: 'en',
   channels: { inApp: true, email: true, push: true },
   leadTimes: [30, 14, 7, 1],
@@ -59,18 +58,6 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     if (i18n.language !== prefs.language) i18n.changeLanguage(prefs.language);
     document.documentElement.lang = prefs.language;
   }, [prefs.language]);
-
-  // Apply theme (sets <html data-theme="dark|light">; tokens.css reacts to it)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && mq.matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    };
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, [prefs.theme]);
 
   return <Ctx.Provider value={{ prefs, setPrefs }}>{children}</Ctx.Provider>;
 }

@@ -4,32 +4,14 @@
    and limited projects only carry general information + their calendar.
    ========================================================================== */
 import type { FastifyInstance } from 'fastify';
-import type { ActivityEntry, DeadlineItem, Me, ProgressUpdate, ProjectRequest, Role } from '../../../src/types/domain';
-import { all, list, marks, one, run, type RequestRow, type UserRow } from '../db';
+import type { ActivityEntry, DeadlineItem, Me, ProgressUpdate, Role } from '../../../src/types/domain';
+import { all, marks, one, run, type UserRow } from '../db';
 import { identify, HttpError } from '../auth';
 import { userPermissions } from '../access';
 import { visibleProjects } from '../serialize';
 import { alertsFor } from '../alerts';
 import { deadlinesOf, isLive } from '../../../src/lib/health';
 import { projectFor } from './common';
-
-export const toRequest = (r: RequestRow): ProjectRequest => ({
-  id: r.id,
-  title: r.title,
-  description: r.description,
-  reason: r.reason,
-  programmeId: r.programmeId ?? undefined,
-  proposedLeadId: r.proposedLeadId ?? undefined,
-  countries: list(r.countries),
-  expectedStart: r.expectedStart ?? undefined,
-  requestedBy: r.requestedById,
-  createdAt: r.createdAt,
-  status: r.status as ProjectRequest['status'],
-  decisionNote: r.decisionNote ?? undefined,
-  decidedBy: r.decidedBy ?? undefined,
-  decidedAt: r.decidedAt ?? undefined,
-  projectId: r.projectId ?? undefined,
-});
 
 export async function readRoutes(app: FastifyInstance) {
   /** Who am I + what may I do in general. */
@@ -122,14 +104,5 @@ export async function readRoutes(app: FastifyInstance) {
       run('INSERT OR IGNORE INTO alert_reads (userId, alertId) VALUES (?, ?)', v.id, String(id));
     }
     return { ok: true };
-  });
-
-  /** Project requests: my own, or all of them for reviewers. */
-  app.get('/api/requests', async (req) => {
-    const v = await identify(req);
-    const rows = userPermissions(v).reviewRequests
-      ? all<RequestRow>('SELECT * FROM project_requests ORDER BY createdAt DESC')
-      : all<RequestRow>('SELECT * FROM project_requests WHERE requestedById = ? ORDER BY createdAt DESC', v.id);
-    return rows.map(toRequest);
   });
 }

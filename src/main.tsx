@@ -6,7 +6,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 
 // Font (bundled locally, so they work offline and need no Google request)
-import '@fontsource-variable/inter'; // the WASCAL website's typeface
+import '@fontsource-variable/inter'; // body text
+import '@fontsource-variable/fraunces'; // page and card titles (warm serif)
 
 import './styles/tokens.css';
 import './styles/global.css';

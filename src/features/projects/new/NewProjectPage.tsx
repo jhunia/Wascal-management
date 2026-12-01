@@ -9,14 +9,14 @@
    Only admins, executives and programme heads can create projects
    (src/lib/permissions.ts → canCreateProject).
    ========================================================================== */
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { addMonths } from 'date-fns';
 import { ArrowLeft, ArrowRight, Check, FolderPlus, Plus, Trash } from '@phosphor-icons/react';
 import type { CountryCode, DeliverableType, ReportObligation } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
-import { useBusy, useLifecycle, useLookup, useProjects, useRequests } from '@/api/hooks';
+import { useBusy, useLifecycle, useLookup, useProjects } from '@/api/hooks';
 import { canCreateProject } from '@/lib/permissions';
 import { countries } from '@/lib/countries';
 import { usePrefs } from '@/settings/PrefsContext';
@@ -63,21 +63,7 @@ export function NewProjectPage() {
   // ---- plan ----
   const [wps, setWps] = useState<DraftWP[]>([]);
 
-  // Started from an approved request (/projects/new?request=rq-…): pre-fill what the requester gave.
-  const [params] = useSearchParams();
   const { data: projects } = useProjects();
-  const { data: requests } = useRequests();
-  const request = requests?.find((r) => r.id === params.get('request') && r.status === 'pending');
-  useEffect(() => {
-    if (!request) return;
-    setTitle((v) => v || request.title);
-    setSummary((v) => v || request.description);
-    if (request.programmeId) setProgrammeId((v) => v || request.programmeId!);
-    if (request.proposedLeadId) setLeadId(request.proposedLeadId);
-    if (request.countries.length) setCtry(request.countries);
-    if (request.expectedStart) setStart(request.expectedStart);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [request?.id]);
   const [items, setItems] = useState<DraftDeliverable[]>([]);
   const [reports, setReports] = useState<DraftReport[]>([]);
 
@@ -144,7 +130,6 @@ export function NewProjectPage() {
         funders: funderNames,
         deputyIds: [],
         confidential,
-        requestId: request?.id,
         leadId,
         teamIds,
         countries: ctry,
@@ -174,14 +159,6 @@ export function NewProjectPage() {
           ))}
         </ol>
       </PageHeader>
-
-      {request && (
-        <div className={s.requestNote}>
-          <Notice tone="info" title={t('requests.fromRequest', { title: request.title })}>
-            {request.reason}
-          </Notice>
-        </div>
-      )}
 
       {/* ---------------- 1. Template ---------------- */}
       {step === 'template' && (

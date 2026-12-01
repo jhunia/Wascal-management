@@ -1,10 +1,10 @@
-/* ---- PageHeader: Microsoft 365-style page header ----------------------
-   Title (semibold), optional small label above, description, and the page's
-   command buttons on the right, sitting on the light canvas. */
+/* ---- PageHeader: the top of every screen ------------------------------
+   A small label above, a big friendly serif title, one plain sentence
+   underneath, and the page's buttons on the right. Sits on the paper. */
 .banner {
   display: grid;
-  gap: var(--s-4);
-  margin: 0 0 var(--s-5);
+  gap: var(--s-5);
+  margin: 0 0 var(--s-8);
 }
 .bannerMain {
   display: flex;
@@ -18,22 +18,38 @@
   max-width: 900px;
 }
 .bannerEyebrow {
-  font-size: var(--t-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-xs);
   font-weight: 600;
-  color: var(--c-ink-3);
-  margin-bottom: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ochre-ink);
+  margin-bottom: var(--s-2);
+}
+.bannerEyebrow::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-ochre);
 }
 .pageTitle {
+  font-family: var(--f-display);
   font-size: var(--t-2xl);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 560;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   color: var(--c-ink);
 }
 .lede {
-  margin-top: 4px;
-  color: var(--c-ink-3);
-  font-size: var(--t-md);
-  max-width: 80ch;
+  margin-top: var(--s-2);
+  color: var(--c-ink-2);
+  font-size: var(--t-lg);
+  line-height: 1.55;
+  max-width: 68ch;
 }
 .actions {
   display: flex;
@@ -45,7 +61,13 @@
 }
 @media (max-width: 720px) {
   .pageTitle {
-    font-size: var(--t-xl);
+    font-size: 1.6rem;
+  }
+  .lede {
+    font-size: var(--t-md);
+  }
+  .banner {
+    margin-bottom: var(--s-6);
   }
 }
 
@@ -53,7 +75,7 @@
 .card {
   background: var(--c-card);
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
   min-width: 0;
   overflow: hidden;
@@ -63,9 +85,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-3);
   border-bottom: 1px solid var(--c-line);
-  min-height: 48px;
+  min-height: 52px;
   flex-wrap: wrap;
 }
 .cardTitleWrap {
@@ -76,8 +98,11 @@
   margin-right: auto; /* actions wrap under the title on narrow screens */
 }
 .cardTitle {
-  font-size: var(--t-lg);
-  font-weight: 600;
+  font-family: var(--f-display);
+  font-size: 1.125rem;
+  font-weight: 580;
+  font-variation-settings: 'opsz' 30;
+  letter-spacing: -0.005em;
 }
 .cardMeta {
   font-size: var(--t-sm);
@@ -98,7 +123,7 @@
   padding: var(--s-4) var(--s-5);
   background: var(--c-card);
   border: 1px solid transparent;
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
   min-width: 0;
   color: var(--c-ink);
@@ -131,8 +156,9 @@
   flex: none;
 }
 .statValue {
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-family: var(--f-display);
+  font-size: 2rem;
+  font-weight: 560;
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;

@@ -10,14 +10,13 @@ import { people } from './seed/people';
 import { funders, programmes } from './seed/reference';
 import { buildProjects } from './seed/projects';
 import { seedUpdates } from './seed/updates';
-import { fromToday } from '../../src/lib/day';
 
 export function seed(): void {
   tx(() => {
     // Order matters: children before parents.
     for (const table of [
       'alert_reads', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
-      'project_funders', 'projects', 'project_requests', 'programme_heads', 'programmes', 'funders', 'users',
+      'project_funders', 'projects', 'programme_heads', 'programmes', 'funders', 'users',
     ]) {
       run(`DELETE FROM ${table}`);
     }
@@ -65,22 +64,6 @@ export function seed(): void {
         u.id, u.projectId, u.authorId, u.date, u.summary, u.blockers, u.nextSteps, u.deliverableId, u.newProgress,
       );
     }
-
-    // A pending request from ICT, to show the request → approval flow.
-    run(
-      `INSERT INTO project_requests (id, title, description, reason, programmeId, proposedLeadId, countries, expectedStart, requestedById, createdAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      'rq-wadi',
-      'Upgrade the WADI data portal',
-      'Move the WASCAL data portal to a new platform with single sign-on and an API for partner universities.',
-      'The current portal is slow and partners keep asking for direct data access.',
-      'pr-cicles',
-      'u-kossi',
-      JSON.stringify(['BF', 'GH']),
-      fromToday(60),
-      'u-kossi',
-      new Date(Date.now() - 3 * 864e5).toISOString(),
-    );
   });
 }
 

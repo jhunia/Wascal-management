@@ -2,16 +2,15 @@
   "locale": "en-GB",
   "nav": {
     "main": "Main menu",
-    "myWork": "My Work",
-    "portfolio": "Dashboard",
-    "projects": "Plans",
+    "myWork": "My work",
+    "portfolio": "Overview",
+    "projects": "Projects",
     "calendar": "Calendar",
-    "alerts": "Activity",
+    "alerts": "What's new",
     "reports": "Reports",
     "settings": "Settings",
     "admin": "Admin",
-    "more": "More",
-    "requests": "Requests"
+    "more": "More"
   },
   "roles": {
     "admin": "Administrator",
@@ -54,8 +53,8 @@
     "errFormat": "That doesn't look like an email address.",
     "signOut": "Sign out",
     "f1": "Reminders before every deliverable and funder report",
-    "f2": "Sign-off and a full history of every change",
-    "f3": "You only see the projects you work on",
+    "f2": "A full history of every change: who, what and when",
+    "f3": "Leadership sees the whole picture; teams keep their own projects current",
     "f4": "Works on laptops and phones, in English and French",
     "err": {
       "domain": "Only @wascal.org accounts can sign in.",
@@ -92,7 +91,6 @@
     "submitted": "Submitted",
     "done": "Done",
     "blocked": "Blocked",
-    "review": "Awaiting sign-off",
     "cancelled": "Cancelled"
   },
   "projectStatus": {
@@ -120,7 +118,6 @@
     "month": "Next 30 days",
     "later": "Later",
     "done": "Done",
-    "review": "Awaiting sign-off",
     "cancelled": "Cancelled"
   },
   "filters": {
@@ -149,8 +146,7 @@
     "comingUp": "Coming up",
     "nothingUrgent": "Nothing overdue or due this week",
     "nothingUrgentHint": "Your next deadlines are listed below.",
-    "reportsDue30": "Funder reports due ≤30 days",
-    "signoff": "Waiting for your sign-off"
+    "reportsDue30": "Funder reports due ≤30 days"
   },
   "portfolio": {
     "title": "Portfolio overview",
@@ -292,10 +288,7 @@
       "due_soon": "Due soon",
       "stale": "No recent update",
       "assigned": "Assigned to you",
-      "signoff": "Sign-off needed",
-      "returned": "Returned to you",
-      "due_changed": "Due date changed",
-      "request": "Project request"
+      "due_changed": "Due date changed"
     },
     "detail": {
       "escalation": "{{detail}} overdue: escalated to you",
@@ -305,10 +298,7 @@
       "due_soon": "{{detail}}: due within 7 days",
       "stale": "No progress update for over 30 days",
       "assigned": "{{detail}}",
-      "signoff": "{{detail}}: finished, waiting for your approval",
-      "returned": "{{detail}}",
-      "due_changed": "{{detail}}",
-      "request": "Requested by {{detail}}: waiting for a decision"
+      "due_changed": "{{detail}}"
     },
     "rules": "Rules: reminders at 30/14/7/1 days · overdue items notify the owner daily · after 3 days the programme head is alerted, after 7 days management · projects with no update for 30 days are flagged."
   },
@@ -367,10 +357,6 @@
     "quiet": "Quiet hours",
     "quietHint": "No push notifications 20:00–07:00",
     "language": "Language",
-    "appearance": "Appearance",
-    "system": "System",
-    "light": "Light",
-    "dark": "Dark",
     "proto": "Prototype tools",
     "protoHint": "Only in development. Removed when Microsoft sign-in is connected.",
     "persona": "Sign in as someone else",
@@ -609,23 +595,15 @@
     "type": "Type",
     "submittedOn": "Submitted on",
     "originallyDue": "Originally due {{date}} · moved {{n}}×",
-    "reviewTitle": "Finished: waiting for sign-off",
-    "reviewManager": "Check the work and evidence, then approve it or return it with a note.",
-    "reviewOwner": "{{name}} will check it and sign it off.",
     "blockedTitle": "Blocked",
     "blockedHint": "Something is stopping progress. Post an update explaining what's needed.",
     "cancelledTitle": "Cancelled",
     "cancelledHint": "No longer required. It's kept for the record and doesn't count as late.",
     "readOnly": "You can view this item. Only its owner and the project's managers can change it.",
     "start": "Start work",
-    "finish": "Mark as finished",
     "markDone": "Mark as done",
     "markSubmitted": "Mark as submitted to funder",
     "acceptedByFunder": "Accepted by funder",
-    "approve": "Approve (sign off)",
-    "returnBtn": "Return with note",
-    "returnWhy": "What still needs doing?",
-    "returnHint": "The owner sees this note in the history.",
     "unblock": "Unblock",
     "block": "Mark blocked",
     "changeDue": "Change due date",
@@ -658,7 +636,6 @@
     "needWp": "Add a work package first (Deliverables tab).",
     "reportPh": "e.g. Interim technical report Y2",
     "dueEditNote": "To change the due date, use \"Change due date\" so the change is recorded.",
-    "reviewLeadOwn": "This is the lead's own work: the deputy, the programme head or an executive signs it off.",
     "funderRef": "Funder approval reference",
     "funderRefHint": "e.g. the funder's letter or email approving the new date.",
     "funderRefPh": "e.g. BMFTR email of 12 Nov, ref. 01LG2089"
@@ -686,8 +663,6 @@
     "item_reassigned": "reassigned",
     "evidence_added": "linked evidence",
     "evidence_removed": "removed evidence",
-    "signoff_approved": "signed off",
-    "signoff_returned": "returned for more work",
     "confidential_changed": "changed confidentiality",
     "progress_changed": "changed progress"
   },
@@ -717,47 +692,11 @@
     "status": "Status",
     "sheetNote": "General information only: you're not on this project's team."
   },
-  "requests": {
-    "title": "Project requests",
-    "lede": "Need a new project? Describe it here. Executives and programme heads review requests and set up the project (funders, budget, plan).",
-    "ledeReviewer": "Requests from staff. Approve to set the project up (you add funders, budget and plan) or decline with a note.",
-    "new": "Request a project",
-    "view": "Which requests",
-    "pending": "Waiting",
-    "decided": "Decided",
-    "nonePending": "No requests waiting",
-    "noneDecided": "No decided requests yet",
-    "noneHint": "Use \"Request a project\" to suggest one.",
-    "status": {
-      "pending": "Waiting for a decision",
-      "approved": "Approved",
-      "declined": "Declined"
-    },
-    "approve": "Approve & set up",
-    "decline": "Decline",
-    "declineTitle": "Decline \"{{title}}\"",
-    "declineWhy": "Why is it declined?",
-    "declineHint": "The requester sees this note.",
-    "withdraw": "Withdraw",
-    "withdrawConfirm": "Withdraw this request?",
-    "openProject": "Open the project",
-    "reason": "Why",
-    "proposedLead": "Suggested lead",
-    "expectedStart": "Hoped-for start",
-    "decidedBy": "Decided by {{name}} on {{date}}",
-    "formNote": "You describe the idea. Executives and programme heads decide, and set up funders, budget and plan if it goes ahead.",
-    "whatTitle": "Project name",
-    "whatDesc": "What is it?",
-    "whatDescHint": "A few sentences: goal, who it's for, what it would deliver.",
-    "why": "Why is it needed?",
-    "notSure": "Not sure",
-    "send": "Send request",
-    "fromRequest": "Setting up the requested project \"{{title}}\""
-  },
   "shell": {
-    "apps": "Apps",
     "appName": "Project Tracker",
-    "search": "Search plans by code, title or partner"
+    "search": "Find a project by name, code or partner",
+    "home": "Go to My work",
+    "you": "{{name}}, your account"
   },
   "plan": {
     "groupBy": "Group by",
@@ -788,7 +727,6 @@
       "milestone": "Milestone",
       "report": "Funder report",
       "blocked": "Blocked",
-      "review": "Awaiting sign-off",
       "cancelled": "Cancelled"
     },
     "col": {

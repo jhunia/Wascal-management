@@ -3,7 +3,7 @@
    Group by:  Bucket (work packages + Funder reports) · Progress · Assigned to · Due date
    Drag a card to another column:
      Bucket      → moves it to that work package        (managers)
-     Progress    → changes its status (owner or manager; WASCAL sign-off rules apply)
+     Progress    → changes its status (owner or manager)
      Assigned to → gives it to that person              (managers)
      Due date    → not draggable (date changes need a reason: open the task)
    "+ Add task" at the bottom of a bucket creates a deliverable there (managers).
@@ -16,7 +16,7 @@ import type { ItemStatus, Project } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
 import { useBusy, useLifecycle, useLookup } from '@/api/hooks';
 import { useItemPanel } from '@/layout/ItemPanel';
-import { canSignOff, canWorkOnItem } from '@/lib/permissions';
+import { canWorkOnItem } from '@/lib/permissions';
 import { Notice } from '@/ui';
 import { cx } from '@/lib/cx';
 import { REPORTS_BUCKET, bucketsOf, completeAction, dueGroup, type DueGroup, type ProgressGroup, type Task } from './planModel';
@@ -98,7 +98,7 @@ export function PlanBoard({ project: p, tasks, groupBy }: { project: Project; ta
       let status: ItemStatus;
       if (colId === 'not_started') status = 'not_started';
       else if (colId === 'in_progress') status = 'in_progress';
-      else status = x.kind === 'report' ? 'submitted' : canSignOff(user!, p, x.ownerId) ? 'done' : 'review';
+      else status = x.kind === 'report' ? 'submitted' : 'done';
       if (colId === 'not_started' && !manage) return setError(t('errors.forbidden'));
       go(() => life.setItemStatus(p.id, x.id, status));
     }

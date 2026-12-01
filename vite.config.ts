@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'WASCAL Project Tracker',
         short_name: 'WASCAL Tracker',
         description: 'Projects, deliverables and deadlines across WASCAL.',
-        theme_color: '#0f2e57',
+        theme_color: '#f7f3ec',
         background_color: '#f4f6f9',
         display: 'standalone',
         start_url: '/',

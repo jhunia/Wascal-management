@@ -62,8 +62,7 @@ CREATE TABLE IF NOT EXISTS projects (
   budgetEUR       INTEGER NOT NULL DEFAULT 0,
   spentEUR        INTEGER NOT NULL DEFAULT 0,
   countries       TEXT NOT NULL DEFAULT '[]',
-  partners        TEXT NOT NULL DEFAULT '[]',
-  requestId       TEXT
+  partners        TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS project_funders (
@@ -162,26 +161,6 @@ CREATE TABLE IF NOT EXISTS alert_reads (
   userId  TEXT NOT NULL,
   alertId TEXT NOT NULL,
   PRIMARY KEY (userId, alertId)
-);
-
--- A request for a new project from any staff member.
--- status = pending | approved | declined
-CREATE TABLE IF NOT EXISTS project_requests (
-  id             TEXT PRIMARY KEY,
-  title          TEXT NOT NULL,
-  description    TEXT NOT NULL,
-  reason         TEXT NOT NULL DEFAULT '',
-  programmeId    TEXT,
-  proposedLeadId TEXT,
-  countries      TEXT NOT NULL DEFAULT '[]',
-  expectedStart  TEXT,
-  requestedById  TEXT NOT NULL REFERENCES users(id),
-  createdAt      TEXT NOT NULL,
-  status         TEXT NOT NULL DEFAULT 'pending',
-  decisionNote   TEXT,
-  decidedBy      TEXT,
-  decidedAt      TEXT,
-  projectId      TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_items_project ON items(projectId);

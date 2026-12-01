@@ -82,19 +82,6 @@ export function SettingsPage() {
               ]}
             />
           </Card>
-          <Card title={t('settings.appearance')}>
-            <Segmented
-              label={t('settings.appearance')}
-              value={prefs.theme}
-              onChange={(v) => setPrefs({ theme: v })}
-              options={[
-                { value: 'system', label: t('settings.system') },
-                { value: 'light', label: t('settings.light') },
-                { value: 'dark', label: t('settings.dark') },
-              ]}
-            />
-          </Card>
-
           <Card title={t('settings.proto')} className={s.proto}>
             <p className={s.hint}>{t('settings.protoHint')}</p>
             <div className={s.reset}>

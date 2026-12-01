@@ -62,7 +62,7 @@ Settings for the server live in `.env` (copied from `.env.example`): database fi
 | **i18next** | English and French text (`src/i18n/en.json`, `fr.json`). |
 | **date-fns** | Date maths and formatting. |
 | **Phosphor Icons** | Icons (phosphoricons.com). |
-| **Fontsource (Inter)** | Installed fallback font. The app now uses Segoe UI (Microsoft 365's font) first; Inter is used only where Segoe UI is missing. |
+| **Fontsource (Inter, Fraunces)** | The two typefaces, bundled so they work offline: Inter for text, Fraunces for titles. |
 | **vite-plugin-pwa** | Lets phones install the app and keeps it working with a weak connection. |
 
 ### API server (the part that holds the data and the rules) — `server/`
@@ -91,15 +91,15 @@ WASCAL-tracker/
 │   ├── src/
 │   │   ├── index.ts             Starts the API on port 5190, registers the routes
 │   │   ├── access.ts            ★ THE RULES: who may SEE which project (full / limited / none)
-│   │   │                          and who may DO what (manage, cancel, sign off, see budgets…)
+│   │   │                          and who may DO what (manage, cancel, see budgets…)
 │   │   ├── auth.ts              Sign-in (dev: email → token; later: Microsoft) + "who is asking"
 │   │   ├── db.ts                Opens the database; helpers all() / one() / run() / tx()
 │   │   ├── serialize.ts         Database rows → the Project each person may see (cuts details)
-│   │   ├── alerts.ts            Alert rules (due soon, overdue, escalation, sign-off, returned…)
+│   │   ├── alerts.ts            Alert rules (due soon, overdue, escalation, off track, stale…)
 │   │   └── routes/
-│   │       ├── read.ts          GET  /api/… : projects, deadlines, updates, history, alerts, requests
+│   │       ├── read.ts          GET  /api/… : projects, deadlines, updates, history, alerts
 │   │       ├── write.ts         POST/PATCH/DELETE : create & change projects, team, plan, items,
-│   │       │                     sign-off, extensions, evidence, updates, project requests
+│   │       │                     item status, extensions, evidence, updates
 │   │       ├── admin.ts         Sign-in, user roles, programme heads, dev reset
 │   │       └── common.ts        projectFor() permission check, History logging, input checks
 │   └── db/
@@ -123,12 +123,11 @@ WASCAL-tracker/
     ├── features/                ★ THE SCREENS
     │   ├── auth/                Sign-in
     │   ├── mywork/              My Work
-    │   ├── portfolio/           Portfolio (overseers)
+    │   ├── portfolio/           Overview (leadership dashboard)
     │   ├── projects/            Projects list, project page, Gantt, tabs/, new/ (wizard + templates),
     │   │                          planner/ (Board, Grid, Schedule, Charts: the Planner-style views),
     │   │                          sheets/ (item, status, edit, team, work package, history),
     │   │                          LimitedProjectView.tsx (what non-members see)
-    │   ├── requests/            Project requests (ask → approve / decline)
     │   ├── calendar/, alerts/, reports/, updates/, settings/ (Settings + Admin)
     │   └── shared/              Deadline list, deadline radar, project card, layout grids
     ├── api/
@@ -142,7 +141,7 @@ WASCAL-tracker/
     │   ├── permissions.ts       Reads the server's answers to decide which buttons to show
     │   ├── countries.ts, cx.ts
     ├── auth/                    AuthContext (sign-in state), RequireAuth
-    ├── settings/                PrefsContext (theme, language, notifications)
+    ├── settings/                PrefsContext (language, notifications)
     └── i18n/                    ★ en.json, fr.json
 ```
 
@@ -180,8 +179,8 @@ WASCAL-tracker/
 | Screen | URL | Main file | What's on it |
 |---|---|---|---|
 | Sign-in | `/sign-in` | `features/auth/SignInPage.tsx` | Email box (only `@wascal.org`), demo personas, EN/FR switch |
-| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Greeting + summary, **Waiting for your sign-off** (leads), Needs your attention, Coming up, my projects, latest updates |
-| Dashboard (was "Portfolio") | `/portfolio` | `features/portfolio/DashboardPage.tsx` | Health tiles, filters, **deadline radar** (`shared/DeadlineStrip.tsx`), health board table, by programme / by country |
+| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Greeting + one-line summary, Needs your attention, Coming up, my projects, latest updates |
+| Overview | `/portfolio` | `features/portfolio/DashboardPage.tsx` | Health tiles, filters, **deadline radar** (`shared/DeadlineStrip.tsx`), health board table, by programme / by country |
 | Projects | `/projects` | `features/projects/ProjectsPage.tsx` | Search, filters, status tabs (cancelled/closed hidden under "All current"), **New project** button |
 | New project | `/projects/new` | `features/projects/new/NewProjectPage.tsx` | 5-step wizard: template → basics → plan → funder reports → review |
 | Project detail | `/projects/:id/:tab` | `features/projects/ProjectDetailPage.tsx` | Header with **Manage** menu (edit details, change status, change lead), status notice if on hold/cancelled/closed, then tabs |
@@ -197,12 +196,11 @@ WASCAL-tracker/
 | ↳ Team | `…/team` | `tabs/TeamTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries |
 | ↳ History | `…/history` | `tabs/HistoryTab.tsx` | Every change: who, what, when (audit trail) |
 | Item panel | (sheet, any page) | `features/projects/sheets/ItemSheet.tsx` | Opens when you click any deliverable/report row |
-| Requests | `/requests` | `features/requests/RequestsPage.tsx` | Anyone requests a project; executives & programme heads approve (opens the wizard pre-filled) or decline with a note |
 | Project (not on team) | `/projects/:id` | `features/projects/LimitedProjectView.tsx` | General information + key dates only |
 | Calendar | `/calendar` | `features/calendar/CalendarPage.tsx` | Month grid (laptop) / agenda list (phone) |
 | Alerts | `/alerts` | `features/alerts/AlertsPage.tsx` | Escalations, overdue, reports due, due soon, stale projects |
 | Reports | `/reports?kind=…&project=…` | `features/reports/ReportsPage.tsx` | Printable status report or portfolio summary; Print/PDF; CSV |
-| Settings | `/settings` | `features/settings/SettingsPage.tsx` | Language, theme, notification channels, reminder days, prototype tools |
+| Settings | `/settings` | `features/settings/SettingsPage.tsx` | Language, notification channels, reminder days, prototype tools |
 | Admin | `/admin` | `features/settings/AdminPage.tsx` | Users & roles, alert rules (admins/executives only) |
 | Post update | (sheet, any page) | `features/updates/PostUpdateSheet.tsx` | Project → deliverable → % slider → summary / blockers / next steps |
 
@@ -213,17 +211,20 @@ The **frame** around all screens (sidebar, top bar, phone tab bar) is `layout/Ap
 ## 6. The design system
 
 ### Look & feel
-**The tracker looks and works like Microsoft 365**, because WASCAL staff already use Planner, Teams and SharePoint every day. Same layout, same habits, WASCAL rules underneath.
-- **Suite bar** (dark blue strip at the top, `src/layout/AppShell.tsx`): app launcher (the 3×3 "waffle"), app name, search box in the middle, then *Post update*, *Activity* bell, *Settings* gear and your picture (sign out lives there).
-- **App rail** on the left (narrow grey column with icon + label, like Teams/Planner): My Work, Dashboard, Plans, Calendar, Activity, Requests, Reports. On phones it becomes a bottom tab bar with a "More" sheet.
-- **Colours:** Microsoft's neutral greys (`#f5f5f5` page, white surfaces) with WASCAL blue `#1b539b` as the brand colour. Status colours are Microsoft's: green `#107c10` done, orange `#bc4b09` warning, red `#c50f1f` late.
-- **Font:** Segoe UI (the Windows/Office font), 14px base, falling back to the system font on phones and Macs.
-- **Shapes:** 4px corners, soft shadows instead of borders, 32px buttons: the Fluent look.
-- **Calm by default, loud when it matters:** only late items (red) and items due this week (orange) get coloured pills.
+**"A well-kept field notebook."** The tracker is built for WASCAL's leadership and project coordinators, so it should feel calm, warm and personal, not like a generic dashboard.
+- **Warm paper, not cold grey:** cream page (`#f7f3ec`), off-white cards, warm near-black text. **Light mode only** (by decision: there is no dark theme).
+- **Two typefaces:** page and card titles in **Fraunces** (a friendly serif, like a printed report); everything else in **Inter** (clear and plain). Numbers use Inter's tabular figures (class `mono`) so columns line up.
+- **WASCAL colours:** WASCAL blue `#1d5296` for buttons, links and selected things; WASCAL **ochre** for warmth: the marker on the menu item you're on, "today" lines, the small label above each page title.
+- **Earthy status colours:** leaf green (done / on track), clay orange (due soon / at risk), brick red (late / off track). Only late and due-this-week items get coloured pills; everything else stays quiet.
+- **Soft shapes:** 12–16px rounded cards, hairline borders, gentle shadows, 38px buttons.
+- **People first:** "Good morning, Ibrahim", one plain sentence under each title ("1 thing needs you this week"), faces/initials next to every task.
 
-**Names:** we use plain names (Plans, Lists, Rules, Approvals, Dashboards), never Microsoft's product names or logos.
+**The frame** (`src/layout/AppShell.tsx`):
+- **Sidebar** (left, laptop): WASCAL logo, the menu (My work, Overview, Projects, Calendar, What's new, Reports), Settings / Admin, and **you** at the bottom (name, role; click for Settings or Sign out).
+- **Top bar** (above every page): search, **Post update**, and the notifications bell with its count.
+- **Phone** (≤ 960px): the sidebar hides; a slim top bar (logo, search, post, bell, you) and a bottom tab bar with a "More" sheet appear.
 
-### Plans: the project page works like Planner
+### The project page works like Planner
 Opening a project shows the **Board** first, exactly like opening a plan in Planner. Code: `src/features/projects/planner/`.
 
 | Planner idea | In the tracker | File |
@@ -231,16 +232,16 @@ Opening a project shows the **Board** first, exactly like opening a plan in Plan
 | Plan | A project | `ProjectDetailPage.tsx` |
 | Bucket | A work package (plus a **Funder reports** bucket) | `planModel.ts → bucketsOf()` |
 | Task | A deliverable, milestone or funder report | `planModel.ts → tasksOf()` |
-| Progress: Not started / In progress / Completed | Same three. *Blocked* and *Awaiting sign-off* show as coloured labels on the card | `planModel.ts → progressGroup()` |
-| Round tick to complete | Same, **but WASCAL sign-off applies**: when the owner ticks it, it goes to *Awaiting sign-off*; a lead/head who is not the owner ticks it to *Completed*; a funder report becomes *Submitted* | `planModel.ts → completeAction()` |
+| Progress: Not started / In progress / Completed | Same three. *Blocked* shows as a coloured label on the card | `planModel.ts → progressGroup()` |
+| Round tick to complete | Same as Planner: the task's owner or a manager ticks it and it is *Completed* (no sign-off step); a funder report becomes *Submitted* | `planModel.ts → completeAction()` |
 | Board / Grid / Schedule / Charts views | Same four tabs | `PlanBoard.tsx`, `PlanGrid.tsx`, `PlanSchedule.tsx`, `PlanCharts.tsx` |
 | Group by Bucket / Progress / Assigned to / Due date | Same, top-right of the Board | `PlanTab.tsx` |
 | Filter | *Assigned to me*, *Show cancelled* | `PlanTab.tsx` |
-| Drag a card to another column | Bucket → moves work package (managers); Progress → changes status (owner or manager, sign-off rules apply); Assigned to → reassigns (managers). Due date is **not** draggable: date changes need a reason, so open the task | `PlanBoard.tsx → drop()` |
+| Drag a card to another column | Bucket → moves work package (managers); Progress → changes status (owner or manager); Assigned to → reassigns (managers). Due date is **not** draggable: date changes need a reason, so open the task | `PlanBoard.tsx → drop()` |
 | "+ Add task" in a bucket | Same (managers): creates a deliverable owned by you, due at the work package's end | `PlanBoard.tsx → addTask()` |
 | Task details pane | Click any card/row: the item panel opens on the right | `layout/ItemPanel.tsx` |
 
-What WASCAL adds on top of Planner: the remaining tabs (Overview, Timeline/Gantt, Deliverables, Updates, Funder reports, Team, History), confidentiality, sign-off, budgets and the audit trail.
+What WASCAL adds on top of Planner: the remaining tabs (Overview, Timeline/Gantt, Deliverables, Updates, Funder reports, Team, History), confidentiality, budgets and the audit trail.
 
 The Group-by and filter choices sit in the web address (`?group=progress&mine=1`), so a view can be bookmarked or shared as-is. Colours for the views are in `planner.module.css`.
 
@@ -249,31 +250,31 @@ Every visual value is a CSS variable. **Change it there and the whole app follow
 
 | Token | Meaning |
 |---|---|
-| `--c-paper`, `--c-paper-2`, `--c-card` | Backgrounds: page (cool grey), sunken, cards (white) |
+| `--c-paper`, `--c-paper-2`, `--c-card` | Backgrounds: page (warm paper), sunken, cards (off-white) |
 | `--c-ink`, `--c-ink-2`, `--c-ink-3` | Text: main, secondary, muted |
 | `--c-line`, `--c-line-strong` | Borders |
 | `--c-brand`, `--c-brand-deep`, `--c-brand-soft` | WASCAL blue (links, buttons), deep blue (hover), blue tint (selected items, avatars) |
-| `--c-banner` | Background of the deep-blue page banners |
-| `--c-ochre`, `--c-ochre-soft`, `--c-ochre-ink` | Accent: main action button, "due this week", today line, active-menu marker |
+| `--c-banner` | Deep blue used on the sign-in page |
+| `--c-ochre`, `--c-ochre-soft`, `--c-ochre-ink` | Warm accent: "due this week", today line, active-menu marker, label above page titles |
 | `--c-ok` / `--c-warn` / `--c-risk` / `--c-idle` (+ `-soft`) | Health & status colours |
-| `--c-rail*` | Sidebar colours |
-| `--c-on-dark`, `--c-on-dark-2` | Text on blue banners |
-| `--f-body` (and `--f-display`, `--f-mono`, which point to it) | Inter |
+| `--c-side`, `--c-side-text`, `--c-side-active` | Sidebar colours |
+| `--c-on-dark`, `--c-on-dark-2` | Text on the blue sign-in panel |
+| `--f-display` / `--f-body` | Fraunces (titles) / Inter (everything else) |
 | `--t-xs` … `--t-3xl` | Text sizes |
 | `--s-1` … `--s-12` | Spacing (4px steps) |
 | `--r-sm/md/lg/pill` | Corner rounding |
-| `--rail-width`, `--tabbar-height`, `--content-max` | Layout sizes |
+| `--side-width`, `--topbar-height`, `--tabbar-height`, `--content-max`, `--gutter` | Layout sizes |
 
-The **dark theme** is the block `:root[data-theme='dark']` in the same file. It is applied by `settings/PrefsContext.tsx`.
+There is **no dark theme**: the app is light mode only, even when the computer or phone is set to dark (`index.html` says `color-scheme: light`).
 
 ### Components: `src/ui/`
 | Component | Use it for | Example |
 |---|---|---|
-| `Button`, `ButtonLink` | Actions / links that look like buttons. `variant="accent"` = ochre main action | `<Button variant="primary" icon={<Plus/>}>Add</Button>` |
+| `Button`, `ButtonLink` | Actions / links that look like buttons. `variant="accent"` = the main action (solid WASCAL blue) | `<Button variant="primary" icon={<Plus/>}>Add</Button>` |
 | `HealthBadge` | Project health (pill; `compact` = dot only) | `<HealthBadge health="at_risk" />` |
 | `StatusPill` | Deliverable status | `<StatusPill status="in_progress" />` |
 | `DueChip` | When it's due: red if late, ochre if ≤7 days, plain date otherwise | `<DueChip due="2026-12-01" />` |
-| `PageHeader` | Title row at the top of every screen (plain, like Microsoft 365 page headers). `above` for back links/badges, `children` for extra rows | `<PageHeader eyebrow="…" title="…" lede="…" actions={…} />` |
+| `PageHeader` | Top of every screen: small ochre label, big serif title, one plain sentence, buttons on the right. `above` for back links/badges, `children` for extra rows | `<PageHeader eyebrow="…" title="…" lede="…" actions={…} />` |
 | `Card` | Panels | `<Card title="…" meta="3" actions={…} flush>…</Card>` |
 | `Stat` | Number tiles (clickable with `onClick`) | `<Stat label="Overdue" value={3} tone="risk" />` |
 | `ProgressBar` | % bars, optional time marker | `<ProgressBar value={60} marker={45} />` |
@@ -312,9 +313,7 @@ Generated from the data (the backend will run the same rules nightly):
 | Escalation | overdue > 3 days | programme heads, executives, admins (when not their own item) |
 | Project off track | health = red | team + bosses |
 | Stale | active project, no update for 30 days | team + bosses |
-| Sign-off needed | finished work waiting for approval | managers who are not the owner |
-| Returned / Due date changed / Assigned | your work was returned with a note, your date moved, you were given an item (last 14 days) | the owner |
-| Project request | a request is waiting for a decision | executives + programme heads |
+| Due date changed / Assigned | your date moved, you were given an item (last 14 days) | the owner |
 
 Only projects you can see in full, and only live ones (active / closing), raise alerts.
 
@@ -326,42 +325,46 @@ Only projects you can see in full, and only live ones (active / closing), raise 
 
 All of this is decided on the server in **`server/src/access.ts`**; change the rules there.
 
+**The idea ("Option B"): built for leadership, fed by project teams.**
+- **Leadership** (executives and programme heads) watch everything: every non-confidential project in full, the Overview dashboard, and the alerts.
+- **Project teams** (lead, deputy, members: usually the coordinators) keep their own projects up to date.
+- **No approval chains.** Senior staff don't wait on each other inside the tracker: when the person responsible marks work done, it is done. Decisions happen in meetings; the tracker records them. (This matches how the same system is being set up on Microsoft 365.)
+
 ### Organisation roles (one per person, set by an admin on the Admin page)
 | Role | Who | Main powers |
 |---|---|---|
-| **Executive** | Directors | Create projects, approve requests, full view + manage of **all non-confidential** projects, cancel / close / reinstate |
-| **Programme Head** | Heads of programmes (linked to their programme on the Admin page) | Same as executives, but for **their programme's** projects |
+| **Executive** | Directors (leadership) | Create projects; see and manage **all non-confidential** projects; cancel / close / reinstate |
+| **Programme Head** | Heads of programmes (leadership; linked to their programme on the Admin page) | Create projects; **see all** non-confidential projects; **manage** their own programme's projects |
 | **Finance** | Grants & finance | Edits "spent so far" on projects they're on |
-| **Staff** | Everyone else (researchers, IT, comms…) | Works on the projects they're added to; can **request** a project |
+| **Staff** | Everyone else (coordinators, researchers, IT, comms…) | Keeps the projects they're on up to date |
 | **Admin** | ICT | Manages users, roles and programme heads. Gets **no** access to project content by being admin |
 
 ### Roles inside a project (Team tab)
 | Role | Can |
 |---|---|
-| **Lead** | Manage the project: details, plan, team, due dates, sign off *others'* work, put on hold / resume / start closing |
+| **Lead** | Manage the project: details, plan, team, due dates, progress %, put on hold / resume / start closing |
 | **Deputy** | Same as the lead (e.g. while the lead is away) |
-| **Member** | Post updates; work on items they own (start, finish, block, attach evidence). Can't change progress % |
+| **Member** | Post updates; work on items they own (start, mark done, block, attach evidence). Can't change progress % |
 
 ### What each person sees
 | You are… | You see |
 |---|---|
 | On the project's team | **Everything** |
-| Executive / head of its programme (not confidential) | **Everything** |
+| Leadership: executive or programme head (not confidential) | **Everything** |
 | Anyone else, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
 | Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) |
 
-Budgets are shown only to the lead/deputy, overseers and Finance on the team.
+Budgets are shown to the lead/deputy, leadership, and Finance on the team.
 
-### Sign-off and other safeguards
-- **Nobody signs off their own work.** A member's finished work goes to the lead; the lead's own work goes to the deputy, programme head or an executive.
-- **Cancel, close, reinstate** a project and **delete items permanently**: executives and programme heads only. Leads can put on hold, resume and start closing.
-- **Progress %** is moved by the lead/deputy (or overseers), never by members.
+### Safeguards
+- **Cancel, close, reinstate** a project and **delete items permanently**: executives and the head of that project's programme only. Leads can put on hold, resume and start closing.
+- **Progress %** is moved by the lead/deputy (or leadership), never by members.
 - **Funder-report date changes** ask for the funder's approval reference.
 - **Owners are always on the team:** giving an item to someone adds them to the team.
 - Every change is written to the project's **History**.
 
-### Creating projects: requests
-Only executives and programme heads create projects (New project wizard). Everyone else uses **Request a project** (Requests page): they describe it, suggest a programme, lead, countries and start date. A reviewer either **Approves** (the wizard opens pre-filled; they add funders, budget and plan; creating it marks the request approved) or **Declines** with a note the requester can read.
+### Creating projects
+Only leadership (executives and programme heads) create projects, with the New project wizard. There is no request/approval step: other staff ask leadership directly, as they would in a meeting.
 
 ### Project statuses (`server/src/routes/write.ts → NEXT`, mirrored in `StatusSheet.tsx`)
 ```
@@ -377,14 +380,14 @@ planned → active → closing → closed
 
 ### Item statuses (deliverables, milestones, funder reports)
 ```
-not_started → in_progress → review (owner finished) → done (lead signed off)
-                   ↕                 └→ returned with a note → in_progress
+not_started → in_progress → done      (the owner or a manager marks it done)
+                   ↕
                 blocked
 funder reports: … → submitted (sent to funder) → done (accepted)
 any → cancelled (kept for the record, never "late")
 ```
-- An owner who finishes (or posts an update at 100%) sends the item to **review**. The lead sees it under **Waiting for your sign-off** on My Work and gets a "Sign-off needed" alert.
-- Managers who finish their own items skip review.
+- Ticking the round check (Board/Grid), pressing **Mark done** in the item panel, or posting an update at 100% all make the item **done**. No sign-off step.
+- If someone else closes your item, it shows in your History.
 
 ### Due-date changes (extensions)
 "Change due date" in the item panel keeps the **original date**, the **reason** and **who approved it**. The item then shows "Originally due … · moved 1×". Editing an item never changes its date silently.
@@ -414,9 +417,9 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 
 ## 9. Demo data (seed)
 
-- Loaded by `npm run db:reset` from `server/db/seed/`: 14 fictional staff, 7 programmes, 5 funders, 11 projects with real WASCAL project names (DAS-Clim, NIGERIA4H2, PV2H, COINS…) but **invented** dates, budgets, people and deliverables, sample updates, and one pending request from ICT.
+- Loaded by `npm run db:reset` from `server/db/seed/`: 14 fictional staff, 7 programmes, 5 funders, 11 projects with real WASCAL project names (DAS-Clim, NIGERIA4H2, PV2H, COINS…) but **invented** dates, budgets, people and deliverables, and sample updates.
 - Deadlines are written relative to the day you reset (`D(-10)` = 10 days ago), so the demo always has overdue and upcoming items.
-- **H2-SAHEL is confidential** (team: Dr. Ama Owusu, Dr. Chinedu Okafor). **DAS-CLIM** has a deputy (Moussa Diallo). One WISE-2026 milestone is waiting for sign-off.
+- **H2-SAHEL is confidential** (team: Dr. Ama Owusu, Dr. Chinedu Okafor). **DAS-CLIM** has a deputy (Moussa Diallo).
 - Good people to try: **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Prof. Ibrahim Sawadogo** (Executive), **Dr. Fatou Ndiaye** (staff, leads DAS-CLIM), **Esi Boateng** (staff, team member), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin).
 - Unknown @wascal.org addresses get a new, empty Staff account (they see only limited information until someone adds them to a project).
 
@@ -427,16 +430,15 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 ### Change a colour
 1. Open `src/styles/tokens.css`.
 2. Edit the value, e.g. `--c-ochre: #d9912b;` → `#e0a030;`.
-3. If it should also change in dark mode, edit the same variable inside `:root[data-theme='dark']`.
 
 ### Change the font
-The app uses Segoe UI (Microsoft 365's font), falling back to Inter. To change it:
-1. Edit `--f-body` in `src/styles/tokens.css` (it is a list: the first font the device has wins).
-2. For a web font, `npm install @fontsource-variable/<font-name>` and import it in `src/main.tsx`.
-3. Then put its name first in `--f-body` (headings and numbers follow it). The font family name is shown on fontsource.org.
+Titles use Fraunces (`--f-display`), everything else Inter (`--f-body`). To change one:
+1. `npm install @fontsource-variable/<font-name>` and import it in `src/main.tsx` (next to the two existing imports).
+2. Put its family name first in `--f-display` or `--f-body` in `src/styles/tokens.css` (the font family name is shown on fontsource.org).
+3. Remove the old import if nothing uses it any more.
 
 ### Keep the app in step with the WASCAL website
-The layout follows Microsoft 365; only the brand blue and logo come from the website. If the website's colours change, copy the new values from the website's `src/styles/global.css` (`--blue`, `--blue-deep`, `--ochre`, `--surface`, …) into the matching tokens here (`--c-brand`, `--c-banner`/`--c-brand-deep`, `--c-ochre`, `--c-paper`, …). If the logo changes, replace `public/wascal-logo.png`.
+The brand blue, ochre and logo come from the website. If the website's colours change, copy the new values from the website's `src/styles/global.css` (`--blue`, `--blue-deep`, `--ochre`, `--surface`, …) into the matching tokens here (`--c-brand`, `--c-banner`/`--c-brand-deep`, `--c-ochre`, `--c-paper`, …). If the logo changes, replace `public/wascal-logo.png`.
 
 ### Change some wording
 Search for the text in `src/i18n/en.json`, edit it, and do the same in `fr.json`.

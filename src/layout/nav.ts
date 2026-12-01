@@ -15,7 +15,6 @@ import {
   ListChecks,
   GearSix,
   UsersThree,
-  Lightbulb,
 } from '@phosphor-icons/react';
 import type { Me } from '@/types/domain';
 
@@ -34,7 +33,6 @@ export const NAV: NavItem[] = [
   { to: '/projects', label: 'nav.projects', icon: FolderSimple, mobile: true, section: 'main' },
   { to: '/calendar', label: 'nav.calendar', icon: CalendarDots, mobile: true, section: 'main' },
   { to: '/alerts', label: 'nav.alerts', icon: Bell, section: 'main' },
-  { to: '/requests', label: 'nav.requests', icon: Lightbulb, section: 'main' },
   { to: '/reports', label: 'nav.reports', icon: ClipboardText, section: 'main' },
   { to: '/settings', label: 'nav.settings', icon: GearSix, section: 'footer' },
   { to: '/admin', label: 'nav.admin', icon: UsersThree, section: 'footer', show: (me) => me.can.manageUsers || me.role === 'executive' },

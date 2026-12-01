@@ -31,7 +31,6 @@ export interface NewProjectInput {
   end: string;
   budgetEUR: number;
   confidential: boolean;
-  requestId?: string;
   workPackages: (Omit<WorkPackage, 'id'> & { tempId: string })[];
   deliverables: (Omit<Deliverable, 'id' | 'workPackageId' | 'status' | 'progress'> & { wpTempId: string })[];
   reports: Omit<ReportObligation, 'id' | 'status'>[];

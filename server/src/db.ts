@@ -65,14 +65,9 @@ export interface UserRow { id: string; email: string; name: string; title: strin
 export interface ProjectRow {
   id: string; code: string; title: string; summary: string; programmeId: string; status: string; statusReason: string | null;
   statusChangedOn: string | null; confidential: number; startDate: string; endDate: string; budgetEUR: number; spentEUR: number;
-  countries: string; partners: string; requestId: string | null;
+  countries: string; partners: string;
 }
 export interface ItemRow {
   id: string; projectId: string; itemType: string; code: string; title: string; type: string; workPackageId: string | null; ownerId: string;
   due: string; status: string; progress: number; isMilestone: number; completedOn: string | null; submittedOn: string | null;
-}
-export interface RequestRow {
-  id: string; title: string; description: string; reason: string; programmeId: string | null; proposedLeadId: string | null; countries: string;
-  expectedStart: string | null; requestedById: string; createdAt: string; status: string; decisionNote: string | null; decidedBy: string | null;
-  decidedAt: string | null; projectId: string | null;
 }

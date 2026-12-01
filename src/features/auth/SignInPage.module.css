@@ -152,11 +152,6 @@
   height: auto;
   margin-bottom: var(--s-8);
 }
-:root[data-theme='dark'] .logo {
-  background: #fff;
-  border-radius: 10px;
-  padding: 8px 10px;
-}
 .formTitle {
   font-size: var(--t-xl);
   margin-bottom: var(--s-2);

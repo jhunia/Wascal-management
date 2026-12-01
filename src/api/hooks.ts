@@ -23,7 +23,6 @@ export const keys = {
   deadlines: ['deadlines'] as const,
   updates: (projectId?: string) => ['updates', projectId ?? 'all'] as const,
   alerts: ['alerts'] as const,
-  requests: ['requests'] as const,
 };
 
 export const usePeople = () => useQuery({ queryKey: keys.people, queryFn: api.getPeople, staleTime: 60_000 });
@@ -33,7 +32,6 @@ export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: ap
 export const useProject = (id: string) => useQuery({ queryKey: keys.project(id), queryFn: () => api.getProject(id), retry: false });
 export const useDeadlines = () => useQuery({ queryKey: keys.deadlines, queryFn: api.getDeadlines });
 export const useUpdates = (projectId?: string) => useQuery({ queryKey: keys.updates(projectId), queryFn: () => api.getUpdates(projectId) });
-export const useRequests = () => useQuery({ queryKey: keys.requests, queryFn: api.getRequests });
 
 export function useAlerts() {
   const { user } = useAuth();
@@ -97,9 +95,6 @@ export function useLifecycle() {
       run(api.extendDeadline(projectId, itemId, newDue, reason, funderRef)),
     addEvidence: (projectId: string, itemId: string, ev: { label: string; url: string }) => run(api.addEvidence(projectId, itemId, ev)),
     removeEvidence: (projectId: string, itemId: string, evidenceId: string) => run(api.removeEvidence(projectId, itemId, evidenceId)),
-    createRequest: (r: api.NewRequest) => run(api.createRequest(r)),
-    declineRequest: (id: string, note: string) => run(api.declineRequest(id, note)),
-    withdrawRequest: (id: string) => run(api.withdrawRequest(id)),
     updateUser: (id: string, patch: { role?: string; active?: boolean }) => run(api.updateUser(id, patch)),
     setProgrammeHeads: (programmeId: string, userIds: string[]) => run(api.setProgrammeHeads(programmeId, userIds)),
   };

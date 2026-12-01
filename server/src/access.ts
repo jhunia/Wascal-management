@@ -4,10 +4,17 @@
    and the results are sent to the browser (project.can / me.can) so the
    screens show the right buttons. To change a rule, change it HERE.
 
+   THE IDEA ("Option B": built for leadership, fed by project teams)
+     - LEADERSHIP (executives + programme heads) watch everything: they see
+       every non-confidential project in full and get the alerts.
+     - PROJECT TEAMS (lead, deputy, members: usually the coordinators) keep
+       their own projects up to date.
+     - No approval chains: when the person responsible marks work done,
+       it is done. Decisions are made in meetings; the tracker records them.
+
    SEEING A PROJECT  (accessTo)
      full     on the team (lead / deputy / member)
-              OR an executive (non-confidential projects)
-              OR a programme head of the project's programme (non-confidential)
+              OR leadership (executive / programme head), non-confidential
      limited  everyone else at WASCAL: general information + the project's
               calendar (dates and titles). No progress, health, budget, team,
               updates or history.
@@ -15,20 +22,21 @@
               (not even listed; the API answers "not found").
 
    DOING THINGS ON A PROJECT  (projectPermissions)
-     manage           lead, deputy, overseers (executive / head of programme):
-                      edit details & plan, team, due dates, sign off OTHERS' work,
-                      put on hold / resume / start closing
-     changeLifecycle  overseers only: cancel, close, reinstate
-     deleteItems      overseers only (leads cancel items instead)
+     manage           lead, deputy, executives, head of THIS project's programme:
+                      edit details & plan, team, due dates, put on hold / resume
+     changeLifecycle  executives + head of this programme: cancel, close, reinstate
+     deleteItems      same as changeLifecycle (leads cancel items instead)
      setProgress      managers only. Team members write updates; they do not move %
-     postUpdate       team members + overseers, while the project is live
+     postUpdate       team members + managers, while the project is live
      editSpent        finance on the team, executives
-     setConfidential  lead + overseers
-   Nobody signs off their own work (enforced in routes/lifecycle.ts).
+     seeBudget        managers, finance on the team, leadership
+     setConfidential  lead + executives + head of this programme
+   Finishing work: the item's owner or a manager marks it done (no sign-off step).
 
    GENERAL  (userPermissions)
-     createProject / reviewRequests   executives + programme heads
-     manageUsers                      admins (admins don't get project access by role)
+     createProject   executives + programme heads
+     manageUsers     admins (admins don't get project access by role)
+     seePortfolio    leadership + admins (the Overview dashboard)
    ========================================================================== */
 import type { Access, ProjectPermissions, ProjectRole, Role, UserPermissions } from '../../src/types/domain';
 
@@ -50,7 +58,12 @@ export function projectRoleOf(v: Viewer, p: ProjectCore): ProjectRole | undefine
   return p.members.find((m) => m.userId === v.id)?.role as ProjectRole | undefined;
 }
 
-/** Executive, or head of this project's programme. */
+/** Leadership: executives and programme heads. They see every (non-confidential) project. */
+export function isLeadership(v: Viewer): boolean {
+  return v.role === 'executive' || v.role === 'programme_head';
+}
+
+/** Executive, or head of this project's programme: may manage it without being on the team. */
 export function oversees(v: Viewer, p: ProjectCore): boolean {
   return v.role === 'executive' || (v.role === 'programme_head' && v.headOf.includes(p.programmeId));
 }
@@ -58,7 +71,7 @@ export function oversees(v: Viewer, p: ProjectCore): boolean {
 export function accessTo(v: Viewer, p: ProjectCore): Access | 'none' {
   if (projectRoleOf(v, p)) return 'full';
   if (p.confidential) return 'none';
-  if (oversees(v, p)) return 'full';
+  if (isLeadership(v)) return 'full';
   return 'limited';
 }
 
@@ -77,16 +90,15 @@ export function projectPermissions(v: Viewer, p: ProjectCore): ProjectPermission
     changeLifecycle: over,
     deleteItems: over,
     editSpent: (v.role === 'finance' && !!role) || (v.role === 'executive' && access === 'full'),
-    seeBudget: access === 'full' && (manage || v.role === 'finance'),
+    seeBudget: access === 'full' && (manage || v.role === 'finance' || isLeadership(v)),
     setConfidential: over || role === 'lead',
   };
 }
 
 export function userPermissions(v: Viewer): UserPermissions {
-  const leader = v.role === 'executive' || v.role === 'programme_head';
+  const leader = isLeadership(v);
   return {
     createProject: leader,
-    reviewRequests: leader,
     manageUsers: v.role === 'admin',
     seePortfolio: leader || v.role === 'admin',
   };

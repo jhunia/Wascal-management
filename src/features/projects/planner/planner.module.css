@@ -26,10 +26,6 @@
 .l_blocked { background: var(--c-risk-soft); color: var(--c-risk); }
 .l_review { background: #e3eefa; color: #0f548c; }
 .l_cancelled { background: var(--c-idle-soft); color: var(--c-ink-3); }
-:root[data-theme='dark'] .l_milestone { background: #3a2a4d; color: #d3b8f2; }
-:root[data-theme='dark'] .l_report { background: #4a2f1c; color: #f6c08f; }
-:root[data-theme='dark'] .l_review { background: #1d344d; color: #9cc5f0; }
-
 /* ---- round complete check ----------------------------------------------- */
 .check {
   flex: none;
@@ -376,8 +372,6 @@
   color: var(--c-ink-3);
   text-decoration: line-through;
 }
-:root[data-theme='dark'] .schedReport { background: #4a2f1c; }
-
 /* ---- charts ------------------------------------------------------------- */
 .charts {
   display: grid;

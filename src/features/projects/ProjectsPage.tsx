@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MagnifyingGlass, FolderSimpleDashed, Lightbulb, Plus } from '@phosphor-icons/react';
+import { MagnifyingGlass, FolderSimpleDashed, Plus } from '@phosphor-icons/react';
 import type { ProjectStatus } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
 import { useLookup, useProjects } from '@/api/hooks';
@@ -57,14 +57,9 @@ export function ProjectsPage() {
         title={t('projects.title')}
         lede={t('projects.lede')}
         actions={
-          canCreateProject(user!) ? (
+          canCreateProject(user!) && (
             <ButtonLink to="/projects/new" variant="accent" icon={<Plus size={18} weight="bold" />}>
               {t('newProject.title')}
-            </ButtonLink>
-          ) : (
-            // Everyone else asks for a project; executives / programme heads decide (Requests page)
-            <ButtonLink to="/requests?new=1" variant="accent" icon={<Lightbulb size={18} weight="bold" />}>
-              {t('requests.new')}
             </ButtonLink>
           )
         }

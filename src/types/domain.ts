@@ -11,8 +11,9 @@ export type ISODate = string;
 /**
  * ORGANISATION role (one per person, set by an admin):
  *   admin          runs the system (users, roles); no automatic access to projects
- *   executive      directors: create projects, approve requests, oversee all (non-confidential) projects
- *   programme_head heads a programme: create projects, approve requests, oversee their programme's projects
+ *   executive      directors (leadership): create projects, see and manage all (non-confidential) projects
+ *   programme_head heads a programme (leadership): create projects, see all (non-confidential) projects,
+ *                  manage their own programme's projects
  *   finance        grants & finance: edits spending on projects they're on
  *   staff          everyone else (researchers, IT, comms…): works on the projects they're added to
  */
@@ -44,7 +45,6 @@ export interface ProjectPermissions {
 /** What the signed-in person may do in general. */
 export interface UserPermissions {
   createProject: boolean; // executives + programme heads
-  reviewRequests: boolean; // approve / decline project requests: executives + programme heads
   manageUsers: boolean; // change roles: admins
   seePortfolio: boolean; // executives, programme heads, admins
 }
@@ -101,11 +101,11 @@ export type Health = 'on_track' | 'at_risk' | 'off_track' | 'not_started' | 'ina
 
 /**
  * Status of a deliverable / milestone / funder report.
- *  not_started → in_progress → review (owner says it's finished, waiting for the
- *  lead's sign-off) → done.   Funder reports: … → submitted (sent to funder).
+ *  not_started → in_progress → done (the owner or a manager marks it done; no sign-off step).
+ *  Funder reports: … → submitted (sent to funder) → done (funder accepted).
  *  blocked   : stuck; needs help.     cancelled : no longer required.
  */
-export type ItemStatus = 'not_started' | 'in_progress' | 'review' | 'submitted' | 'done' | 'blocked' | 'cancelled';
+export type ItemStatus = 'not_started' | 'in_progress' | 'submitted' | 'done' | 'blocked' | 'cancelled';
 
 /** A change of due date. The first entry's `from` is the original (baseline) date. */
 export interface Extension {
@@ -210,33 +210,12 @@ export interface Project {
   access: Access;
   myRole?: ProjectRole;
   can: ProjectPermissions;
-  /** id of the request this project was created from, if any */
-  requestId?: string;
-}
-
-/** A request for a new project, from any staff member. Executives / programme heads decide. */
-export interface ProjectRequest {
-  id: string;
-  title: string;
-  description: string;
-  reason: string;
-  programmeId?: string;
-  proposedLeadId?: string;
-  countries: CountryCode[];
-  expectedStart?: ISODate;
-  requestedBy: string;
-  createdAt: string;
-  status: 'pending' | 'approved' | 'declined';
-  decisionNote?: string;
-  decidedBy?: string;
-  decidedAt?: string;
-  projectId?: string;
 }
 
 /** One item in the alerts centre. */
 export interface Alert {
   id: string;
-  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'signoff' | 'returned' | 'due_changed' | 'request';
+  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'due_changed';
   projectId: string;
   itemId?: string;
   title: string;
@@ -273,7 +252,7 @@ export interface ActivityEntry {
     | 'member_added' | 'member_removed' | 'lead_changed'
     | 'wp_added' | 'wp_edited' | 'wp_removed'
     | 'item_added' | 'item_edited' | 'item_removed' | 'item_status' | 'item_extended' | 'item_reassigned'
-    | 'evidence_added' | 'evidence_removed' | 'signoff_approved' | 'signoff_returned'
+    | 'evidence_added' | 'evidence_removed'
     | 'confidential_changed' | 'progress_changed';
   /** short free text shown after the action, e.g. "D2.1 → 21 Dec (funder approved)" */
   detail?: string;

@@ -5,7 +5,7 @@
    Changing functions (create project, status, team, items…) are in
    ./lifecycle.ts and re-exported here.
    ========================================================================== */
-import type { Alert, DeadlineItem, Funder, Me, Person, Programme, ProgressUpdate, Project, ProjectRequest } from '@/types/domain';
+import type { Alert, DeadlineItem, Funder, Me, Person, Programme, ProgressUpdate, Project } from '@/types/domain';
 import { http } from './client';
 
 export * from './lifecycle';
@@ -43,21 +43,6 @@ export const postUpdate = (input: NewUpdate) => http<{ id: string }>('/updates',
 // ---- alerts -------------------------------------------------------------
 export const getAlerts = () => http<Alert[]>('/alerts');
 export const markAlertsRead = (ids: string[]) => http<void>('/alerts/read', { method: 'POST', body: { ids } });
-
-// ---- project requests ---------------------------------------------------
-export const getRequests = () => http<ProjectRequest[]>('/requests');
-export interface NewRequest {
-  title: string;
-  description: string;
-  reason: string;
-  programmeId?: string;
-  proposedLeadId?: string;
-  countries: string[];
-  expectedStart?: string;
-}
-export const createRequest = (r: NewRequest) => http<{ id: string }>('/requests', { method: 'POST', body: r });
-export const declineRequest = (id: string, note: string) => http<void>(`/requests/${id}/decline`, { method: 'POST', body: { note } });
-export const withdrawRequest = (id: string) => http<void>(`/requests/${id}`, { method: 'DELETE' });
 
 // ---- admin & dev --------------------------------------------------------
 export const updateUser = (id: string, patch: { role?: string; active?: boolean }) => http<void>(`/users/${id}`, { method: 'PATCH', body: patch });

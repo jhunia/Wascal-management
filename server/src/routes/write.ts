@@ -5,7 +5,7 @@
    Error codes (e.g. "codeTaken") are translated by the browser (errors.*).
    ========================================================================== */
 import type { FastifyInstance } from 'fastify';
-import { all, newId, one, run, tx, type RequestRow } from '../db';
+import { all, newId, one, run, tx } from '../db';
 import { identify, HttpError } from '../auth';
 import { needsOverseerFor, userPermissions } from '../access';
 import { log, need, projectFor, isISODate, str } from './common';
@@ -71,7 +71,6 @@ export async function writeRoutes(app: FastifyInstance) {
     need(userExists(leadId), 'leadRequired');
     const funderNames = Array.isArray(b.funders) ? b.funders.filter((x: unknown) => str(x)) : [];
     need(funderNames.length > 0, 'funderRequired');
-    if (b.requestId) need(one("SELECT id FROM project_requests WHERE id = ? AND status = 'pending'", str(b.requestId)), 'itemNotFound');
 
     const id = newId('p');
     tx(() => {
@@ -83,11 +82,11 @@ export async function writeRoutes(app: FastifyInstance) {
       const team = Array.from(new Set([leadId, ...deputies, ...(b.teamIds ?? []), ...owners])).filter((x) => x && userExists(x));
 
       run(
-        `INSERT INTO projects (id, code, title, summary, programmeId, status, confidential, startDate, endDate, budgetEUR, countries, partners, requestId)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO projects (id, code, title, summary, programmeId, status, confidential, startDate, endDate, budgetEUR, countries, partners)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         id, code, str(b.title, 200), str(b.summary), str(b.programmeId), b.start > todayISO() ? 'planned' : 'active', !!b.confidential,
         b.start, b.end, Math.max(0, Math.round(Number(b.budgetEUR) || 0)), JSON.stringify(b.countries ?? []),
-        JSON.stringify((b.partners ?? []).map((x: unknown) => str(x, 120)).filter(Boolean)), b.requestId ? str(b.requestId) : null,
+        JSON.stringify((b.partners ?? []).map((x: unknown) => str(x, 120)).filter(Boolean)),
       );
       for (const f of funders) run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', id, f);
       for (const u of team) {
@@ -106,11 +105,6 @@ export async function writeRoutes(app: FastifyInstance) {
       for (const r of b.reports ?? []) {
         run(`INSERT INTO items (id, projectId, itemType, title, type, ownerId, due) VALUES (?, ?, 'report', ?, ?, ?, ?)`,
           newId('rp'), id, str(r.title, 200), REPORT_KINDS.includes(r.kind) ? r.kind : 'technical', str(r.ownerId) || leadId, r.due);
-      }
-      // Approving a request = creating its project
-      if (b.requestId) {
-        run("UPDATE project_requests SET status = 'approved', decidedBy = ?, decidedAt = ?, projectId = ? WHERE id = ?",
-          v.id, new Date().toISOString(), id, str(b.requestId));
       }
     });
     await log(id, v.id, 'project_created', code);
@@ -333,12 +327,9 @@ export async function writeRoutes(app: FastifyInstance) {
   });
 
   /**
-   * Status of an item. Rules:
-   *  owner or manager : start, block, unblock, finish (→ review), report submitted
-   *  manager (NOT the owner) : approve review → done, return review → in_progress (note required),
-   *                            mark done directly
-   *  manager : cancel / restore
-   *  Nobody signs off their own work.
+   * Status of an item. No sign-off step: whoever is responsible closes it.
+   *  owner or manager : start, block, unblock, mark done, report submitted
+   *  manager          : funder accepted a report (done), cancel / restore
    */
   app.post<{ Params: { id: string; itemId: string }; Body: { status: string; note?: string } }>('/api/projects/:id/items/:itemId/status', async (req) => {
     const v = await identify(req);
@@ -349,22 +340,12 @@ export async function writeRoutes(app: FastifyInstance) {
     const note = str(req.body?.note, 500);
     const owner = it!.ownerId === v.id;
     const work = owner || can.manage;
-    const signer = can.manage && !owner;
-    const from = it!.status;
     let action = 'item_status';
     let target: string | undefined;
     let extra = '';
     const vals: unknown[] = [];
 
-    if (to === 'in_progress' && from === 'review') {
-      if (!signer) throw new HttpError(403, 'notOwnWork');
-      need(note.length >= 3, 'noteRequired');
-      action = 'signoff_returned';
-      target = it!.ownerId;
-    } else if (to === 'in_progress' || to === 'blocked') {
-      if (!work) throw new HttpError(403, 'forbidden');
-    } else if (to === 'review') {
-      need(it!.itemType === 'deliverable', 'invalidTransition');
+    if (to === 'in_progress' || to === 'blocked') {
       if (!work) throw new HttpError(403, 'forbidden');
     } else if (to === 'submitted') {
       need(it!.itemType === 'report', 'invalidTransition');
@@ -375,11 +356,10 @@ export async function writeRoutes(app: FastifyInstance) {
       if (it!.itemType === 'report') {
         if (!can.manage) throw new HttpError(403, 'forbidden'); // the funder accepted it
       } else {
-        if (!signer) throw new HttpError(403, 'notOwnWork');
+        if (!work) throw new HttpError(403, 'forbidden');
         extra = ', progress = 100, completedOn = ?';
         vals.push(todayISO());
-        if (from === 'review') action = 'signoff_approved';
-        target = it!.ownerId;
+        if (!owner) target = it!.ownerId; // the owner sees who closed their item
       }
     } else if (to === 'cancelled' || to === 'not_started') {
       if (!can.manage) throw new HttpError(403, 'forbidden');
@@ -461,9 +441,8 @@ export async function writeRoutes(app: FastifyInstance) {
     );
     if (item && newProgress !== undefined) {
       if (newProgress >= 100) {
-        // finishing: a manager who isn't the owner closes it; otherwise it goes for sign-off
-        if (item.ownerId !== v.id) run("UPDATE items SET progress = ?, status = 'done', completedOn = ? WHERE id = ?", newProgress, todayISO(), item.id);
-        else run("UPDATE items SET progress = ?, status = 'review' WHERE id = ?", newProgress, item.id);
+        // 100% = finished
+        run("UPDATE items SET progress = ?, status = 'done', completedOn = ? WHERE id = ?", newProgress, todayISO(), item.id);
       } else if (newProgress > 0 && item.status === 'not_started') {
         run("UPDATE items SET progress = ?, status = 'in_progress' WHERE id = ?", newProgress, item.id);
       } else run('UPDATE items SET progress = ? WHERE id = ?', newProgress, item.id);
@@ -472,41 +451,4 @@ export async function writeRoutes(app: FastifyInstance) {
     return { id };
   });
 
-  // -------------------------------------------------------------------------
-  // Project requests: anyone asks, executives / programme heads decide
-  // -------------------------------------------------------------------------
-  app.post<{ Body: any }>('/api/requests', async (req) => {
-    const v = await identify(req);
-    const b: any = req.body ?? {};
-    need(str(b.title).length >= 3, 'titleRequired');
-    need(str(b.description).length >= 10, 'descriptionRequired');
-    const id = newId('rq');
-    run(
-      `INSERT INTO project_requests (id, title, description, reason, programmeId, proposedLeadId, countries, expectedStart, requestedById, createdAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      id, str(b.title, 200), str(b.description, 3000), str(b.reason, 2000), str(b.programmeId) || null, str(b.proposedLeadId) || null,
-      JSON.stringify(b.countries ?? []), isISODate(b.expectedStart) ? b.expectedStart : null, v.id, new Date().toISOString(),
-    );
-    return { id };
-  });
-
-  app.post<{ Params: { id: string }; Body: { note: string } }>('/api/requests/:id/decline', async (req) => {
-    const v = await identify(req);
-    if (!userPermissions(v).reviewRequests) throw new HttpError(403, 'forbidden');
-    const note = str(req.body?.note, 1000);
-    need(note.length >= 3, 'noteRequired');
-    const r = one<RequestRow>('SELECT * FROM project_requests WHERE id = ?', req.params.id);
-    need(r && r.status === 'pending', 'itemNotFound');
-    run("UPDATE project_requests SET status = 'declined', decisionNote = ?, decidedBy = ?, decidedAt = ? WHERE id = ?", note, v.id, new Date().toISOString(), r!.id);
-    return { ok: true };
-  });
-
-  /** The requester can withdraw a request that hasn't been decided yet. */
-  app.delete<{ Params: { id: string } }>('/api/requests/:id', async (req) => {
-    const v = await identify(req);
-    const r = one<RequestRow>('SELECT * FROM project_requests WHERE id = ?', req.params.id);
-    need(r && r.status === 'pending' && r.requestedById === v.id, 'itemNotFound');
-    run('DELETE FROM project_requests WHERE id = ?', r!.id);
-    return { ok: true };
-  });
 }

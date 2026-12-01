@@ -17,13 +17,6 @@
   --c-ink-2: #3a4252;
   color: #1a1f2b;
 }
-:root[data-theme='dark'] .menu {
-  background: #12233d;
-  border-color: #2b4470;
-  --c-ink: #eef3fa;
-  --c-ink-2: #c3d1e6;
-  color: #eef3fa;
-}
 .menuItem {
   display: flex;
   align-items: center;
@@ -42,10 +35,6 @@
 .menuItem:hover {
   background: #e8eff8;
   color: #0f2e57;
-}
-:root[data-theme='dark'] .menuItem:hover {
-  background: #18335a;
-  color: #fff;
 }
 .menuDanger,
 .menuDanger:hover {

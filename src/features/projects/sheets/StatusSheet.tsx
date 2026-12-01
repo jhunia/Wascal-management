@@ -39,7 +39,7 @@ export function StatusSheet({ project: p, onClose }: { project: Project; onClose
   const needsReason = NEEDS_REASON.includes(to);
 
   // Closing checklist
-  const openItems = [...p.deliverables, ...p.reports].filter((i) => isItemOpen(i.status) || i.status === 'review');
+  const openItems = [...p.deliverables, ...p.reports].filter((i) => isItemOpen(i.status));
   const finalOpen = p.reports.filter((r) => r.kind === 'final' && r.status !== 'submitted' && r.status !== 'done');
 
   return (
