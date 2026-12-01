@@ -89,7 +89,9 @@ WASCAL-tracker/
 │
 ├── server/                      ★ THE BACKEND (API + database)
 │   ├── src/
-│   │   ├── index.ts             Starts the API on port 5190, registers the routes
+│   │   ├── index.ts             Starts the API on port 5190 (development)
+│   │   ├── app.ts               Builds the server: routes, errors, and (desktop) serving the pages
+│   │   ├── desktop.ts           ★ The Windows desktop app's starting point (see §12)
 │   │   ├── access.ts            ★ THE RULES: who may SEE which project (full / limited / none)
 │   │   │                          and who may DO what (manage, cancel, see budgets…)
 │   │   ├── auth.ts              Sign-in (dev: email → token; later: Microsoft) + "who is asking"
@@ -536,6 +538,28 @@ Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts �
 - `npm run build` creates `dist/`, a static site that any static host can serve (Azure Static Web Apps, Vercel, Netlify, or an IIS/nginx server at WASCAL).
 - **Single-page app routing:** the host must send every unknown path to `index.html` (e.g. `/projects/p-pv2h` → `index.html`). On Azure Static Web Apps or Vercel, this is a one-line "fallback/rewrite" rule.
 - **Install on a phone:** open the site in Chrome (Android) → menu → *Install app*. On iPhone, open it in Safari → Share → *Add to Home Screen*. The PWA must be served over **HTTPS** to be installable (localhost is the exception).
+
+### Windows desktop app (for demos and testing)
+```
+npm run build:desktop              # full build (≈1–2 min)
+npm run build:desktop -- --skip-web   # only the server changed: reuse dist/
+```
+Result in `release/` (not saved in git):
+- `release/WASCAL-Tracker/`: **`WASCAL Tracker.exe`**, `resources/` (the pages + database schema) and **`How to use.txt`**
+- `release/WASCAL-Tracker.zip`: the same folder zipped (≈35 MB) to send by OneDrive, Teams or USB stick
+
+**How it works:** Node's built-in "single executable" feature puts the whole server (bundled into one file by esbuild) inside a copy of `node.exe`, using the small `postject` tool. No Electron, no installer. When someone double-clicks it (`server/src/desktop.ts`):
+1. It keeps its data in `%LOCALAPPDATA%\WASCAL-Tracker\` and loads the **demo data on the first run** (delete that folder to start fresh).
+2. It starts the server on `http://127.0.0.1:5199` (any free port if that's busy). Nothing is reachable from other computers.
+3. It opens the app in **its own window** using Microsoft Edge's app mode (no address bar or tabs), falling back to the default browser. Closing the window stops it.
+4. A small black window shows that the engine is running.
+
+**Good to know**
+- The first time, Windows SmartScreen says *"Windows protected your PC"* → **More info → Run anyway**, because the .exe isn't signed with a WASCAL code-signing certificate. For wider use, sign it (WASCAL IT can provide a certificate) or host the web version instead.
+- Sign-in uses the **demo people** (no Microsoft sign-in in this build).
+- Build it on Windows with the same Node version you develop with (Node 22+). The steps are in `scripts/build-desktop.mjs`.
+- `WASCAL_NO_WINDOW=1` starts only the server (used to test the build).
+- **Android (.apk) is a different route:** it would need the Android build tools and a hosted server for the phone to talk to. For phones, hosting the web version and using *Install app* is simpler.
 
 ---
 

@@ -15,12 +15,15 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const file = resolve(here, '..', 'db', process.env.DATABASE_FILE ?? 'dev.db');
+// Where things are. The desktop app passes full paths (DATABASE_PATH, SCHEMA_PATH);
+// in development they're found next to this file (server/db/).
+const here = () => dirname(fileURLToPath(import.meta.url));
+const file = process.env.DATABASE_PATH ?? resolve(here(), '..', 'db', process.env.DATABASE_FILE ?? 'dev.db');
+const schema = process.env.SCHEMA_PATH ?? resolve(here(), '..', 'db', 'schema.sql');
 
 export const db = new DatabaseSync(file);
 db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
-db.exec(readFileSync(resolve(here, '..', 'db', 'schema.sql'), 'utf8'));
+db.exec(readFileSync(schema, 'utf8'));
 
 type Param = string | number | bigint | null | Uint8Array;
 /** undefined → NULL, true/false → 1/0 (SQLite has no booleans). */
