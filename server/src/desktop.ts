@@ -78,7 +78,12 @@ async function alreadyRunning(port: number): Promise<boolean> {
   }
 }
 
-/** Opens the app in its own Edge window; calls onClose when that window's process ends. */
+/**
+ * Opens the app in its own Edge window; calls onClose when that window's process ends.
+ * `detached: true` matters: without it, Node puts Edge in a group that Windows
+ * closes together with this program, so the window vanished a few seconds after
+ * opening (and right away when a second launch handed over and exited).
+ */
 function openWindow(url: string, onClose?: () => void) {
   const candidates = [
     join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
@@ -89,14 +94,14 @@ function openWindow(url: string, onClose?: () => void) {
     const child = spawn(
       edge,
       [`--app=${url}`, `--user-data-dir=${join(dataDir, 'window')}`, '--no-first-run', '--no-default-browser-check', '--window-size=1366,860'],
-      { stdio: 'ignore' },
+      { stdio: 'ignore', detached: true },
     );
     child.on('exit', () => onClose?.());
     child.on('error', (e) => say(`  Could not open Edge: ${e.message}`));
     return;
   }
   // No Edge: use the default browser
-  spawn('cmd', ['/c', 'start', '""', url], { stdio: 'ignore', windowsHide: true });
+  spawn('cmd', ['/c', 'start', '""', url], { stdio: 'ignore', windowsHide: true, detached: true }).unref();
   onClose?.(); // we can't watch that window; the idle timer decides when to stop
 }
 
@@ -106,7 +111,7 @@ async function main() {
   // Already open? Just show another window.
   if (await alreadyRunning(PREFERRED_PORT)) {
     say('  Already running: opening a new window.');
-    openWindow(`http://127.0.0.1:${PREFERRED_PORT}/`);
+    openWindow(`http://127.0.0.1:${PREFERRED_PORT}/`); // detached, so it outlives this launcher
     setTimeout(() => process.exit(0), 1500);
     return;
   }
