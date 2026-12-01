@@ -123,6 +123,8 @@ WASCAL-tracker/
     ├── features/                ★ THE SCREENS
     │   ├── auth/                Sign-in
     │   ├── mywork/              My Work
+    │   ├── deadlines/           ★ The deadline ALARM: red/orange banner, daily pop-up, tab title,
+    │   │                          desktop alert (pressure.ts decides how loud; DeadlineAlarm.tsx shows it)
     │   ├── portfolio/           Overview (leadership dashboard)
     │   ├── projects/            Projects list, project page, Gantt, tabs/, new/ (wizard + templates),
     │   │                          planner/ (Board, Grid, Schedule, Charts: the Planner-style views),
@@ -316,6 +318,21 @@ Generated from the data (the backend will run the same rules nightly):
 | Due date changed / Assigned | your date moved, you were given an item (last 14 days) | the owner |
 
 Only projects you can see in full, and only live ones (active / closing), raise alerts.
+
+### The deadline alarm: `src/features/deadlines/`
+Leadership said missed deadlines cost WASCAL money, so deadlines are **deliberately loud**. `pressure.ts → useDeadlinePressure()` decides how loud, from the items **you are responsible for** (you own them, or you lead / deputise the project):
+
+| Level | When | What you get |
+|---|---|---|
+| 🔴 **Critical** | something is **late** or **due today** | Red banner on **every page** (it gently "breathes"), daily pop-up, **bell turns red and rings**, tab title "(2) late · …" that **blinks** while the tab is in the background, one **desktop notification** a day |
+| 🟠 **Warning** | due in the next **3 days**, or a **funder report** due in the next **14 days** | Orange banner on every page + daily pop-up |
+| Calm | nothing pressing | Nothing extra |
+
+- **Banner** (`DeadlineBanner`): the top 3 items with "5 days late" / "Due today" / "3 days left" pills; click one to open it. **See all** goes to My work. **Remind me in 1 hour** shrinks it to a thin bar: it never fully disappears while something is late.
+- **Leadership** (executives, programme heads) also get a line: "Across WASCAL: 5 late items on 3 projects", linking to the Overview.
+- **Daily pop-up** (`DailyDeadlineCheck`): the first time you open the app each day, "Before you start, Ama…" with every pressing item. It also offers **Alert me on this computer** (turns on desktop notifications in the browser).
+- Change the numbers (3 days, 14 days) in `THRESHOLDS` at the top of `pressure.ts`. Wording: `alarm` in the translation files. Animations switch off for people who set "reduce motion" on their device.
+- Still to build for production: the same alarm by **email / Teams** every morning (the server would run `alertsFor()` nightly; see §11).
 
 "Read" state is stored in the database (`alert_reads`), so it follows you between laptop and phone.
 

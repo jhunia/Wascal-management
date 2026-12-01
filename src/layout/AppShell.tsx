@@ -3,6 +3,9 @@
      Sidebar (left, laptop):  WASCAL logo · menu · settings · YOU (name,
                               role, sign out) at the bottom
      Top bar (above page):    search · "Post update" · notifications bell
+                              (the bell pulses red when a deadline is late)
+     Deadline banner:         under the top bar on every page when deadlines
+                              are late or close (features/deadlines/)
      Phone (≤ 960px):         slim top bar (logo, bell, you) + bottom tab bar
                               + "More" sheet for the rest of the menu
    The current screen renders where <Outlet/> is. Menu items: ./nav.ts
@@ -16,6 +19,8 @@ import { useAlerts, useProjects } from '@/api/hooks';
 import { NAV } from './nav';
 import { ComposerProvider, useComposer } from './Composer';
 import { ItemPanelProvider } from './ItemPanel';
+import { useDeadlinePressure } from '@/features/deadlines/pressure';
+import { DailyDeadlineCheck, DeadlineBanner, useDeadlineSignals } from '@/features/deadlines/DeadlineAlarm';
 import { Avatar, Button, Menu, Sheet } from '@/ui';
 import { cx } from '@/lib/cx';
 import s from './AppShell.module.css';
@@ -45,6 +50,8 @@ function Frame() {
   const unread = alerts?.filter((a) => !a.read).length ?? 0;
   const visible = NAV.filter((n) => !n.show || (user && n.show(user)));
   const isOn = (to: string) => location.pathname === to || location.pathname.startsWith(`${to}/`);
+  const pressure = useDeadlinePressure();
+  useDeadlineSignals(pressure);
   const firstName = user!.name.replace(/^(Dr|Prof|Mr|Mrs|Ms)\.?\s+/i, '').split(' ')[0];
 
   const search = (e: FormEvent) => {
@@ -58,7 +65,7 @@ function Frame() {
   ];
 
   const bell = (
-    <Link to="/alerts" className={cx(s.iconBtn, isOn('/alerts') && s.iconOn)} aria-label={t('nav.alerts')} title={t('nav.alerts')}>
+    <Link to="/alerts" className={cx(s.iconBtn, isOn('/alerts') && s.iconOn, pressure.level === 'critical' && s.bellAlarm)} aria-label={t('nav.alerts')} title={t('nav.alerts')}>
       <Bell size={20} weight={isOn('/alerts') ? 'fill' : 'regular'} />
       {unread > 0 && <em className={s.dot}>{unread > 9 ? '9+' : unread}</em>}
     </Link>
@@ -143,6 +150,10 @@ function Frame() {
             </span>
           </div>
         </header>
+
+        {/* ---------- Deadline alarm (late / due soon) ---------- */}
+        <DeadlineBanner pressure={pressure} />
+        <DailyDeadlineCheck pressure={pressure} />
 
         {/* ---------- Page ---------- */}
         <main className={s.content} id="main">
