@@ -10,6 +10,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageGuide } from '@/features/tour/PageGuide';
 import { CheckCircle } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeadlines, useLookup, useProjects, useUpdates } from '@/api/hooks';
@@ -90,6 +91,7 @@ export function MyWorkPage() {
           ))}
         </ul>
       </PageHeader>
+      <PageGuide page="myWork" />
 
       <div className={l.split}>
         <div className={l.stack}>

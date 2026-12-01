@@ -9,6 +9,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageGuide } from '@/features/tour/PageGuide';
 import type { CountryCode, Health } from '@/types/domain';
 import { useDeadlines, useLookup, useProjects } from '@/api/hooks';
 import {
@@ -74,6 +75,7 @@ export function DashboardPage() {
         title={t('portfolio.title')}
         lede={t('portfolio.lede', { projects: filtered.length, budget: money(totalBudget), overdue: totalOverdue, due: due30 })}
       />
+      <PageGuide page="portfolio" />
 
       <div className={l.stats}>
         <Stat label={t('health.on_track')} value={countH('on_track')} tone="ok" onClick={() => toggle('on_track')} active={health === 'on_track'} />

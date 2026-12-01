@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageGuide } from '@/features/tour/PageGuide';
 import { MagnifyingGlass, FolderSimpleDashed, Plus } from '@phosphor-icons/react';
 import type { ProjectStatus } from '@/types/domain';
 import { useAuth } from '@/auth/AuthContext';
@@ -64,6 +65,7 @@ export function ProjectsPage() {
           )
         }
       />
+      <PageGuide page={canCreateProject(user!) ? 'projectsLead' : 'projects'} />
 
       <div className={l.filters}>
         <label className={l.search}>

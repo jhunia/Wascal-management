@@ -838,5 +838,135 @@
         "tip": "Revoir cette visite ? Cliquez sur votre nom → Visite guidée."
       }
     }
+  },
+  "guide": {
+    "howThisWorks": "Comment fonctionne cette page",
+    "gotIt": "Compris",
+    "myWork": {
+      "title": "Votre liste de tâches pour tous les projets",
+      "points": [
+        {
+          "h": "Ce que vous voyez",
+          "p": "Tout ce dont vous êtes responsable : livrables, jalons et rapports aux bailleurs, le plus urgent d'abord. Choisissez « Mes projets » pour voir tout ce qui concerne vos projets."
+        },
+        {
+          "h": "Les compteurs",
+          "p": "En retard, Cette semaine et 30 prochains jours comptent vos éléments. Le rouge signifie un retard : commencez par là."
+        },
+        {
+          "h": "Ouvrir un élément",
+          "p": "Cliquez sur un élément pour l'ouvrir. Vous pouvez le marquer en cours, bloqué ou terminé, ou demander à déplacer son échéance. La raison est conservée."
+        },
+        {
+          "h": "Faire le point",
+          "p": "Utilisez Publier une mise à jour en haut pour dire à l'équipe et à la direction où en est votre travail. Quelques lignes suffisent."
+        }
+      ]
+    },
+    "portfolio": {
+      "title": "La santé de chaque projet d'un coup d'œil",
+      "points": [
+        {
+          "h": "Les tuiles de santé",
+          "p": "Chaque projet actif a une couleur. Vert : dans les temps. Orange : à risque (1 ou 2 éléments en retard, ou dépenses plus rapides que le temps écoulé). Rouge : en difficulté (un rapport aux bailleurs en retard, 3 éléments ou plus en retard, ou un élément bloqué en retard). Gris : pas encore commencé. Cliquez sur une tuile pour filtrer."
+        },
+        {
+          "h": "Radar des échéances",
+          "p": "Ce qui arrive à échéance dans WASCAL sur 30, 60 ou 90 jours, pour repérer tôt les semaines chargées."
+        },
+        {
+          "h": "Tableau de santé",
+          "p": "Une ligne par projet avec responsable, avancement et prochaine échéance. Cliquez pour ouvrir le projet."
+        },
+        {
+          "h": "Filtres",
+          "p": "Filtrez par programme, bailleur ou pays. Les projets en pause, annulés ou clôturés ne comptent pas dans les totaux."
+        }
+      ]
+    },
+    "projects": {
+      "title": "Le registre des projets WASCAL",
+      "points": [
+        {
+          "h": "Trouver un projet",
+          "p": "Cherchez par nom, code ou partenaire, et filtrez par statut ou programme."
+        },
+        {
+          "h": "Ce que vous pouvez ouvrir",
+          "p": "Les projets sur lesquels vous travaillez s'ouvrent en entier. Les autres n'affichent que des informations générales. Les projets confidentiels ne sont visibles que par leur équipe."
+        },
+        {
+          "h": "Nouveaux projets",
+          "p": "Seuls les dirigeants et les responsables de programme ajoutent des projets. Adressez-vous à eux."
+        }
+      ]
+    },
+    "projectsLead": {
+      "title": "Le registre des projets WASCAL",
+      "points": [
+        {
+          "h": "Trouver un projet",
+          "p": "Cherchez par nom, code ou partenaire, et filtrez par statut ou programme."
+        },
+        {
+          "h": "Ajouter un projet",
+          "p": "Cliquez sur Nouveau projet. Un court assistant demande l'essentiel, les dates, l'équipe et les bailleurs, et propose un modèle qui remplit un plan type (rapports compris). Tout reste modifiable."
+        },
+        {
+          "h": "Ce que vous voyez",
+          "p": "En tant que direction, vous ouvrez tous les projets sauf les confidentiels, réservés à leur équipe."
+        },
+        {
+          "h": "Statut du projet",
+          "p": "Les pastilles de couleur montrent où en est chaque projet : prévu, actif, en pause, en clôture, clôturé ou annulé."
+        }
+      ]
+    },
+    "project": {
+      "title": "Comment se déroule un projet",
+      "points": [
+        {
+          "h": "Mise en place",
+          "p": "La direction crée le projet, souvent à partir d'un modèle. Il commence Prévu et devient Actif tout seul à sa date de début."
+        },
+        {
+          "h": "Planifier",
+          "p": "Tableau, Grille, Planification et Graphiques montrent les mêmes tâches de quatre façons, comme Microsoft Planner. Glissez les cartes entre colonnes, et donnez à chaque tâche un responsable et une échéance."
+        },
+        {
+          "h": "Livrer",
+          "p": "Livrables liste les produits, jalons et rapports aux bailleurs. Chacun a un responsable qui le marque terminé. Un rapport passe à Soumis, puis Terminé quand le bailleur l'accepte."
+        },
+        {
+          "h": "Informer",
+          "p": "L'équipe publie de courtes mises à jour (onglet Mises à jour). Le responsable ou l'adjoint fixe l'avancement en %. La direction voit tout sans avoir à demander."
+        },
+        {
+          "h": "Suspendre ou terminer",
+          "p": "Le responsable peut mettre le projet en pause ou lancer la clôture ; la direction le clôture ou l'annule. Chaque changement demande une raison et reste dans l'Historique."
+        },
+        {
+          "h": "Les autres onglets",
+          "p": "Aperçu : résumé, budget et santé. Calendrier : les dates en graphique. Rapports bailleurs : le calendrier des rapports. Équipe : qui participe et son rôle. Historique : chaque changement, qui l'a fait et quand."
+        }
+      ]
+    },
+    "reports": {
+      "title": "Des rapports prêts à l’emploi",
+      "points": [
+        {
+          "h": "Choisir un rapport",
+          "p": "Le rapport d'état d'un projet, ou une synthèse de tout le portefeuille."
+        },
+        {
+          "h": "Le partager",
+          "p": "Imprimez-le ou enregistrez-le en PDF pour une réunion, le conseil ou un bailleur. La synthèse peut aussi être téléchargée en tableur."
+        },
+        {
+          "h": "Toujours à jour",
+          "p": "Les rapports sont construits à partir des données en direct au moment où vous les ouvrez : personne n'a à les préparer à la main."
+        }
+      ]
+    }
   }
 }

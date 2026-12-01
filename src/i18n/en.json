@@ -838,5 +838,135 @@
         "tip": "Want this tour again? Click your name → Take the tour."
       }
     }
+  },
+  "guide": {
+    "howThisWorks": "How this page works",
+    "gotIt": "Got it",
+    "myWork": {
+      "title": "Your to-do list across every project",
+      "points": [
+        {
+          "h": "What's here",
+          "p": "Everything you're responsible for: the deliverables, milestones and funder reports you own, soonest first. Switch to \"My projects\" to see everything on the projects you're part of."
+        },
+        {
+          "h": "The counters",
+          "p": "Overdue, This week and Next 30 days count your items. Red means late, so start there."
+        },
+        {
+          "h": "Open an item",
+          "p": "Click any item to open it. You can mark it in progress, blocked or done, or ask to move its due date. The reason is kept on record."
+        },
+        {
+          "h": "Report progress",
+          "p": "Use Post update at the top to tell the team and leadership how your work is going. A few lines is enough."
+        }
+      ]
+    },
+    "portfolio": {
+      "title": "Every project's health at a glance",
+      "points": [
+        {
+          "h": "The health tiles",
+          "p": "Every live project gets a colour. Green: on track. Amber: at risk (1–2 items late, or money being spent faster than time passes). Red: off track (a funder report late, 3+ items late, or a blocked item late). Grey: not started yet. Click a tile to show only those projects."
+        },
+        {
+          "h": "Deadline radar",
+          "p": "What is due across WASCAL in the next 30, 60 or 90 days, so busy weeks show up early."
+        },
+        {
+          "h": "Health board",
+          "p": "One row per project with its lead, progress and next deadline. Click a project to open it."
+        },
+        {
+          "h": "Filters",
+          "p": "Narrow everything by programme, funder or country. Projects on hold, cancelled or closed are left out of the totals."
+        }
+      ]
+    },
+    "projects": {
+      "title": "The register of WASCAL projects",
+      "points": [
+        {
+          "h": "Find a project",
+          "p": "Search by name, code or partner, and filter by status or programme."
+        },
+        {
+          "h": "What you can open",
+          "p": "Projects you work on open in full. Other projects show general information only. Confidential projects are seen by their own team only."
+        },
+        {
+          "h": "New projects",
+          "p": "Only executives and programme heads add projects. If you need a new one, ask them."
+        }
+      ]
+    },
+    "projectsLead": {
+      "title": "The register of WASCAL projects",
+      "points": [
+        {
+          "h": "Find a project",
+          "p": "Search by name, code or partner, and filter by status or programme."
+        },
+        {
+          "h": "Add a project",
+          "p": "Click New project. A short wizard asks for the basics, the dates, the team and the funders, and offers a template that fills in a typical plan (reports included). Everything can be changed later."
+        },
+        {
+          "h": "What you see",
+          "p": "As leadership you can open every project except confidential ones, which only their own team sees."
+        },
+        {
+          "h": "Project status",
+          "p": "The coloured chips show where each project is: planned, active, on hold, closing, closed or cancelled."
+        }
+      ]
+    },
+    "project": {
+      "title": "How a project runs",
+      "points": [
+        {
+          "h": "Set up",
+          "p": "Leadership create the project, usually from a template. It starts as Planned and turns Active by itself on its start date."
+        },
+        {
+          "h": "Plan the work",
+          "p": "Board, Grid, Schedule and Charts show the same tasks four ways, like Microsoft Planner. Drag cards between columns, and give each task an owner and a due date."
+        },
+        {
+          "h": "Deliver",
+          "p": "Deliverables lists the outputs, milestones and funder reports. Each has one owner, who marks it done. A funder report goes to Submitted, then Done once the funder accepts it."
+        },
+        {
+          "h": "Keep everyone informed",
+          "p": "The team posts short updates (Updates tab). The lead or deputy sets the progress %. Leadership see it all without having to ask."
+        },
+        {
+          "h": "Pause or finish",
+          "p": "The lead can put a project On hold or start Closing; leadership close or cancel it. Each change needs a reason and is kept in History."
+        },
+        {
+          "h": "The other tabs",
+          "p": "Overview: summary, budget and health. Timeline: the dates as a chart. Funder reports: the reporting calendar. Team: who is on it and their role. History: every change, who made it and when."
+        }
+      ]
+    },
+    "reports": {
+      "title": "Ready-made reports",
+      "points": [
+        {
+          "h": "Pick a report",
+          "p": "Choose one project's status report, or a summary of the whole portfolio."
+        },
+        {
+          "h": "Share it",
+          "p": "Print it or save it as a PDF for a meeting, the board or a funder. The portfolio summary can also be downloaded as a spreadsheet."
+        },
+        {
+          "h": "Always up to date",
+          "p": "Reports are built from the live data the moment you open them, so nobody has to prepare them by hand."
+        }
+      ]
+    }
   }
 }

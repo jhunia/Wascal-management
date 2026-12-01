@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageGuide } from '@/features/tour/PageGuide';
 import { ArrowLeft, CaretDown, Crown, FilePdf, LockKey, LockKeyOpen, NotePencil, PencilSimple, Swap } from '@phosphor-icons/react';
 import { useBusy, useLifecycle, useLookup, useProject } from '@/api/hooks';
 import { LimitedProjectView } from './LimitedProjectView';
@@ -177,6 +178,8 @@ export function ProjectDetailPage() {
           </Notice>
         </div>
       )}
+
+      <PageGuide page="project" />
 
       <nav className={s.tabs} aria-label={t('project.sections')}>
         {TABS.map((k) => (

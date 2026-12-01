@@ -127,7 +127,7 @@ WASCAL-tracker/
     │   ├── mywork/              My Work
     │   ├── deadlines/           ★ The deadline ALARM: red/orange banner, daily pop-up, tab title,
     │   │                          desktop alert (pressure.ts decides how loud; DeadlineAlarm.tsx shows it)
-    │   ├── tour/                The quick welcome tour shown the first time someone opens the app
+    │   ├── tour/                The quick welcome tour (first open) + the "How this page works" guides
     │   ├── portfolio/           Overview (leadership dashboard)
     │   ├── projects/            Projects list, project page, Gantt, tabs/, new/ (wizard + templates),
     │   │                          planner/ (Board, Grid, Schedule, Charts: the Planner-style views),
@@ -350,6 +350,19 @@ The first time someone opens the app (web or desktop), a **quick 4–5 step tour
 - To see it again: click your name → **Take the tour**, or **Settings → Quick tour**.
 - The daily deadline pop-up waits until the tour is closed, so they don't stack.
 - The parts it lights up are marked `data-tour="menu" | "post-update" | "bell"` in `AppShell.tsx`. Wording: `tour` in the translation files.
+
+### "How this page works" guides: `src/features/tour/PageGuide.tsx`
+The welcome tour is the quick first look; these guides explain **how to actually use** the important pages. Each is a short numbered card under the page title, open the first time someone visits that page. **Got it** folds it into a small "How this page works" button that opens it again.
+
+| Page | What the guide explains |
+|---|---|
+| **My work** | What's listed, the Overdue / This week / Next 30 days counters, opening an item (status, due-date change), posting updates |
+| **Overview** (leadership) | What green / amber / red / grey health means, the deadline radar, the health board, the filters |
+| **Projects** | Finding projects, what you can open (full / limited / confidential). Leadership get "how to add a project"; others are told to ask leadership |
+| **A project's page** | **How a project runs**: set up → plan the work (Board/Grid/Schedule/Charts) → deliver (owners mark done; funder reports Submitted → Done) → keep everyone informed (updates, progress %) → pause or finish (with a reason) → what the other tabs are for |
+| **Reports** | The two report types, printing / PDF / spreadsheet, and that they're built from live data |
+
+To change the wording, edit `guide.<page>` in `src/i18n/en.json` and `fr.json` (a title plus a list of `{ "h": heading, "p": text }` points). Add `<PageGuide page="…" />` under any page's `PageHeader` to give it a guide.
 
 "Read" state is stored in the database (`alert_reads`), so it follows you between laptop and phone.
 
