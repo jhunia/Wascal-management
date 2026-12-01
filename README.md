@@ -551,8 +551,10 @@ Result in `release/` (not saved in git):
 **How it works:** Node's built-in "single executable" feature puts the whole server (bundled into one file by esbuild) inside a copy of `node.exe`, using the small `postject` tool. No Electron, no installer. When someone double-clicks it (`server/src/desktop.ts`):
 1. It keeps its data in `%LOCALAPPDATA%\WASCAL-Tracker\` and loads the **demo data on the first run** (delete that folder to start fresh).
 2. It starts the server on `http://127.0.0.1:5199` (any free port if that's busy). Nothing is reachable from other computers.
-3. It opens the app in **its own window** using Microsoft Edge's app mode (no address bar or tabs), falling back to the default browser. Closing the window stops it.
-4. A small black window shows that the engine is running.
+3. It opens the app in **its own window** using Microsoft Edge's app mode (no address bar or tabs), falling back to the default browser.
+4. The engine runs **silently in the background**: there is no black console window (the build marks the .exe as a windowed program), so it can't be stopped by accident while the app is open.
+5. While the window is open, the page checks in every 30 seconds (`src/lib/desktop.ts`). After the window closes and 3 quiet minutes pass, the engine stops by itself. Opening the .exe again while it runs just opens another window.
+6. What the engine did is written to `%LOCALAPPDATA%\WASCAL-Tracker\WASCAL-Tracker.log`; if it can't start, a message box says why.
 
 **Good to know**
 - The first time, Windows SmartScreen says *"Windows protected your PC"* → **More info → Run anyway**, because the .exe isn't signed with a WASCAL code-signing certificate. For wider use, sign it (WASCAL IT can provide a certificate) or host the web version instead.

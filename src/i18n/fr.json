@@ -61,7 +61,8 @@
       "format": "Cette adresse e-mail ne semble pas valide.",
       "inactive": "Ce compte a été désactivé. Contactez l’informatique.",
       "offline": "Impossible de joindre le serveur. Est-il démarré ?",
-      "generic": "La connexion a échoué. Veuillez réessayer."
+      "generic": "La connexion a échoué. Veuillez réessayer.",
+      "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré)."
     }
   },
   "due": {
@@ -438,7 +439,8 @@
     "offline": "Impossible de joindre le serveur. Vérifiez votre connexion.",
     "notSelf": "Vous ne pouvez pas changer votre propre rôle.",
     "invalidRole": "Rôle inconnu.",
-    "badRequest": "Un élément du formulaire n’est pas valide."
+    "badRequest": "Un élément du formulaire n’est pas valide.",
+    "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré)."
   },
   "newProject": {
     "title": "Nouveau projet",

@@ -12,6 +12,9 @@ import '@fontsource-variable/fraunces'; // page and card titles (warm serif)
 import './styles/tokens.css';
 import './styles/global.css';
 import './i18n';
+import { keepDesktopEngineAlive } from './lib/desktop';
+
+keepDesktopEngineAlive(); // desktop app only: keeps its engine running while this window is open
 
 import { App } from './App';
 

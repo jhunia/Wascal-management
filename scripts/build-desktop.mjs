@@ -14,7 +14,7 @@
    Needs Windows (the .exe is a Windows program) and Node 22+.
    ========================================================================== */
 import { execFileSync, execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -66,13 +66,32 @@ execFileSync(process.execPath, ['--experimental-sea-config', seaConfig], { cwd: 
 
 // 4. The .exe
 step(4, 'Creating "WASCAL Tracker.exe"…');
-rmSync(release, { recursive: true, force: true });
+// Empty the old app folder (not the folder itself: File Explorer may be showing it).
 mkdirSync(appDir, { recursive: true });
+for (const p of [...readdirSync(appDir).map((f) => join(appDir, f)), join(release, 'WASCAL-Tracker.zip')]) {
+  try {
+    rmSync(p, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  } catch {
+    console.error(`\nCould not replace ${p}.\nClose WASCAL Tracker if it's open, and any program using that file, then run this again.`);
+    process.exit(1);
+  }
+}
 cpSync(process.execPath, exe);
 execSync(
   `npx postject "${exe}" NODE_SEA_BLOB "${join(out, 'sea-prep.blob')}" --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`,
   { cwd: root, stdio: 'inherit' },
 );
+
+// 4b. Make it a windowed program: no black console window that could be closed
+//     by mistake (that would stop the engine while the app window stays open).
+//     Windows reads this from the "Subsystem" field of the .exe header: 3 = console, 2 = windowed.
+{
+  const buf = readFileSync(exe);
+  const pe = buf.readUInt32LE(0x3c); // where the PE header starts
+  if (buf.toString('latin1', pe, pe + 4) !== 'PE\0\0') throw new Error('Not a Windows .exe');
+  buf.writeUInt16LE(2, pe + 24 + 68); // optional header starts 24 bytes in; Subsystem is at +68
+  writeFileSync(exe, buf);
+}
 
 // 5. Pages, schema, note
 step(5, 'Adding the pages, the database schema and a "How to use" note…');
@@ -89,8 +108,7 @@ writeFileSync(
     '   Click "More info", then "Run anyway". (The app is not yet signed',
     '   with a company certificate; this is normal for a test version.)',
     '',
-    '2. The tracker opens in its own window. A small black window also',
-    '   opens: that is the app\'s engine. Leave it open.',
+    '2. The tracker opens in its own window after a few seconds.',
     '',
     '3. Sign in by clicking one of the demo people, for example:',
     '     Prof. Ibrahim Sawadogo  (Executive)',
@@ -99,7 +117,8 @@ writeFileSync(
     '     Esi Boateng             (team member)',
     '   Each person sees and can do different things.',
     '',
-    '4. Close the tracker window when you are done; the engine stops too.',
+    '4. Close the tracker window when you are done. The engine that runs',
+    '   in the background stops by itself a few minutes later.',
     '',
     'Good to know',
     '- No internet is needed. Everything stays on this computer, in',
@@ -107,6 +126,8 @@ writeFileSync(
     '- All people, projects and numbers are invented demo data.',
     '- Settings > "Reset demo data" puts everything back to the start.',
     '- Needs Windows 10 or 11 with Microsoft Edge (installed on all of them).',
+    '- If something goes wrong, the file WASCAL-Tracker.log in that folder',
+    '  says what happened.',
     '',
   ].join('\r\n'),
 );

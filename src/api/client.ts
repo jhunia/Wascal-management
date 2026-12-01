@@ -7,6 +7,8 @@
    The server address: in development Vite forwards /api to the server
    (vite.config.ts → server.proxy). In production set VITE_API_URL.
    ========================================================================== */
+import { isDesktop } from '@/lib/desktop';
+
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
 const TOKEN_KEY = 'wascal-tracker:token';
 
@@ -52,7 +54,8 @@ export async function http<T>(path: string, init: { method?: string; body?: unkn
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'offline');
+    // desktop app: the engine stopped (different advice than for the web version)
+    throw new ApiError(0, isDesktop ? 'offlineDesktop' : 'offline');
   }
   if (res.status === 401) {
     onUnauthorized();

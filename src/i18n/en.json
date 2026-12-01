@@ -61,7 +61,8 @@
       "format": "That doesn't look like an email address.",
       "inactive": "This account has been deactivated. Contact ICT.",
       "offline": "Can't reach the server. Is it running?",
-      "generic": "Sign-in failed. Please try again."
+      "generic": "Sign-in failed. Please try again.",
+      "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved)."
     }
   },
   "due": {
@@ -438,7 +439,8 @@
     "offline": "Can't reach the server. Check your connection.",
     "notSelf": "You can't change your own role.",
     "invalidRole": "Unknown role.",
-    "badRequest": "Something in the form isn't valid."
+    "badRequest": "Something in the form isn't valid.",
+    "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved)."
   },
   "newProject": {
     "title": "New project",

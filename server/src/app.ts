@@ -34,8 +34,10 @@ const TYPES: Record<string, string> = {
  * serves the pages: any address that isn't /api/… and isn't a file gets
  * index.html, so links like /projects/p-pv2h/board work.
  */
-export async function buildApp(opts: { staticDir?: string } = {}): Promise<FastifyInstance> {
+export async function buildApp(opts: { staticDir?: string; onRequest?: () => void } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'warn' } });
+  // desktop app: note every request so it knows the window is still open
+  if (opts.onRequest) app.addHook('onRequest', async () => opts.onRequest?.());
 
   // Turn our HttpErrors into { error: "code" } with the right status; anything else is a 500.
   app.setErrorHandler((err, _req, reply) => {

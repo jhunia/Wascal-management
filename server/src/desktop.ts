@@ -4,35 +4,63 @@
    when someone double-clicks the .exe:
 
      1. Keeps its data in  %LOCALAPPDATA%\WASCAL-Tracker\
-          tracker.db    the database (demo data is loaded on the first run)
-          secret.txt    the key that signs sign-in tokens (made on first run)
-          window\       the app window's own browser profile
-     2. Starts the server (API + the built pages) on http://127.0.0.1:5199
-        (or any free port if 5199 is busy)
+          tracker.db           the database (demo data is loaded on the first run)
+          secret.txt           the key that signs sign-in tokens (made on first run)
+          WASCAL-Tracker.log   what the engine did (read this if something goes wrong)
+          window\              the app window's own browser profile
+     2. Starts the "engine" (the server: API + the built pages) on
+        http://127.0.0.1:5199, or any free port if 5199 is busy.
+        It runs SILENTLY: there is no black console window to close by mistake
+        (the build marks the .exe as a windowed program).
      3. Opens the app in its OWN window using Microsoft Edge's "app mode"
         (no address bar, no tabs: it looks like a normal program).
-        Edge comes with every Windows 10/11 PC. If it's missing, the
-        default browser opens instead.
-     4. Closing the app window stops the server. Opening the .exe again
-        while it's running just opens another window.
+        Edge comes with every Windows 10/11 PC; otherwise the default browser opens.
+     4. Stays alive while the window is open: the page says "I'm here" every
+        30 seconds (src/lib/desktop.ts). After the window is closed and nothing
+        has been heard for 3 minutes, the engine stops by itself.
+        Opening the .exe again while it's running just opens another window.
 
    The files next to the .exe:  resources\app\ (built pages), resources\schema.sql
    ========================================================================== */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const PREFERRED_PORT = 5199;
+/** Stop this long after the window closed AND the page stopped checking in. */
+const IDLE_STOP_MS = 3 * 60 * 1000;
 const resources = process.env.WASCAL_RESOURCES ?? join(dirname(process.execPath), 'resources');
 const dataDir = join(process.env.LOCALAPPDATA ?? homedir(), 'WASCAL-Tracker');
+const logFile = join(dataDir, 'WASCAL-Tracker.log');
 
+/** Writes to the log file (and the console when there is one). */
 function say(line = '') {
-  console.log(line);
+  try {
+    console.log(line);
+  } catch {
+    /* no console */
+  }
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    appendFileSync(logFile, `${new Date().toISOString()}  ${line}\r\n`);
+  } catch {
+    /* ignore */
+  }
 }
 
-// Keep the black window readable: hide Node's "SQLite is experimental" notice.
+/** A Windows message box (the engine has no window of its own to show errors in). */
+function messageBox(text: string) {
+  const safe = text.replace(/'/g, "''");
+  spawn(
+    'powershell',
+    ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', `Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show('${safe}', 'WASCAL Tracker') | Out-Null`],
+    { stdio: 'ignore', windowsHide: true, detached: true },
+  ).unref();
+}
+
+// Hide Node's "SQLite is experimental" notice.
 const emitWarning = process.emitWarning.bind(process);
 process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
   const type = typeof rest[0] === 'string' ? rest[0] : (rest[0] as { type?: string } | undefined)?.type;
@@ -50,7 +78,7 @@ async function alreadyRunning(port: number): Promise<boolean> {
   }
 }
 
-/** Opens the app in its own Edge window; calls onClose when that window is closed. */
+/** Opens the app in its own Edge window; calls onClose when that window's process ends. */
 function openWindow(url: string, onClose?: () => void) {
   const candidates = [
     join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
@@ -64,15 +92,16 @@ function openWindow(url: string, onClose?: () => void) {
       { stdio: 'ignore' },
     );
     child.on('exit', () => onClose?.());
+    child.on('error', (e) => say(`  Could not open Edge: ${e.message}`));
     return;
   }
-  // No Edge: use the default browser (the server then keeps running until this window is closed)
+  // No Edge: use the default browser
   spawn('cmd', ['/c', 'start', '""', url], { stdio: 'ignore', windowsHide: true });
+  onClose?.(); // we can't watch that window; the idle timer decides when to stop
 }
 
 async function main() {
-  say('  WASCAL Project Tracker');
-  say('  ======================');
+  say('WASCAL Project Tracker: starting');
 
   // Already open? Just show another window.
   if (await alreadyRunning(PREFERRED_PORT)) {
@@ -104,7 +133,9 @@ async function main() {
     seed();
   }
 
-  const app = await buildApp({ staticDir: join(resources, 'app') });
+  // Every request (including the page's 30-second "I'm here") keeps the engine alive.
+  let lastSeen = Date.now();
+  const app = await buildApp({ staticDir: join(resources, 'app'), onRequest: () => (lastSeen = Date.now()) });
   let port = PREFERRED_PORT;
   try {
     await app.listen({ port, host: '127.0.0.1' });
@@ -114,23 +145,30 @@ async function main() {
     port = typeof addr === 'object' && addr ? addr.port : port;
   }
   const url = `http://127.0.0.1:${port}/`;
-
-  say(`  Running at ${url}`);
-  say(`  Data folder: ${dataDir}`);
-  say('');
-  say('  Keep this window open while you use the app.');
-  say('  Closing the app window stops it.');
+  say(`  Running at ${url}  (data: ${dataDir})`);
 
   // WASCAL_NO_WINDOW=1: start the server only (used to test the build automatically)
   if (process.env.WASCAL_NO_WINDOW) return;
-  openWindow(url, async () => {
-    await app.close();
-    process.exit(0);
+
+  let windowGone = false;
+  openWindow(url, () => {
+    windowGone = true;
+    say('  App window process ended; stopping once the page has been quiet for 3 minutes.');
   });
+  setInterval(async () => {
+    if (windowGone && Date.now() - lastSeen > IDLE_STOP_MS) {
+      say('  No window open: stopping.');
+      await app.close();
+      process.exit(0);
+    }
+  }, 30_000);
 }
 
+process.on('uncaughtException', (err) => say(`  Unexpected error: ${err.stack ?? err.message}`));
+process.on('unhandledRejection', (err) => say(`  Unexpected error: ${String((err as Error)?.stack ?? err)}`));
+
 main().catch((err) => {
-  console.error('\n  The app could not start:\n ', err?.message ?? err);
-  console.error('\n  Press Ctrl+C to close this window.');
-  setInterval(() => {}, 1 << 30); // keep the window open so the message can be read
+  say(`  The app could not start: ${err?.stack ?? err?.message ?? err}`);
+  messageBox(`WASCAL Tracker could not start.\n\n${err?.message ?? err}\n\nDetails are in:\n${logFile}`);
+  setTimeout(() => process.exit(1), 3000);
 });
