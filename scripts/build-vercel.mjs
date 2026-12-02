@@ -45,7 +45,8 @@ await build({
   target: 'node22',
   logLevel: 'error',
   // Only used on a laptop (local SQLite / local test files), never on Vercel.
-  external: ['node:sqlite', '@libsql/client', 'bufferutil', 'utf-8-validate'],
+  // (Careful: listing a package here also leaves out everything under it, e.g. "x" drops "x/web".)
+  external: ['node:sqlite', 'bufferutil', 'utf-8-validate'],
   define: {
     'import.meta.url': '"file:///var/task/index.cjs"',
     __SCHEMA_SQL__: JSON.stringify(readFileSync(join(root, 'server', 'db', 'schema.sql'), 'utf8')),

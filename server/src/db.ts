@@ -95,7 +95,9 @@ async function localDriver(): Promise<Driver> {
 /** CLOUD: Turso over HTTPS (works in serverless functions like Vercel's). */
 async function cloudDriver(url: string): Promise<Driver> {
   // "file:…" = a local Turso-style file, only for testing this code path on a laptop.
-  const { createClient } = url.startsWith('file:') ? await import('@libsql/client') : await import('@libsql/client/web');
+  // (The name is in a variable so the hosted build doesn't pack the laptop-only version.)
+  const laptopClient = '@libsql/client';
+  const { createClient }: typeof import('@libsql/client') = url.startsWith('file:') ? await import(laptopClient) : await import('@libsql/client/web');
   const client: Client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
   // Set up the tables (all "IF NOT EXISTS": safe to repeat on every start).
   await client.executeMultiple(schemaText());

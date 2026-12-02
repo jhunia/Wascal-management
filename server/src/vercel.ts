@@ -60,8 +60,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     a.server.emit('request', req, res);
   } catch (e) {
     console.error(e);
+    // A short reason (never the token) so problems can be found from the browser.
+    const err = e as { code?: string; message?: string };
     res.statusCode = 503;
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ error: 'databaseUnavailable' }));
+    res.end(JSON.stringify({ error: 'databaseUnavailable', reason: err.code ?? String(err.message ?? e).slice(0, 160) }));
   }
 }
