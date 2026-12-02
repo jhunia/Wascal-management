@@ -3,6 +3,8 @@
    Development: type any @wascal.org address (the server checks it). The
    "Demo personas" list (from the server, dev only) lets you try the app as
    different roles. Remove that block when Microsoft sign-in is wired up.
+   Hosted demo: the server may ask for a shared ACCESS CODE first (set as
+   DEMO_ACCESS_CODE on the server). It's remembered on this computer.
    The left panel describes the app in general terms only: no project names
    or deadlines are shown before someone has signed in.
    ========================================================================== */
@@ -12,10 +14,12 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, BellRinging, DeviceMobile, LockKey, MicrosoftOutlookLogo, SealCheck } from '@phosphor-icons/react';
 import type { Person } from '@/types/domain';
 import { useAuth, ALLOWED_DOMAIN } from '@/auth/AuthContext';
-import { getDemoUsers } from '@/api/endpoints';
+import { getAuthOptions, getDemoUsers } from '@/api/endpoints';
 import { Avatar, Button, Field, TextInput } from '@/ui';
 import { usePrefs } from '@/settings/PrefsContext';
 import s from './SignInPage.module.css';
+
+const CODE_KEY = 'wascal-tracker:access-code';
 
 export function SignInPage() {
   const { t } = useTranslation();
@@ -27,8 +31,18 @@ export function SignInPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [demo, setDemo] = useState<Person[]>([]);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState(() => {
+    try {
+      return localStorage.getItem(CODE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [codeError, setCodeError] = useState<string | null>(null);
   useEffect(() => {
     getDemoUsers().then(setDemo).catch(() => setDemo([]));
+    getAuthOptions().then((o) => setNeedsCode(o.needsCode)).catch(() => setNeedsCode(false));
   }, []);
   const from = (location.state as { from?: string } | null)?.from ?? '/my-work';
 
@@ -36,10 +50,18 @@ export function SignInPage() {
 
   const go = async (address: string) => {
     setBusy(true);
-    const res = await signIn(address);
+    const res = await signIn(address, needsCode ? code : undefined);
     setBusy(false);
-    if (!res.ok) setError(t(`auth.err.${res.reason}`, { defaultValue: t('errors.generic') }));
-    else navigate(from, { replace: true });
+    if (!res.ok && res.reason === 'accessCode') setCodeError(t('auth.err.accessCode'));
+    else if (!res.ok) setError(t(`auth.err.${res.reason}`, { defaultValue: t('errors.generic') }));
+    else {
+      try {
+        if (needsCode) localStorage.setItem(CODE_KEY, code.trim());
+      } catch {
+        /* ignore */
+      }
+      navigate(from, { replace: true });
+    }
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -81,6 +103,20 @@ export function SignInPage() {
           <img className={s.logo} src="/wascal-logo.png" alt="WASCAL: West African Science Service Centre on Climate Change and Adapted Land Use" width={420} height={255} />
           <h2 className={s.formTitle}>{t('auth.title')}</h2>
           <p className="muted">{t('auth.hint', { domain: ALLOWED_DOMAIN })}</p>
+
+          {needsCode && (
+            <Field label={t('auth.code')} hint={t('auth.codeHint')} error={codeError}>
+              <TextInput
+                type="password"
+                autoComplete="off"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setCodeError(null);
+                }}
+              />
+            </Field>
+          )}
 
           <Field label={t('auth.email')} error={error}>
             <TextInput

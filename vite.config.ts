@@ -10,6 +10,8 @@ export default defineConfig({
     // Makes the app installable on phones/laptops ("Add to Home Screen") and cache-able offline.
     VitePWA({
       registerType: 'autoUpdate',
+      // never answer /api/… addresses with the cached app page
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
       includeAssets: ['favicon.png', 'wascal-logo.png'],
       manifest: {
         name: 'WASCAL Project Tracker',

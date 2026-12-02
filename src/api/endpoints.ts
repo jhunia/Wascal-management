@@ -11,7 +11,9 @@ import { http } from './client';
 export * from './lifecycle';
 
 // ---- sign-in ------------------------------------------------------------
-export const devLogin = (email: string) => http<{ token: string; userId: string }>('/auth/dev-login', { method: 'POST', body: { email } });
+export const devLogin = (email: string, code?: string) => http<{ token: string; userId: string }>('/auth/dev-login', { method: 'POST', body: { email, code } });
+/** Does sign-in need the demo access code (hosted demo)? */
+export const getAuthOptions = () => http<{ demo: boolean; needsCode: boolean }>('/auth/options');
 export const getDemoUsers = () => http<Person[]>('/auth/demo-users');
 export const getMe = () => http<Me>('/me');
 

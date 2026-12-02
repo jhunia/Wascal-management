@@ -21,7 +21,7 @@ import { daysUntil, toISO, today } from '../../src/lib/day';
 
 export async function alertsFor(me: Viewer): Promise<Alert[]> {
   const projects = (await visibleProjects(me)).filter((p) => p.access === 'full');
-  const reads = new Set(all<{ alertId: string }>('SELECT alertId FROM alert_reads WHERE userId = ?', me.id).map((r) => r.alertId));
+  const reads = new Set((await all<{ alertId: string }>('SELECT alertId FROM alert_reads WHERE userId = ?', me.id)).map((r) => r.alertId));
   const now = toISO(today());
   const alerts: Alert[] = [];
   const push = (a: Omit<Alert, 'read'>) => alerts.push({ ...a, read: reads.has(a.id) });
@@ -48,7 +48,7 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
       }
     }
 
-    const last = one<{ date: string }>('SELECT date FROM updates WHERE projectId = ? ORDER BY date DESC LIMIT 1', p.id);
+    const last = await one<{ date: string }>('SELECT date FROM updates WHERE projectId = ? ORDER BY date DESC LIMIT 1', p.id);
     if ((!last || daysUntil(last.date) < -30) && (onTeam || overseer)) {
       push({ id: `st-${p.id}`, kind: 'stale', projectId: p.id, title: p.code, detail: last?.date ?? '', createdAt: now });
     }
@@ -60,7 +60,7 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
   // Things that happened TO me recently (from the activity log)
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
   const visible = new Map(projects.map((p) => [p.id, p]));
-  const events = all<{ id: string; projectId: string; itemId: string | null; at: string; action: string; detail: string | null }>(
+  const events = await all<{ id: string; projectId: string; itemId: string | null; at: string; action: string; detail: string | null }>(
     `SELECT * FROM activity WHERE targetId = ? AND at >= ? AND actorId <> ?
        AND action IN ('item_reassigned', 'item_extended', 'member_removed')
      ORDER BY at DESC`,

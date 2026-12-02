@@ -1,18 +1,21 @@
 /* ==========================================================================
    SEED: wipes the database and loads the demo data (people, programmes,
-   funders, 11 projects, updates, one pending project request).
+   funders, 11 projects, updates). All the writes go in ONE batch, so it is
+   quick even on the cloud database.
    Run with:  npm run db:reset    (or Settings → Prototype tools → Reset)
    Deadlines are relative to the day you run it, so the demo always has
    overdue, this-week and upcoming items.
    ========================================================================== */
-import { run, tx } from '../src/db';
+import { batch } from '../src/db';
 import { people } from './seed/people';
 import { funders, programmes } from './seed/reference';
 import { buildProjects } from './seed/projects';
 import { seedUpdates } from './seed/updates';
 
-export function seed(): void {
-  tx(() => {
+export async function seed(): Promise<void> {
+  const writes: [string, ...unknown[]][] = [];
+  const run = (sql: string, ...params: unknown[]) => void writes.push([sql, ...params]);
+  {
     // Order matters: children before parents.
     for (const table of [
       'alert_reads', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
@@ -64,11 +67,17 @@ export function seed(): void {
         u.id, u.projectId, u.authorId, u.date, u.summary, u.blockers, u.nextSteps, u.deliverableId, u.newProgress,
       );
     }
-  });
+  }
+  await batch(writes); // all or nothing
 }
 
 // Run directly (npm run db:reset) → seed and exit.
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('server/db/seed.ts')) {
-  seed();
-  console.log('✓ Database seeded with demo data');
+  seed().then(
+    () => console.log('✓ Database seeded with demo data'),
+    (e) => {
+      console.error(e);
+      process.exit(1);
+    },
+  );
 }

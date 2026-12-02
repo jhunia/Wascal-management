@@ -132,10 +132,10 @@ async function main() {
   const { seed } = await import('../db/seed');
   const { buildApp } = await import('./app');
 
-  const users = one<{ n: number }>('SELECT COUNT(*) AS n FROM users');
+  const users = await one<{ n: number }>('SELECT COUNT(*) AS n FROM users');
   if (!users?.n) {
     say('  First run: loading the demo data...');
-    seed();
+    await seed();
   }
 
   // Every request (including the page's 30-second "I'm here") keeps the engine alive.

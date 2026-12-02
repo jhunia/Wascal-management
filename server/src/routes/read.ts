@@ -17,7 +17,7 @@ export async function readRoutes(app: FastifyInstance) {
   /** Who am I + what may I do in general. */
   app.get('/api/me', async (req) => {
     const v = await identify(req);
-    const u = one<UserRow>('SELECT * FROM users WHERE id = ?', v.id)!;
+    const u = (await one<UserRow>('SELECT * FROM users WHERE id = ?', v.id))!;
     const me: Me = { id: u.id, name: u.name, email: u.email, title: u.title, unit: u.unit, role: u.role as Role, country: u.country as Me['country'], can: userPermissions(v) };
     return me;
   });
@@ -25,18 +25,18 @@ export async function readRoutes(app: FastifyInstance) {
   /** Staff directory (names and titles are visible to all staff). */
   app.get('/api/people', async (req) => {
     await identify(req);
-    return all<UserRow>('SELECT * FROM users ORDER BY name').map((u) => ({ ...u, active: !!u.active }));
+    return (await all<UserRow>('SELECT * FROM users ORDER BY name')).map((u) => ({ ...u, active: !!u.active }));
   });
 
   app.get('/api/funders', async (req) => {
     await identify(req);
-    return all('SELECT * FROM funders ORDER BY short');
+    return await all('SELECT * FROM funders ORDER BY short');
   });
 
   app.get('/api/programmes', async (req) => {
     await identify(req);
-    const heads = all<{ programmeId: string; userId: string }>('SELECT * FROM programme_heads');
-    return all<{ id: string; name: string; short: string; kind: string }>('SELECT * FROM programmes').map((p) => ({
+    const heads = await all<{ programmeId: string; userId: string }>('SELECT * FROM programme_heads');
+    return (await all<{ id: string; name: string; short: string; kind: string }>('SELECT * FROM programmes')).map((p) => ({
       ...p,
       headIds: heads.filter((h) => h.programmeId === p.id).map((h) => h.userId),
     }));
@@ -74,7 +74,7 @@ export async function readRoutes(app: FastifyInstance) {
     const v = await identify(req);
     const allowed = (await visibleProjects(v)).filter((p) => p.access === 'full').map((p) => p.id);
     const ids = req.query.projectId ? allowed.filter((id) => id === req.query.projectId) : allowed;
-    const rows = all<Record<string, string | number | null>>(
+    const rows = await all<Record<string, string | number | null>>(
       `SELECT * FROM updates WHERE projectId IN (${marks(ids.length)}) ORDER BY date DESC, id DESC`,
       ...ids,
     );
@@ -91,7 +91,7 @@ export async function readRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>('/api/projects/:id/activity', async (req) => {
     const v = await identify(req);
     await projectFor(v, req.params.id, 'full');
-    return all<ActivityEntry & { targetId?: string | null }>('SELECT * FROM activity WHERE projectId = ? ORDER BY at DESC', req.params.id).map(
+    return (await all<ActivityEntry & { targetId?: string | null }>('SELECT * FROM activity WHERE projectId = ? ORDER BY at DESC', req.params.id)).map(
       ({ targetId: _t, ...a }) => ({ ...a, itemId: a.itemId ?? undefined, detail: a.detail ?? undefined }),
     );
   });
@@ -101,7 +101,7 @@ export async function readRoutes(app: FastifyInstance) {
   app.post<{ Body: { ids: string[] } }>('/api/alerts/read', async (req) => {
     const v = await identify(req);
     for (const id of (req.body?.ids ?? []).slice(0, 500)) {
-      run('INSERT OR IGNORE INTO alert_reads (userId, alertId) VALUES (?, ?)', v.id, String(id));
+      await run('INSERT OR IGNORE INTO alert_reads (userId, alertId) VALUES (?, ?)', v.id, String(id));
     }
     return { ok: true };
   });

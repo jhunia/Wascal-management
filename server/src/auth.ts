@@ -33,7 +33,7 @@ export async function devLogin(rawEmail: string) {
   const email = rawEmail.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'format');
   if (!email.endsWith(ALLOWED_DOMAIN)) throw new HttpError(403, 'domain');
-  let user = one<UserRow>('SELECT * FROM users WHERE email = ?', email);
+  let user = await one<UserRow>('SELECT * FROM users WHERE email = ?', email);
   if (!user) {
     const name = email
       .split('@')[0]
@@ -42,8 +42,8 @@ export async function devLogin(rawEmail: string) {
       .map((w) => w[0].toUpperCase() + w.slice(1))
       .join(' ');
     const id = `u-${Date.now().toString(36)}`;
-    run("INSERT INTO users (id, email, name, role) VALUES (?, ?, ?, 'staff')", id, email, name || email);
-    user = one<UserRow>('SELECT * FROM users WHERE id = ?', id)!;
+    await run("INSERT INTO users (id, email, name, role) VALUES (?, ?, ?, 'staff')", id, email, name || email);
+    user = (await one<UserRow>('SELECT * FROM users WHERE id = ?', id))!;
   }
   if (!user.active) throw new HttpError(403, 'inactive');
   return { token: await issueToken(user.id), user };
@@ -60,8 +60,8 @@ export async function identify(req: FastifyRequest): Promise<Viewer> {
   } catch {
     throw new HttpError(401, 'unauthenticated');
   }
-  const user = one<UserRow>('SELECT * FROM users WHERE id = ?', sub ?? '');
+  const user = await one<UserRow>('SELECT * FROM users WHERE id = ?', sub ?? '');
   if (!user || !user.active) throw new HttpError(401, 'unauthenticated');
-  const headOf = all<{ programmeId: string }>('SELECT programmeId FROM programme_heads WHERE userId = ?', user.id).map((h) => h.programmeId);
+  const headOf = (await all<{ programmeId: string }>('SELECT programmeId FROM programme_heads WHERE userId = ?', user.id)).map((h) => h.programmeId);
   return { id: user.id, role: user.role as Role, headOf };
 }

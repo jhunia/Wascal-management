@@ -13,11 +13,13 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p server",
     "start:api": "tsx --env-file=.env --disable-warning=ExperimentalWarning server/src/index.ts",
-    "build:desktop": "node scripts/build-desktop.mjs"
+    "build:desktop": "node scripts/build-desktop.mjs",
+    "build:vercel": "node scripts/build-vercel.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/inter": "^5.1.0",
+    "@libsql/client": "^0.15.15",
     "@phosphor-icons/react": "^2.1.7",
     "@tanstack/react-query": "^5.62.7",
     "date-fns": "^4.1.0",

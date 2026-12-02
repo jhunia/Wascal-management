@@ -22,7 +22,7 @@ interface AuthState {
   user: Me | null;
   /** true while we check a saved sign-in at start-up */
   checking: boolean;
-  signIn: (email: string) => Promise<{ ok: true } | { ok: false; reason: string }>;
+  signIn: (email: string, accessCode?: string) => Promise<{ ok: true } | { ok: false; reason: string }>;
   signOut: () => void;
   refresh: () => Promise<void>;
 }
@@ -54,13 +54,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (getToken()) refresh().finally(() => setChecking(false));
   }, [refresh, signOut]);
 
-  const signIn: AuthState['signIn'] = async (raw) => {
+  const signIn: AuthState['signIn'] = async (raw, code) => {
     const email = raw.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, reason: 'format' };
     if (!email.endsWith(ALLOWED_DOMAIN)) return { ok: false, reason: 'domain' };
     try {
       qc.clear();
-      const { token } = await devLogin(email);
+      const { token } = await devLogin(email, code);
       setToken(token);
       setUser(await getMe());
       return { ok: true };

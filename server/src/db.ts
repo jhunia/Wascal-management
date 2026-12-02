@@ -1,51 +1,160 @@
 /* ==========================================================================
-   DATABASE ACCESS: one SQLite database (built into Node, no install), plus
-   four small helpers used everywhere:
-       all<T>(sql, ...params)   → rows
-       one<T>(sql, ...params)   → first row or undefined
-       run(sql, ...params)      → insert / update / delete
-       tx(() => { … })          → several changes that succeed or fail together
+   DATABASE ACCESS: one SQLite database, in one of two places:
+
+     • LOCAL  (npm run dev, the desktop app): a file on this computer, using
+       the SQLite built into Node. Nothing to install.
+     • CLOUD  (the hosted app on Vercel): a Turso database, which is SQLite in
+       the cloud. Used when TURSO_DATABASE_URL is set (plus TURSO_AUTH_TOKEN).
+       Same tables, same SQL: nothing else in the server knows the difference.
+
+   Helpers used everywhere (always `await` them):
+       await all<T>(sql, ...params)    → rows
+       await one<T>(sql, ...params)    → first row or undefined
+       await run(sql, ...params)       → insert / update / delete
+       await tx(async () => { … })     → several changes that succeed or fail together
+       await batch([[sql, ...params]]) → many writes in one go (loading demo data)
    Always pass values as parameters (?) — never paste them into the SQL text.
-   The tables are described in server/db/schema.sql (created on start-up).
-   To move to PostgreSQL later, replace this file with a `pg` pool exposing
-   the same four helpers (SQL text needs ? → $1 placeholders).
+   The tables are described in server/db/schema.sql (set up on first use).
    ========================================================================== */
-import { DatabaseSync } from 'node:sqlite';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-
-// Where things are. The desktop app passes full paths (DATABASE_PATH, SCHEMA_PATH);
-// in development they're found next to this file (server/db/).
-const here = () => dirname(fileURLToPath(import.meta.url));
-const file = process.env.DATABASE_PATH ?? resolve(here(), '..', 'db', process.env.DATABASE_FILE ?? 'dev.db');
-const schema = process.env.SCHEMA_PATH ?? resolve(here(), '..', 'db', 'schema.sql');
-
-export const db = new DatabaseSync(file);
-db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
-db.exec(readFileSync(schema, 'utf8'));
+import type { DatabaseSync } from 'node:sqlite';
+import type { Client, InStatement, Transaction } from '@libsql/client';
 
 type Param = string | number | bigint | null | Uint8Array;
+type Row = Record<string, unknown>;
 /** undefined → NULL, true/false → 1/0 (SQLite has no booleans). */
 const clean = (params: unknown[]): Param[] =>
   params.map((v) => (v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : (v as Param)));
 
-export const all = <T = Record<string, unknown>>(sql: string, ...params: unknown[]): T[] =>
-  db.prepare(sql).all(...clean(params)) as T[];
-export const one = <T = Record<string, unknown>>(sql: string, ...params: unknown[]): T | undefined =>
-  db.prepare(sql).get(...clean(params)) as T | undefined;
-export const run = (sql: string, ...params: unknown[]) => db.prepare(sql).run(...clean(params));
+/** The hosted build (scripts/build-vercel.mjs) puts schema.sql's text here. */
+declare const __SCHEMA_SQL__: string | undefined;
+/** The tables, from server/db/schema.sql. */
+function schemaText(): string {
+  if (process.env.SCHEMA_PATH) return readFileSync(process.env.SCHEMA_PATH, 'utf8');
+  if (typeof __SCHEMA_SQL__ === 'string') return __SCHEMA_SQL__;
+  return readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '..', 'db', 'schema.sql'), 'utf8');
+}
 
-export function tx<T>(fn: () => T): T {
-  db.exec('BEGIN');
-  try {
-    const r = fn();
-    db.exec('COMMIT');
-    return r;
-  } catch (e) {
-    db.exec('ROLLBACK');
+// ---------------------------------------------------------------------------
+// The two "drivers": both do the same four things.
+// ---------------------------------------------------------------------------
+interface Driver {
+  query(sql: string, params: Param[]): Promise<Row[]>;
+  exec(sql: string, params: Param[]): Promise<void>;
+  tx<T>(fn: () => Promise<T>): Promise<T>;
+  batch(stmts: [string, Param[]][]): Promise<void>;
+}
+
+/** LOCAL: Node's built-in SQLite, one file. */
+async function localDriver(): Promise<Driver> {
+  const { DatabaseSync } = await import('node:sqlite');
+  const file = process.env.DATABASE_PATH ?? resolve(dirname(fileURLToPath(import.meta.url)), '..', 'db', process.env.DATABASE_FILE ?? 'dev.db');
+  const db: DatabaseSync = new DatabaseSync(file);
+  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
+  db.exec(schemaText());
+  // One transaction at a time (they share the single connection).
+  let queue: Promise<unknown> = Promise.resolve();
+  const inTx = new AsyncLocalStorage<boolean>();
+  const atomically = (work: () => void) => {
+    db.exec('BEGIN');
+    try {
+      work();
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
+  };
+  return {
+    query: async (sql, p) => db.prepare(sql).all(...p) as Row[],
+    exec: async (sql, p) => void db.prepare(sql).run(...p),
+    tx<T>(fn: () => Promise<T>) {
+      if (inTx.getStore()) return fn(); // already inside one
+      const go = async () => {
+        db.exec('BEGIN');
+        try {
+          const r = await inTx.run(true, fn);
+          db.exec('COMMIT');
+          return r;
+        } catch (e) {
+          db.exec('ROLLBACK');
+          throw e;
+        }
+      };
+      const result = queue.then(go, go);
+      queue = result.catch(() => undefined);
+      return result;
+    },
+    batch: async (stmts) => atomically(() => stmts.forEach(([sql, p]) => db.prepare(sql).run(...p))),
+  };
+}
+
+/** CLOUD: Turso over HTTPS (works in serverless functions like Vercel's). */
+async function cloudDriver(url: string): Promise<Driver> {
+  // "file:…" = a local Turso-style file, only for testing this code path on a laptop.
+  const { createClient } = url.startsWith('file:') ? await import('@libsql/client') : await import('@libsql/client/web');
+  const client: Client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+  // Set up the tables (all "IF NOT EXISTS": safe to repeat on every start).
+  await client.executeMultiple(schemaText());
+  // Inside tx(), statements go to that transaction instead of the client.
+  const current = new AsyncLocalStorage<Transaction>();
+  const target = () => current.getStore() ?? client;
+  const toRows = (r: { columns: string[]; rows: ArrayLike<unknown>[] }): Row[] =>
+    r.rows.map((row) => Object.fromEntries(r.columns.map((c, i) => [c, row[i]])));
+  return {
+    query: async (sql, p) => toRows(await target().execute({ sql, args: p })),
+    exec: async (sql, p) => void (await target().execute({ sql, args: p })),
+    async tx<T>(fn: () => Promise<T>) {
+      if (current.getStore()) return fn();
+      const t = await client.transaction('write');
+      try {
+        const r = await current.run(t, fn);
+        await t.commit();
+        return r;
+      } catch (e) {
+        await t.rollback().catch(() => undefined);
+        throw e;
+      } finally {
+        t.close();
+      }
+    },
+    async batch(stmts) {
+      await client.batch(stmts.map(([sql, args]): InStatement => ({ sql, args })), 'write');
+    },
+  };
+}
+
+let driver: Promise<Driver> | undefined;
+/** Opens the database the first time it's needed. */
+function ready(): Promise<Driver> {
+  driver ??= (process.env.TURSO_DATABASE_URL ? cloudDriver(process.env.TURSO_DATABASE_URL) : localDriver()).catch((e) => {
+    driver = undefined; // try again on the next request
     throw e;
-  }
+  });
+  return driver;
+}
+
+// ---------------------------------------------------------------------------
+// The helpers
+// ---------------------------------------------------------------------------
+export async function all<T = Row>(sql: string, ...params: unknown[]): Promise<T[]> {
+  return (await (await ready()).query(sql, clean(params))) as T[];
+}
+export async function one<T = Row>(sql: string, ...params: unknown[]): Promise<T | undefined> {
+  return (await all<T>(sql, ...params))[0];
+}
+export async function run(sql: string, ...params: unknown[]): Promise<void> {
+  await (await ready()).exec(sql, clean(params));
+}
+export async function tx<T>(fn: () => Promise<T>): Promise<T> {
+  return (await ready()).tx(fn);
+}
+/** Many writes at once, all-or-nothing (one trip to the cloud). Each entry: [sql, ...params]. */
+export async function batch(stmts: [string, ...unknown[]][]): Promise<void> {
+  await (await ready()).batch(stmts.map(([sql, ...p]) => [sql, clean(p)]));
 }
 
 /** "?, ?, ?" for an IN (…) list. */

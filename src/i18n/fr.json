@@ -62,8 +62,11 @@
       "inactive": "Ce compte a été désactivé. Contactez l’informatique.",
       "offline": "Impossible de joindre le serveur. Est-il démarré ?",
       "generic": "La connexion a échoué. Veuillez réessayer.",
-      "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré)."
-    }
+      "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré).",
+      "accessCode": "Ce code d'accès n'est pas correct. Vérifiez-le et réessayez."
+    },
+    "code": "Code d'accès",
+    "codeHint": "Cette version de test est privée. Demandez le code à la personne qui vous a envoyé le lien."
   },
   "due": {
     "today": "Échéance aujourd’hui",

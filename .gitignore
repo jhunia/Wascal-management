@@ -11,3 +11,4 @@ server/db/*.db-wal
 server/db/*.db-shm
 build
 release
+.vercel

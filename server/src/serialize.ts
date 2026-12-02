@@ -38,24 +38,24 @@ export interface DbProject {
 }
 
 /** Loads projects (all, or one id) with their members, funders, plan, extensions and evidence. */
-export function loadProjects(id?: string): DbProject[] {
+export async function loadProjects(id?: string): Promise<DbProject[]> {
   const where = id ? 'WHERE id = ?' : '';
   const where2 = id ? 'WHERE projectId = ?' : '';
   const args = id ? [id] : [];
-  const projects = all<ProjectRow>(`SELECT * FROM projects ${where} ORDER BY startDate`, ...args);
+  const projects = await all<ProjectRow>(`SELECT * FROM projects ${where} ORDER BY startDate`, ...args);
   if (!projects.length) return [];
-  const members = all<{ projectId: string; userId: string; role: string }>(`SELECT * FROM memberships ${where2}`, ...args);
-  const funders = all<{ projectId: string; funderId: string }>(`SELECT * FROM project_funders ${where2}`, ...args);
-  const wps = all<{ id: string; projectId: string; code: string; title: string; leadId: string; startDate: string; endDate: string }>(
+  const members = await all<{ projectId: string; userId: string; role: string }>(`SELECT * FROM memberships ${where2}`, ...args);
+  const funders = await all<{ projectId: string; funderId: string }>(`SELECT * FROM project_funders ${where2}`, ...args);
+  const wps = await all<{ id: string; projectId: string; code: string; title: string; leadId: string; startDate: string; endDate: string }>(
     `SELECT * FROM work_packages ${where2} ORDER BY code`,
     ...args,
   );
-  const items = all<ItemRow>(`SELECT * FROM items ${where2} ORDER BY due`, ...args);
+  const items = await all<ItemRow>(`SELECT * FROM items ${where2} ORDER BY due`, ...args);
   const itemIds = new Set(items.map((i) => i.id));
-  const exts = all<{ id: string; itemId: string; fromDate: string; toDate: string; reason: string; funderRef: string | null; approvedBy: string; date: string }>(
+  const exts = (await all<{ id: string; itemId: string; fromDate: string; toDate: string; reason: string; funderRef: string | null; approvedBy: string; date: string }>(
     'SELECT * FROM extensions ORDER BY date, id',
-  ).filter((x) => itemIds.has(x.itemId));
-  const evs = all<{ id: string; itemId: string; label: string; url: string; addedBy: string; date: string }>('SELECT * FROM evidence ORDER BY date, id').filter((x) =>
+  )).filter((x) => itemIds.has(x.itemId));
+  const evs = (await all<{ id: string; itemId: string; label: string; url: string; addedBy: string; date: string }>('SELECT * FROM evidence ORDER BY date, id')).filter((x) =>
     itemIds.has(x.itemId),
   );
 
@@ -192,14 +192,14 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
 
 /** All projects this viewer may see (confidential ones they're not on are left out). */
 export async function visibleProjects(v: Viewer): Promise<Project[]> {
-  activateStartedProjects();
-  return loadProjects()
+  await activateStartedProjects();
+  return (await loadProjects())
     .map((r) => toProject(r, v))
     .filter((p): p is Project => !!p);
 }
 
-export function loadProject(id: string): DbProject | null {
-  return loadProjects(id)[0] ?? null;
+export async function loadProject(id: string): Promise<DbProject | null> {
+  return (await loadProjects(id))[0] ?? null;
 }
 
 /**
@@ -207,12 +207,12 @@ export function loadProject(id: string): DbProject | null {
  * so their deadlines start counting and alerts start (bug fix: they used to stay
  * "planned" and silent forever).
  */
-export function activateStartedProjects(): void {
+export async function activateStartedProjects(): Promise<void> {
   const now = toISO(today());
-  const due = all<{ id: string }>("SELECT id FROM projects WHERE status = 'planned' AND startDate <= ?", now);
+  const due = await all<{ id: string }>("SELECT id FROM projects WHERE status = 'planned' AND startDate <= ?", now);
   for (const p of due) {
-    run("UPDATE projects SET status = 'active', statusChangedOn = ? WHERE id = ?", now, p.id);
-    run(
+    await run("UPDATE projects SET status = 'active', statusChangedOn = ? WHERE id = ?", now, p.id);
+    await run(
       'INSERT INTO activity (id, projectId, actorId, at, action, detail) VALUES (?, ?, ?, ?, ?, ?)',
       newId('act'), p.id, 'system', new Date().toISOString(), 'status_changed', 'planned → active (start date reached)',
     );

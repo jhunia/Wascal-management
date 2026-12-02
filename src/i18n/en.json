@@ -62,8 +62,11 @@
       "inactive": "This account has been deactivated. Contact ICT.",
       "offline": "Can't reach the server. Is it running?",
       "generic": "Sign-in failed. Please try again.",
-      "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved)."
-    }
+      "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved).",
+      "accessCode": "That access code is not right. Check it and try again."
+    },
+    "code": "Access code",
+    "codeHint": "This test version is private. Ask whoever sent you the link for the code."
   },
   "due": {
     "today": "Due today",

@@ -2,7 +2,7 @@
 
 An internal web app for WASCAL that tracks projects, deliverables, milestones and funder reports, and **warns people before deadlines are missed**. It works on laptops and phones and can be installed on a phone like an app (PWA).
 
-> **Status: working prototype with a real backend.** A web app (React) talks to an API server (Node + Fastify) that stores everything in a database (SQLite in development). The **server decides who may see and do what**: confidential projects and details of projects you're not on never reach your browser. Sign-in is still simulated (any @wascal.org address); Microsoft sign-in is the next step (see [§11](#11-whats-left-for-production)).
+> **Status: working prototype with a real backend.** A web app (React) talks to an API server (Node + Fastify) that stores everything in a database (SQLite: a file on your computer in development, **Turso** in the cloud when hosted on Vercel, see [§12](#12-build-install-on-phone-deploy)). The **server decides who may see and do what**: confidential projects and details of projects you're not on never reach your browser. Sign-in is still simulated (any @wascal.org address); Microsoft sign-in is the next step (see [§11](#11-whats-left-for-production)).
 
 ---
 
@@ -70,7 +70,8 @@ Settings for the server live in `.env` (copied from `.env.example`): database fi
 |---|---|
 | **Node.js** | Runs the server. |
 | **Fastify** | The web server framework: receives `/api/…` requests and sends JSON back. |
-| **SQLite (`node:sqlite`, built into Node)** | The database: one file, `server/db/dev.db`. Plain SQL you can read. Moves to PostgreSQL for production (§11). |
+| **SQLite (`node:sqlite`, built into Node)** | The database on your computer: one file, `server/db/dev.db`. Plain SQL you can read. |
+| **Turso (`@libsql/client`)** | The same SQLite database, **in the cloud**, for the hosted version on Vercel. Used automatically when `TURSO_DATABASE_URL` is set. Same tables, same SQL. |
 | **jose** | Signs and checks sign-in tokens (JWT). Later it checks Microsoft's tokens instead. |
 | **tsx** | Runs the server's TypeScript directly, and restarts it when you save. |
 | **concurrently** | Lets `npm run dev` start the API and the web app together. |
@@ -95,7 +96,8 @@ WASCAL-tracker/
 │   │   ├── access.ts            ★ THE RULES: who may SEE which project (full / limited / none)
 │   │   │                          and who may DO what (manage, cancel, see budgets…)
 │   │   ├── auth.ts              Sign-in (dev: email → token; later: Microsoft) + "who is asking"
-│   │   ├── db.ts                Opens the database; helpers all() / one() / run() / tx()
+│   │   ├── db.ts                Opens the database (local file or Turso cloud); helpers all() / one() / run() / tx() / batch(), always awaited
+│   │   ├── vercel.ts            Entry point when hosted on Vercel (one serverless function for /api/…)
 │   │   ├── serialize.ts         Database rows → the Project each person may see (cuts details)
 │   │   ├── alerts.ts            Alert rules (due soon, overdue, escalation, off track, stale…)
 │   │   └── routes/
@@ -527,7 +529,7 @@ Copy one of the functions in `server/db/seed/projects.ts`, change the values, ad
 The file is `server/db/dev.db`. Open it with any SQLite viewer (e.g. "DB Browser for SQLite", or the SQLite extension for VS Code). Table meanings are in `server/db/schema.sql`.
 
 ### Add an API endpoint
-Add a route in `server/src/routes/read.ts` (reading) or `write.ts` (changing): `identify(req)` first, then check permission with `projectFor(…)` or `userPermissions(…)`, then `all()/one()/run()` with `?` parameters, then `log(…)` for History. Add the matching function in `src/api/endpoints.ts` / `lifecycle.ts`.
+Add a route in `server/src/routes/read.ts` (reading) or `write.ts` (changing): `identify(req)` first, then check permission with `projectFor(…)` or `userPermissions(…)`, then `await all()/one()/run()` with `?` parameters (always `await` them: the cloud database answers over the internet), then `log(…)` for History. Add the matching function in `src/api/endpoints.ts` / `lifecycle.ts`.
 
 ### Change who can do what (or who sees what)
 Edit `server/src/access.ts`. The server enforces it on every request **and** sends the answers to the browser (`project.can`, `user.can`), so the buttons update by themselves. `src/lib/permissions.ts` only reads those answers.
@@ -554,9 +556,9 @@ Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts �
 ## 11. What's left for production
 
 1. **Microsoft sign-in (Entra ID).** WASCAL's email runs on Microsoft 365. In the browser, use `@azure/msal-react` to sign in and send Microsoft's token; in `server/src/auth.ts → identify()`, verify it with jose's `createRemoteJWKSet` against WASCAL's tenant and look the person up by email. WASCAL IT must register the app.
-2. **PostgreSQL.** Create the tables from `server/db/schema.sql` (booleans → `BOOLEAN`), and replace `server/src/db.ts` with a `pg` connection pool exposing the same `all / one / run / tx` helpers (placeholders `?` → `$1, $2…`).
+2. **Database.** The hosted version already uses a cloud database (Turso, see §12). For a WASCAL-owned server later, PostgreSQL also works: replace the "cloud driver" in `server/src/db.ts` with a `pg` pool exposing the same `all / one / run / tx / batch` helpers (placeholders `?` → `$1, $2…`).
 3. **Notifications.** Run `alertsFor()` (server/src/alerts.ts) nightly for everyone and send email via Microsoft Graph / push via Web Push; weekly digest on Mondays.
-4. **Hosting.** One Node server for the API + the built web app (`dist/`) behind HTTPS (e.g. Azure App Service). Set `NODE_ENV=production` and a long random `JWT_SECRET`.
+4. **Hosting.** The demo is ready for **Vercel + Turso** (§12). Before real use: Microsoft sign-in (point 1), then turn `DEMO_MODE` off.
 5. Still open from the gap list: Excel import, recurring deadlines, leave/delegation beyond deputies, Board/SAC pack, per-funder views, automated tests.
 
 ---
@@ -566,6 +568,41 @@ Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts �
 - `npm run build` creates `dist/`, a static site that any static host can serve (Azure Static Web Apps, Vercel, Netlify, or an IIS/nginx server at WASCAL).
 - **Single-page app routing:** the host must send every unknown path to `index.html` (e.g. `/projects/p-pv2h` → `index.html`). On Azure Static Web Apps or Vercel, this is a one-line "fallback/rewrite" rule.
 - **Install on a phone:** open the site in Chrome (Android) → menu → *Install app*. On iPhone, open it in Safari → Share → *Add to Home Screen*. The PWA must be served over **HTTPS** to be installable (localhost is the exception).
+
+### Hosting on Vercel (the online demo)
+Anyone with the link **and the access code** can open the app in a browser, on any computer or phone. Nothing to install.
+
+**How it fits together**
+| Part | Where it runs |
+|---|---|
+| The pages (`dist/`) | Vercel's servers, as plain files |
+| The server (`/api/…`) | A Vercel **serverless function** (`server/src/vercel.ts`): it starts when someone uses the app and pauses when nobody does |
+| The data | **Turso**, a cloud SQLite database. Vercel's own disk forgets everything, so the data can't live there |
+
+`npm run build:vercel` (`scripts/build-vercel.mjs`) makes `.vercel/output/` in Vercel's "Build Output" format: the pages, the server bundled into one file, and the routing (real files → pages, `/api/…` → server, everything else → the app). Vercel runs this itself on every deploy (`vercel.json`).
+
+**One-time setup**
+1. **Turso** (turso.tech, free plan): create a database (pick a region close to West Africa, e.g. Frankfurt or London). Copy its **URL** (`libsql://….turso.io`) and create a **token**.
+2. **Vercel** (vercel.com, free "Hobby" plan): *Add New → Project → Import* the GitHub repo `Wascal-management`. Leave the build settings as they are (`vercel.json` sets them).
+3. In Vercel → the project → **Settings → Environment Variables**, add:
+
+| Name | Value |
+|---|---|
+| `TURSO_DATABASE_URL` | the Turso URL |
+| `TURSO_AUTH_TOKEN` | the Turso token |
+| `JWT_SECRET` | a long random text (it signs sign-in tokens; never share it) |
+| `DEMO_MODE` | `1` (demo sign-in on, until Microsoft sign-in exists) |
+| `DEMO_ACCESS_CODE` | the code people must type to get in (send it separately from the link) |
+
+4. **Deploy** (or *Redeploy* after changing a setting). The first visit creates the tables and loads the demo data automatically.
+
+After that, **every push to GitHub `main` redeploys the site by itself**.
+
+**Good to know**
+- Without `TURSO_DATABASE_URL` or `JWT_SECRET`, the server answers `notConfigured` and names what's missing.
+- **Settings → Reset demo data** works online too and resets it **for everyone**.
+- The access code is checked by the server, ignores capitals and spaces, and wrong guesses are slowed down. It keeps out people who only have the link; it is not a replacement for Microsoft sign-in.
+- Test the hosted build on your laptop without Vercel: build with `npm run build:vercel`, then point `TURSO_DATABASE_URL` at a local file (`file:…/test.db`). The server takes the same "cloud" code path.
 
 ### Windows desktop app (for demos and testing)
 ```

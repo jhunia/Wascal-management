@@ -25,12 +25,12 @@ const NEXT: Record<string, string[]> = {
   cancelled: ['active'],
 };
 
-const userExists = (id: string) => !!one('SELECT id FROM users WHERE id = ?', id);
+const userExists = async (id: string) => !!await one('SELECT id FROM users WHERE id = ?', id);
 
 /** Funder names typed by people → funder ids (new names create a funder). */
-function funderIds(names: unknown): string[] {
+async function funderIds(names: unknown): Promise<string[]> {
   const ids: string[] = [];
-  const existing = all<{ id: string; name: string; short: string }>('SELECT * FROM funders');
+  const existing = await all<{ id: string; name: string; short: string }>('SELECT * FROM funders');
   for (const raw of Array.isArray(names) ? names : []) {
     const name = str(raw, 120);
     if (!name) continue;
@@ -38,7 +38,7 @@ function funderIds(names: unknown): string[] {
     let id = found?.id;
     if (!id) {
       id = newId('f');
-      run('INSERT INTO funders (id, name, short) VALUES (?, ?, ?)', id, name, name);
+      await run('INSERT INTO funders (id, name, short) VALUES (?, ?, ?)', id, name, name);
       existing.push({ id, name, short: name });
     }
     if (!ids.includes(id)) ids.push(id);
@@ -47,8 +47,8 @@ function funderIds(names: unknown): string[] {
 }
 
 /** Makes sure a person is on the team (owners of items must be). */
-function ensureMember(projectId: string, userId: string) {
-  run("INSERT OR IGNORE INTO memberships (projectId, userId, role) VALUES (?, ?, 'member')", projectId, userId);
+async function ensureMember(projectId: string, userId: string) {
+  await run("INSERT OR IGNORE INTO memberships (projectId, userId, role) VALUES (?, ?, 'member')", projectId, userId);
 }
 
 const label = (i: { code: string; title: string }) => `${i.code} ${i.title}`.trim();
@@ -63,47 +63,48 @@ export async function writeRoutes(app: FastifyInstance) {
     const b: any = req.body ?? {};
     const code = str(b.code, 20).toUpperCase();
     need(code.length >= 2, 'codeRequired');
-    need(!one('SELECT id FROM projects WHERE upper(code) = ?', code), 'codeTaken');
+    need(!await one('SELECT id FROM projects WHERE upper(code) = ?', code), 'codeTaken');
     need(str(b.title), 'titleRequired');
     need(isISODate(b.start) && isISODate(b.end) && b.end > b.start, 'endBeforeStart');
-    need(one('SELECT id FROM programmes WHERE id = ?', str(b.programmeId)), 'programmeRequired');
+    need(await one('SELECT id FROM programmes WHERE id = ?', str(b.programmeId)), 'programmeRequired');
     const leadId = str(b.leadId);
-    need(userExists(leadId), 'leadRequired');
+    need(await userExists(leadId), 'leadRequired');
     const funderNames = Array.isArray(b.funders) ? b.funders.filter((x: unknown) => str(x)) : [];
     need(funderNames.length > 0, 'funderRequired');
 
     const id = newId('p');
-    tx(() => {
-      const funders = funderIds(funderNames);
+    await tx(async () => {
+      const funders = await funderIds(funderNames);
       const wpIds = new Map<string, string>();
       for (const w of b.workPackages ?? []) wpIds.set(String(w.tempId), newId('wp'));
-      const deputies: string[] = (b.deputyIds ?? []).filter((x: string) => x !== leadId && userExists(x));
+      const known = new Set((await all<{ id: string }>('SELECT id FROM users')).map((u) => u.id));
+      const deputies: string[] = (b.deputyIds ?? []).filter((x: string) => x !== leadId && known.has(x));
       const owners = [...(b.deliverables ?? []), ...(b.reports ?? [])].map((x: any) => String(x.ownerId));
-      const team = Array.from(new Set([leadId, ...deputies, ...(b.teamIds ?? []), ...owners])).filter((x) => x && userExists(x));
+      const team = Array.from(new Set([leadId, ...deputies, ...(b.teamIds ?? []), ...owners])).filter((x) => x && known.has(x));
 
-      run(
+      await run(
         `INSERT INTO projects (id, code, title, summary, programmeId, status, confidential, startDate, endDate, budgetEUR, countries, partners)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         id, code, str(b.title, 200), str(b.summary), str(b.programmeId), b.start > todayISO() ? 'planned' : 'active', !!b.confidential,
         b.start, b.end, Math.max(0, Math.round(Number(b.budgetEUR) || 0)), JSON.stringify(b.countries ?? []),
         JSON.stringify((b.partners ?? []).map((x: unknown) => str(x, 120)).filter(Boolean)),
       );
-      for (const f of funders) run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', id, f);
+      for (const f of funders) await run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', id, f);
       for (const u of team) {
-        run('INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, ?)', id, u, u === leadId ? 'lead' : deputies.includes(u) ? 'deputy' : 'member');
+        await run('INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, ?)', id, u, u === leadId ? 'lead' : deputies.includes(u) ? 'deputy' : 'member');
       }
       for (const w of b.workPackages ?? []) {
-        run('INSERT INTO work_packages (id, projectId, code, title, leadId, startDate, endDate) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        await run('INSERT INTO work_packages (id, projectId, code, title, leadId, startDate, endDate) VALUES (?, ?, ?, ?, ?, ?, ?)',
           wpIds.get(String(w.tempId)), id, str(w.code, 20), str(w.title, 200), str(w.leadId) || leadId, w.start, w.end);
       }
       for (const d of b.deliverables ?? []) {
-        run(`INSERT INTO items (id, projectId, itemType, code, title, type, workPackageId, ownerId, due, isMilestone)
+        await run(`INSERT INTO items (id, projectId, itemType, code, title, type, workPackageId, ownerId, due, isMilestone)
              VALUES (?, ?, 'deliverable', ?, ?, ?, ?, ?, ?, ?)`,
           newId('dl'), id, str(d.code, 20), str(d.title, 200), ITEM_TYPES.includes(d.type) ? d.type : 'other',
           wpIds.get(String(d.wpTempId)) ?? null, str(d.ownerId) || leadId, d.due, !!d.isMilestone);
       }
       for (const r of b.reports ?? []) {
-        run(`INSERT INTO items (id, projectId, itemType, title, type, ownerId, due) VALUES (?, ?, 'report', ?, ?, ?, ?)`,
+        await run(`INSERT INTO items (id, projectId, itemType, title, type, ownerId, due) VALUES (?, ?, 'report', ?, ?, ?, ?)`,
           newId('rp'), id, str(r.title, 200), REPORT_KINDS.includes(r.kind) ? r.kind : 'technical', str(r.ownerId) || leadId, r.due);
       }
     });
@@ -137,13 +138,13 @@ export async function writeRoutes(app: FastifyInstance) {
     if ('end' in b) set('endDate', end);
     if ('budgetEUR' in b) set('budgetEUR', Math.max(0, Math.round(Number(b.budgetEUR) || 0)));
     if ('spentEUR' in b) set('spentEUR', Math.max(0, Math.round(Number(b.spentEUR) || 0)));
-    tx(() => {
-      if (sets.length) run(`UPDATE projects SET ${sets.join(', ')} WHERE id = ?`, ...vals, db.id);
+    await tx(async () => {
+      if (sets.length) await run(`UPDATE projects SET ${sets.join(', ')} WHERE id = ?`, ...vals, db.id);
       if ('funders' in b) {
-        const ids = funderIds(b.funders);
+        const ids = await funderIds(b.funders);
         need(ids.length > 0, 'funderRequired');
-        run('DELETE FROM project_funders WHERE projectId = ?', db.id);
-        for (const f of ids) run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', db.id, f);
+        await run('DELETE FROM project_funders WHERE projectId = ?', db.id);
+        for (const f of ids) await run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', db.id, f);
       }
     });
     await log(db.id, v.id, 'project_edited', Object.keys(b).join(', '));
@@ -158,7 +159,7 @@ export async function writeRoutes(app: FastifyInstance) {
     need(NEXT[db.status]?.includes(to), 'invalidTransition');
     if (needsOverseerFor(db.status, to) && !can.changeLifecycle) throw new HttpError(403, 'overseerOnly');
     if (['on_hold', 'cancelled', 'closed'].includes(to)) need(reason.length >= 3, 'reasonRequired');
-    run('UPDATE projects SET status = ?, statusReason = ?, statusChangedOn = ? WHERE id = ?', to, reason || null, todayISO(), db.id);
+    await run('UPDATE projects SET status = ?, statusReason = ?, statusChangedOn = ? WHERE id = ?', to, reason || null, todayISO(), db.id);
     await log(db.id, v.id, 'status_changed', `${db.status} → ${to}${reason ? `: ${reason}` : ''}`);
     return { ok: true };
   });
@@ -167,7 +168,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const v = await identify(req);
     const { db } = await projectFor(v, req.params.id, 'setConfidential');
     const on = !!req.body?.confidential;
-    run('UPDATE projects SET confidential = ? WHERE id = ?', on, db.id);
+    await run('UPDATE projects SET confidential = ? WHERE id = ?', on, db.id);
     await log(db.id, v.id, 'confidential_changed', on ? 'on' : 'off');
     return { ok: true };
   });
@@ -179,9 +180,9 @@ export async function writeRoutes(app: FastifyInstance) {
     const v = await identify(req);
     const { db } = await projectFor(v, req.params.id, 'manage');
     const personId = str(req.body?.personId);
-    need(userExists(personId), 'personNotFound');
+    need(await userExists(personId), 'personNotFound');
     const role = req.body?.role === 'deputy' ? 'deputy' : 'member';
-    run(
+    await run(
       'INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, ?) ON CONFLICT(projectId, userId) DO UPDATE SET role = excluded.role',
       db.id, personId, role,
     );
@@ -196,7 +197,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const m = db.members.find((x) => x.userId === req.params.personId);
     need(m && m.role !== 'lead', 'notMember');
     const role = req.body?.role === 'deputy' ? 'deputy' : 'member';
-    run('UPDATE memberships SET role = ? WHERE projectId = ? AND userId = ?', role, db.id, m!.userId);
+    await run('UPDATE memberships SET role = ? WHERE projectId = ? AND userId = ?', role, db.id, m!.userId);
     await log(db.id, v.id, 'member_added', `${m!.userId} → ${role}`, undefined, m!.userId);
     return { ok: true };
   });
@@ -212,10 +213,10 @@ export async function writeRoutes(app: FastifyInstance) {
     need(to && to !== leaving && db.members.some((x) => x.userId === to), 'reassignToSelf');
     const open = db.items.filter((i) => i.ownerId === leaving && !['done', 'submitted', 'cancelled'].includes(i.status));
     const wps = db.workPackages.filter((w) => w.leadId === leaving);
-    tx(() => {
-      for (const i of open) run('UPDATE items SET ownerId = ? WHERE id = ?', to, i.id);
-      for (const w of wps) run('UPDATE work_packages SET leadId = ? WHERE id = ?', to, w.id);
-      run('DELETE FROM memberships WHERE projectId = ? AND userId = ?', db.id, leaving);
+    await tx(async () => {
+      for (const i of open) await run('UPDATE items SET ownerId = ? WHERE id = ?', to, i.id);
+      for (const w of wps) await run('UPDATE work_packages SET leadId = ? WHERE id = ?', to, w.id);
+      await run('DELETE FROM memberships WHERE projectId = ? AND userId = ?', db.id, leaving);
     });
     await log(db.id, v.id, 'member_removed', `${leaving} (${open.length + wps.length} → ${to})`, undefined, to);
     return { moved: open.length + wps.length };
@@ -225,11 +226,11 @@ export async function writeRoutes(app: FastifyInstance) {
     const v = await identify(req);
     const { db } = await projectFor(v, req.params.id, 'manage');
     const personId = str(req.body?.personId);
-    need(userExists(personId), 'personNotFound');
+    need(await userExists(personId), 'personNotFound');
     const old = db.members.find((m) => m.role === 'lead');
-    tx(() => {
-      if (old) run("UPDATE memberships SET role = 'deputy' WHERE projectId = ? AND userId = ?", db.id, old.userId);
-      run(
+    await tx(async () => {
+      if (old) await run("UPDATE memberships SET role = 'deputy' WHERE projectId = ? AND userId = ?", db.id, old.userId);
+      await run(
         "INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, 'lead') ON CONFLICT(projectId, userId) DO UPDATE SET role = 'lead'",
         db.id, personId,
       );
@@ -252,12 +253,12 @@ export async function writeRoutes(app: FastifyInstance) {
     const leadId = str(b.leadId) || db.members.find((m) => m.role === 'lead')?.userId || v.id;
     if (b.id) {
       need(db.workPackages.some((w) => w.id === b.id), 'itemNotFound');
-      run('UPDATE work_packages SET code = ?, title = ?, leadId = ?, startDate = ?, endDate = ? WHERE id = ?', code, title, leadId, b.start, b.end, b.id);
+      await run('UPDATE work_packages SET code = ?, title = ?, leadId = ?, startDate = ?, endDate = ? WHERE id = ?', code, title, leadId, b.start, b.end, b.id);
       await log(db.id, v.id, 'wp_edited', `${code} ${title}`);
       return { id: b.id };
     }
     const id = newId('wp');
-    run('INSERT INTO work_packages (id, projectId, code, title, leadId, startDate, endDate) VALUES (?, ?, ?, ?, ?, ?, ?)', id, db.id, code, title, leadId, b.start, b.end);
+    await run('INSERT INTO work_packages (id, projectId, code, title, leadId, startDate, endDate) VALUES (?, ?, ?, ?, ?, ?, ?)', id, db.id, code, title, leadId, b.start, b.end);
     await log(db.id, v.id, 'wp_added', `${code} ${title}`);
     return { id };
   });
@@ -268,10 +269,10 @@ export async function writeRoutes(app: FastifyInstance) {
     const wp = db.workPackages.find((w) => w.id === req.params.wpId);
     need(wp, 'itemNotFound');
     const moveTo = str(req.query.moveTo);
-    tx(() => {
-      if (moveTo) run('UPDATE items SET workPackageId = ? WHERE workPackageId = ?', moveTo, wp!.id);
-      else run("UPDATE items SET status = 'cancelled' WHERE workPackageId = ?", wp!.id);
-      run('DELETE FROM work_packages WHERE id = ?', wp!.id);
+    await tx(async () => {
+      if (moveTo) await run('UPDATE items SET workPackageId = ? WHERE workPackageId = ?', moveTo, wp!.id);
+      else await run("UPDATE items SET status = 'cancelled' WHERE workPackageId = ?", wp!.id);
+      await run('DELETE FROM work_packages WHERE id = ?', wp!.id);
     });
     await log(db.id, v.id, 'wp_removed', wp!.code);
     return { ok: true };
@@ -288,17 +289,17 @@ export async function writeRoutes(app: FastifyInstance) {
     const title = str(b.title, 200);
     need(title, 'titleRequired');
     const ownerId = str(b.ownerId);
-    need(userExists(ownerId), 'personNotFound');
+    need(await userExists(ownerId), 'personNotFound');
     const code = isReport ? '' : str(b.code, 20);
     const type = isReport ? (REPORT_KINDS.includes(b.kind) ? b.kind : 'technical') : ITEM_TYPES.includes(b.type) ? b.type : 'other';
     const wpId = isReport ? null : str(b.workPackageId) || null;
-    ensureMember(db.id, ownerId); // owners must be on the team (bug fix C16)
+    await ensureMember(db.id, ownerId); // owners must be on the team (bug fix C16)
 
     if (b.itemId) {
       const existing = db.items.find((i) => i.id === b.itemId);
       need(existing, 'itemNotFound');
       // due date is NOT changed here; only via /extend so it's recorded
-      run('UPDATE items SET code = ?, title = ?, type = ?, workPackageId = ?, ownerId = ?, isMilestone = ? WHERE id = ?',
+      await run('UPDATE items SET code = ?, title = ?, type = ?, workPackageId = ?, ownerId = ?, isMilestone = ? WHERE id = ?',
         isReport ? existing!.code : code, title, type, isReport ? existing!.workPackageId : wpId, ownerId, isReport ? false : !!b.isMilestone, existing!.id);
       const reassigned = existing!.ownerId !== ownerId;
       await log(db.id, v.id, reassigned ? 'item_reassigned' : 'item_edited', label({ code, title }), existing!.id, reassigned ? ownerId : undefined);
@@ -307,7 +308,7 @@ export async function writeRoutes(app: FastifyInstance) {
     if (!isReport) need(!db.items.some((i) => i.itemType === 'deliverable' && i.code.toUpperCase() === code.toUpperCase()), 'codeTaken');
     need(isISODate(b.due), 'dueRequired');
     const id = newId(isReport ? 'rp' : 'dl');
-    run(
+    await run(
       `INSERT INTO items (id, projectId, itemType, code, title, type, workPackageId, ownerId, due, isMilestone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id, db.id, isReport ? 'report' : 'deliverable', code, title, type, wpId, ownerId, b.due, isReport ? false : !!b.isMilestone,
     );
@@ -321,7 +322,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const { db } = await projectFor(v, req.params.id, 'deleteItems');
     const it = db.items.find((i) => i.id === req.params.itemId);
     need(it, 'itemNotFound');
-    run('DELETE FROM items WHERE id = ?', it!.id);
+    await run('DELETE FROM items WHERE id = ?', it!.id);
     await log(db.id, v.id, 'item_removed', label(it!), it!.id);
     return { ok: true };
   });
@@ -366,7 +367,7 @@ export async function writeRoutes(app: FastifyInstance) {
     } else {
       throw new HttpError(400, 'invalidTransition');
     }
-    run(`UPDATE items SET status = ?${extra} WHERE id = ?`, to, ...vals, it!.id);
+    await run(`UPDATE items SET status = ?${extra} WHERE id = ?`, to, ...vals, it!.id);
     await log(db.id, v.id, action, `${label(it!)} → ${to}${note ? `: ${note}` : ''}`, it!.id, target);
     return { ok: true };
   });
@@ -381,10 +382,10 @@ export async function writeRoutes(app: FastifyInstance) {
     need(isISODate(newDue), 'dueRequired');
     need(newDue !== it!.due, 'sameDate');
     need(reason.length >= 3, 'reasonRequired');
-    tx(() => {
-      run('INSERT INTO extensions (id, itemId, fromDate, toDate, reason, funderRef, approvedBy, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    await tx(async () => {
+      await run('INSERT INTO extensions (id, itemId, fromDate, toDate, reason, funderRef, approvedBy, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         newId('ex'), it!.id, it!.due, newDue, reason, str(req.body?.funderRef, 200) || null, v.id, todayISO());
-      run('UPDATE items SET due = ? WHERE id = ?', newDue, it!.id);
+      await run('UPDATE items SET due = ? WHERE id = ?', newDue, it!.id);
     });
     await log(db.id, v.id, 'item_extended', `${label(it!)}: ${it!.due} → ${newDue} (${reason})`, it!.id, it!.ownerId);
     return { ok: true };
@@ -399,7 +400,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const url = str(req.body?.url, 1000);
     need(/^https?:\/\//i.test(url), 'badUrl');
     const name = str(req.body?.label, 200) || url;
-    run('INSERT INTO evidence (id, itemId, label, url, addedBy, date) VALUES (?, ?, ?, ?, ?, ?)', newId('ev'), it!.id, name, url, v.id, todayISO());
+    await run('INSERT INTO evidence (id, itemId, label, url, addedBy, date) VALUES (?, ?, ?, ?, ?, ?)', newId('ev'), it!.id, name, url, v.id, todayISO());
     await log(db.id, v.id, 'evidence_added', name, it!.id);
     return { ok: true };
   });
@@ -413,7 +414,7 @@ export async function writeRoutes(app: FastifyInstance) {
     need(ev, 'itemNotFound');
     // Only the person who added it, or a manager, can remove a link.
     if (ev!.addedBy !== v.id && !can.manage) throw new HttpError(403, 'forbidden');
-    run('DELETE FROM evidence WHERE id = ?', ev!.id);
+    await run('DELETE FROM evidence WHERE id = ?', ev!.id);
     await log(db.id, v.id, 'evidence_removed', ev!.label, it!.id);
     return { ok: true };
   });
@@ -435,17 +436,17 @@ export async function writeRoutes(app: FastifyInstance) {
       newProgress = Math.max(0, Math.min(100, Math.round(Number(b.newProgress))));
     }
     const id = newId('up');
-    run(
+    await run(
       'INSERT INTO updates (id, projectId, authorId, date, summary, blockers, nextSteps, deliverableId, newProgress) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       id, db.id, v.id, todayISO(), summary, str(b.blockers) || null, str(b.nextSteps) || null, item?.id ?? null, newProgress ?? null,
     );
     if (item && newProgress !== undefined) {
       if (newProgress >= 100) {
         // 100% = finished
-        run("UPDATE items SET progress = ?, status = 'done', completedOn = ? WHERE id = ?", newProgress, todayISO(), item.id);
+        await run("UPDATE items SET progress = ?, status = 'done', completedOn = ? WHERE id = ?", newProgress, todayISO(), item.id);
       } else if (newProgress > 0 && item.status === 'not_started') {
-        run("UPDATE items SET progress = ?, status = 'in_progress' WHERE id = ?", newProgress, item.id);
-      } else run('UPDATE items SET progress = ? WHERE id = ?', newProgress, item.id);
+        await run("UPDATE items SET progress = ?, status = 'in_progress' WHERE id = ?", newProgress, item.id);
+      } else await run('UPDATE items SET progress = ? WHERE id = ?', newProgress, item.id);
       await log(db.id, v.id, 'progress_changed', `${item.code} → ${newProgress}%`, item.id);
     }
     return { id };

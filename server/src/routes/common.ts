@@ -12,7 +12,7 @@ import { loadProject } from '../serialize';
  * Confidential projects outside the team answer 404, as if they didn't exist.
  */
 export async function projectFor(v: Viewer, id: string, need?: keyof ProjectPermissions | 'full') {
-  const db = loadProject(id);
+  const db = await loadProject(id);
   if (!db) throw new HttpError(404, 'projectNotFound');
   const access = accessTo(v, db);
   if (access === 'none') throw new HttpError(404, 'projectNotFound');
@@ -31,7 +31,7 @@ export async function log(
   itemId?: string,
   targetId?: string,
 ): Promise<void> {
-  run(
+  await run(
     'INSERT INTO activity (id, projectId, itemId, actorId, at, action, detail, targetId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     newId('act'), projectId, itemId, actorId, new Date().toISOString(), action, detail, targetId,
   );
