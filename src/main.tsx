@@ -6,8 +6,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 
 // Font (bundled locally, so they work offline and need no Google request)
-import '@fontsource-variable/inter'; // body text
-import '@fontsource-variable/fraunces'; // page and card titles (warm serif)
+// IBM Plex Sans: the one typeface of the app (latin covers English + French)
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
 
 import './styles/tokens.css';
 import './styles/global.css';

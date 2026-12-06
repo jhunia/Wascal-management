@@ -35,15 +35,15 @@
   min-width: 0;
 }
 .kind {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--tone);
 }
 .title {
   display: block;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--c-ink);
   overflow: hidden;
   white-space: nowrap;
@@ -80,7 +80,7 @@
 .overdue { --tone: var(--c-risk); --soft: var(--c-risk-soft); }
 .health_changed { --tone: var(--c-risk); --soft: var(--c-risk-soft); }
 .report_due { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
-.due_soon { --tone: var(--c-ochre); --soft: var(--c-ochre-soft); }
+.due_soon { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
 .stale { --tone: var(--c-idle); --soft: var(--c-idle-soft); }
 .assigned { --tone: var(--c-brand); --soft: var(--c-brand-soft); }
 .signoff { --tone: var(--c-brand); --soft: var(--c-brand-soft); }

@@ -14,25 +14,28 @@
   padding: 6px 12px;
   border-radius: var(--r-sm);
   background: var(--c-card);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--c-line);
   color: var(--c-ink-2);
-  font-size: var(--t-md);
-  font-weight: 600;
+  font-size: var(--t-sm);
+  font-weight: 500;
 }
 .sum b {
-  font-size: 1.05rem;
+  font-size: var(--t-lg);
+  font-weight: 600;
   color: var(--c-ink);
   font-variant-numeric: tabular-nums;
 }
 .sum_risk {
-  background: var(--c-risk);
-  color: #fff;
+  background: var(--c-risk-soft);
+  border-color: color-mix(in srgb, var(--c-risk) 30%, transparent);
+  color: var(--c-risk);
 }
 .sum_risk b {
-  color: #fff;
+  color: var(--c-risk);
 }
 .sum_ochre {
   background: var(--c-warn-soft);
+  border-color: color-mix(in srgb, var(--c-warn) 30%, transparent);
   color: var(--c-warn);
 }
 .sum_ochre b {
@@ -75,7 +78,7 @@
   font-size: var(--t-sm);
 }
 .feedHead a {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
 }
 .feedHead span {
@@ -83,8 +86,13 @@
 }
 
 @media (max-width: 720px) {
+  /* phones: a tidy 2 × 2 grid instead of a ragged row */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
   .sum {
-    padding: 5px 11px;
-    font-size: 13px;
+    padding: 8px 12px;
+    font-size: 14px;
   }
 }

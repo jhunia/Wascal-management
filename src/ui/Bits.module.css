@@ -6,7 +6,7 @@
   border-radius: 50%;
   background: var(--c-brand-soft);
   color: var(--c-brand-deep);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   user-select: none;
 }
@@ -43,7 +43,7 @@
 .progress {
   position: relative;
   flex: 1;
-  height: 8px;
+  height: 6px;
   min-width: 48px;
   border-radius: var(--r-pill);
   background: var(--c-paper-2);
@@ -85,7 +85,7 @@
   padding: 3px;
   gap: 2px;
   background: var(--c-paper-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -99,10 +99,10 @@
   padding: 6px 12px;
   border-radius: var(--r-sm);
   font-size: var(--t-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--c-ink-2);
   white-space: nowrap;
-  min-height: 34px;
+  min-height: 36px;
 }
 .seg:hover {
   color: var(--c-ink);
@@ -110,7 +110,8 @@
 .segOn {
   background: var(--c-card);
   color: var(--c-brand-deep);
-  box-shadow: var(--shadow-1);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--c-line), 0 1px 2px rgba(20, 28, 40, 0.06);
 }
 .count {
   font-variant-numeric: tabular-nums;

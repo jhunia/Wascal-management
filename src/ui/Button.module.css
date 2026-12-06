@@ -1,6 +1,6 @@
-/* Buttons: 38px tall, softly rounded, semibold label.
-   primary / accent = solid WASCAL blue (the main action), secondary = quiet
-   card-coloured button with a hairline, ghost = text only, danger = brick red. */
+/* Buttons: 40px tall (easy to hit), crisp corners, medium-weight label.
+   primary / accent = solid WASCAL blue (the main action), secondary = white
+   button with a thin border, ghost = text only, danger = red. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -8,7 +8,7 @@
   gap: var(--s-2);
   border: 1px solid transparent;
   border-radius: var(--r-sm);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   transition: background 0.15s var(--ease), border-color 0.15s, color 0.15s;
@@ -25,22 +25,22 @@
 }
 
 .md {
-  height: 38px;
+  height: 40px;
   padding: 0 var(--s-4);
   font-size: var(--t-md);
 }
 .sm {
-  height: 30px;
+  height: 32px;
   padding: 0 var(--s-3);
   font-size: var(--t-sm);
-  gap: 4px;
+  gap: 6px;
 }
 .iconOnly.md {
-  width: 38px;
+  width: 40px;
   padding: 0;
 }
 .iconOnly.sm {
-  width: 30px;
+  width: 32px;
   padding: 0;
 }
 .block {
@@ -48,34 +48,26 @@
 }
 
 /* WASCAL blue */
-.primary {
-  background: var(--c-brand);
-  color: #fff;
-}
-.primary:hover:not(:disabled) {
-  background: var(--c-brand-deep);
-  color: #fff;
-}
-/* The main action on a screen (e.g. "Post update"): solid brand blue, like Microsoft 365 */
+.primary,
 .accent {
   background: var(--c-brand);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 2px 6px rgba(29, 82, 150, 0.25);
 }
+.primary:hover:not(:disabled),
 .accent:hover:not(:disabled) {
   background: var(--c-brand-deep);
   color: #fff;
 }
-/* Outlined */
+/* White with a thin border */
 .secondary {
   background: var(--c-card);
   border-color: var(--c-line-strong);
   color: var(--c-ink);
-  box-shadow: 0 1px 1px rgba(64, 48, 24, 0.04);
 }
 .secondary:hover:not(:disabled) {
-  border-color: var(--btn-hover, var(--c-brand));
-  color: var(--btn-hover, var(--c-brand));
+  background: var(--c-paper);
+  border-color: var(--btn-hover, var(--c-ink-3));
+  color: var(--btn-hover, var(--c-ink));
 }
 
 .ghost {

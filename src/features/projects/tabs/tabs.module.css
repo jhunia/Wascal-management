@@ -32,8 +32,8 @@
   grid-template-columns: 40px minmax(0, 1fr) 160px 26px;
   gap: var(--s-3);
   align-items: center;
-  padding: 12px var(--s-4);
-  border-bottom: 1px solid var(--c-line);
+  padding: 14px var(--s-4);
+  border-bottom: 1px solid var(--c-line-2);
 }
 .wpsEdit li {
   grid-template-columns: 40px minmax(0, 1fr) 28px 34px;
@@ -42,15 +42,16 @@
   border-bottom: 0;
 }
 .wpCode {
-  font-weight: 800;
-  color: var(--c-brand);
+  font-weight: 600;
+  color: var(--c-ink-3);
 }
 .wpMain {
   display: grid;
   min-width: 0;
 }
 .wpMain b {
-  font-size: var(--t-sm);
+  font-size: var(--t-md);
+  font-weight: 500;
 }
 .wpMain small {
   font-size: var(--t-xs);
@@ -127,7 +128,7 @@
   height: 10px;
   border-radius: 50%;
   background: var(--c-card);
-  border: 2px solid var(--c-ochre);
+  border: 2px solid var(--c-brand);
 }
 .diaryDate {
   font-size: var(--t-xs);
@@ -141,10 +142,10 @@
 .diaryTag {
   margin-left: auto;
   padding: 1px 8px;
-  border-radius: var(--r-pill);
+  border-radius: 4px;
   background: var(--c-ok-soft);
   color: var(--c-ok);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---- reports & team lists ----------------------------------------------- */
@@ -159,8 +160,8 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: 12px var(--s-4);
-  border-bottom: 1px solid var(--c-line);
+  padding: 14px var(--s-4);
+  border-bottom: 1px solid var(--c-line-2);
 }
 .reports li:last-child,
 .team li:last-child {
@@ -172,15 +173,16 @@
   min-width: 0;
 }
 .rMain b {
-  font-size: var(--t-sm);
+  font-size: var(--t-md);
+  font-weight: 500;
 }
 .rowLink {
   padding: 0;
   border: 0;
   background: none;
   text-align: left;
-  font-size: var(--t-sm);
-  font-weight: 700;
+  font-size: var(--t-md);
+  font-weight: 500;
   color: var(--c-ink);
 }
 .rowLink:hover {
@@ -195,21 +197,23 @@
   margin-left: 4px;
   padding: 0 6px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: var(--c-ochre-soft);
-  color: var(--c-warn);
+  letter-spacing: 0.04em;
+  background: var(--c-brand-soft);
+  color: var(--c-brand-deep);
 }
 .deputyTag {
   margin-left: 4px;
   padding: 0 6px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: var(--c-brand-soft);
-  color: var(--c-brand);
+  letter-spacing: 0.04em;
+  background: var(--c-paper-2);
+  color: var(--c-ink-2);
 }
 .mail {
   font-size: var(--t-xs);

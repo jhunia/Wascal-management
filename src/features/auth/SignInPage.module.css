@@ -35,17 +35,17 @@
 .eyebrow {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--c-ochre);
+  color: var(--c-on-dark-2);
   margin-top: auto;
 }
 .headline {
   font-size: clamp(2rem, 3.6vw, 3rem);
-  font-weight: 700;
-  line-height: 1.12;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   max-width: 16ch;
-  text-shadow: 0 1px 12px rgba(11, 35, 67, 0.35);
 }
 .sub {
   max-width: 46ch;
@@ -69,7 +69,7 @@
 }
 .features svg {
   flex: none;
-  color: var(--c-ochre);
+  color: #9cc3f0;
 }
 .ticker {
   list-style: none;
@@ -85,17 +85,18 @@
   gap: var(--s-3);
   padding: 10px 12px;
   border-radius: var(--r-sm);
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   font-size: var(--t-sm);
   color: var(--c-on-dark);
 }
 .ticker b {
   padding: 3px 10px;
-  border-radius: var(--r-pill);
-  background: var(--c-ochre);
+  border-radius: 4px;
+  background: #f2c879;
   color: #1a1f2b;
   font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .ticker .tLate {
@@ -135,13 +136,13 @@
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-ink-3);
 }
 .langs .langOn {
   background: var(--c-card);
   color: var(--c-brand-deep);
-  box-shadow: var(--shadow-1);
+  box-shadow: 0 0 0 1px var(--c-line);
 }
 .form {
   width: min(380px, 100%);

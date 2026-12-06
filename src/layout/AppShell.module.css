@@ -1,4 +1,4 @@
-/* The frame: warm sidebar (laptop) + slim top bar + page; bottom tab bar on phones. */
+/* The frame: white sidebar (laptop) + slim white top bar + page; bottom tab bar on phones. */
 
 .shell {
   min-height: 100dvh;
@@ -35,12 +35,9 @@
   mix-blend-mode: multiply; /* lets the logo's white background melt into the paper */
 }
 .brand span {
-  font-family: var(--f-display);
-  font-size: 1.05rem;
-  font-weight: 560;
-  font-variation-settings: 'opsz' 24;
+  font-size: var(--t-sm);
+  font-weight: 600;
   color: var(--c-ink-2);
-  letter-spacing: -0.005em;
 }
 .menu {
   display: grid;
@@ -64,7 +61,7 @@
   transition: background 0.12s var(--ease), color 0.12s;
 }
 .link:hover {
-  background: color-mix(in srgb, var(--c-card) 60%, transparent);
+  background: var(--c-paper);
   color: var(--c-ink);
 }
 .linkSmall {
@@ -74,20 +71,19 @@
 .linkOn,
 .linkOn:hover {
   background: var(--c-side-active);
-  color: var(--c-ink);
+  color: var(--c-brand-deep);
   font-weight: 600;
-  box-shadow: var(--shadow-1);
 }
 .linkOn::before {
-  /* the ochre marker on the page you're on */
+  /* the blue marker on the page you're on */
   content: '';
   position: absolute;
   left: -12px;
   top: 9px;
   bottom: 9px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--c-ochre);
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--c-brand);
 }
 .linkOn svg {
   color: var(--c-brand);
@@ -114,14 +110,13 @@
   width: 100%;
   margin-top: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border: 0;
+  border: 1px solid var(--c-line);
   border-radius: var(--r-md);
   background: var(--c-card);
-  box-shadow: var(--shadow-1);
   text-align: left;
 }
 .me:hover {
-  box-shadow: var(--shadow-2);
+  background: var(--c-paper);
 }
 .meText {
   display: grid;
@@ -163,8 +158,7 @@
   align-items: center;
   gap: var(--s-4);
   padding: 0 var(--gutter);
-  background: color-mix(in srgb, var(--c-paper) 88%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--c-card);
   border-bottom: 1px solid var(--c-line);
 }
 .phoneBrand,
@@ -178,16 +172,17 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  height: 38px;
-  padding: 0 var(--s-4);
+  height: 40px;
+  padding: 0 var(--s-3);
   border: 1px solid var(--c-line);
-  border-radius: var(--r-pill);
-  background: var(--c-card);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
   color: var(--c-ink-3);
   transition: border-color 0.12s, box-shadow 0.12s;
 }
 .search:focus-within {
   border-color: var(--c-brand);
+  background: var(--c-card);
   box-shadow: 0 0 0 3px var(--c-brand-soft);
 }
 .search input {
@@ -216,36 +211,24 @@
   height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--c-ink-2);
 }
 .iconBtn:hover,
 .iconOn {
-  background: var(--c-card);
+  background: var(--c-paper-2);
   color: var(--c-ink);
-  box-shadow: var(--shadow-1);
 }
 /* a late deadline: the bell turns red and rings */
 .bellAlarm,
 .bellAlarm:hover {
-  background: var(--c-risk);
-  color: #fff;
-  box-shadow: 0 0 0 0 rgba(178, 58, 47, 0.45);
-  animation: bellPulse 1.6s ease-out infinite;
+  background: var(--c-risk-soft);
+  color: var(--c-risk);
 }
 .bellAlarm svg {
-  animation: bellRing 2.4s ease-in-out infinite;
+  animation: bellRing 4s ease-in-out infinite;
   transform-origin: 50% 10%;
-}
-.bellAlarm .dot {
-  background: #fff;
-  color: var(--c-risk);
-  border-color: var(--c-risk);
-}
-@keyframes bellPulse {
-  0% { box-shadow: 0 0 0 0 rgba(178, 58, 47, 0.45); }
-  100% { box-shadow: 0 0 0 12px rgba(178, 58, 47, 0); }
 }
 @keyframes bellRing {
   0%, 50%, 100% { transform: rotate(0); }
@@ -269,7 +252,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--r-pill);
-  border: 2px solid var(--c-paper);
+  border: 2px solid var(--c-card);
   background: var(--c-risk);
   color: #fff;
   font-size: 10px;
@@ -284,6 +267,11 @@
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--s-8) var(--gutter) var(--s-12);
+}
+@media (min-width: 961px) {
+  .content {
+    padding-top: var(--s-10);
+  }
 }
 
 /* ---------- Phone ----------------------------------------------------------- */
@@ -330,7 +318,7 @@
   }
   .phoneBrand img {
     display: block;
-    width: 72px;
+    width: 64px;
     height: auto;
     mix-blend-mode: multiply;
   }
@@ -372,9 +360,12 @@
     font-size: 11px;
     font-weight: 500;
   }
+  .tab {
+    font-size: 12px;
+  }
   .tabOn {
     color: var(--c-brand);
-    font-weight: 700;
+    font-weight: 600;
   }
 }
 @media (max-width: 600px) {
@@ -386,6 +377,9 @@
     padding: 0;
   }
   .search {
-    padding: 0 var(--s-3);
+    display: none;
+  }
+  .topActions {
+    gap: var(--s-1);
   }
 }

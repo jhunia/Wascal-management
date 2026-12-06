@@ -59,10 +59,10 @@
 .chip {
   padding: 6px 12px;
   border: 1px solid var(--c-line-strong);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--c-card);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--t-sm);
+  font-weight: 500;
   color: var(--c-ink-2);
 }
 .chip:hover {
@@ -71,9 +71,10 @@
 }
 .chipOn,
 .chipOn:hover {
-  background: var(--c-brand);
+  background: var(--c-brand-soft);
   border-color: var(--c-brand);
-  color: #fff;
+  color: var(--c-brand-deep);
+  font-weight: 600;
 }
 
 /* ---- Notice ------------------------------------------------------------- */
@@ -82,7 +83,8 @@
   gap: 2px;
   padding: 12px 14px;
   border-radius: var(--r-sm);
-  border-left: 4px solid var(--tone);
+  border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
+  border-left: 3px solid var(--tone);
   background: var(--soft);
   font-size: var(--t-sm);
   color: var(--c-ink);
@@ -125,9 +127,9 @@
   align-items: center;
   gap: 4px;
   padding: 3px 4px 3px 10px;
-  border-radius: var(--r-pill);
-  background: var(--c-brand);
-  color: #fff;
+  border-radius: 4px;
+  background: var(--c-brand-soft);
+  color: var(--c-brand-deep);
   font-size: 13px;
   font-weight: 600;
 }
@@ -138,8 +140,8 @@
   height: 20px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: transparent;
+  color: var(--c-brand-deep);
   font-size: 14px;
   line-height: 1;
 }

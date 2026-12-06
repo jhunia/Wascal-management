@@ -97,7 +97,7 @@
   white-space: nowrap;
 }
 .colCode {
-  color: var(--c-brand);
+  color: var(--c-ink-3);
   margin-right: 2px;
 }
 .colCount {
@@ -117,14 +117,16 @@
   padding: 0 10px;
   border: 0;
   border-radius: var(--r-sm);
-  background: var(--c-card);
-  box-shadow: var(--shadow-1);
+  background: transparent;
+  border: 1px dashed var(--c-line-strong);
   color: var(--c-ink-2);
   font-size: var(--t-md);
-  font-weight: 600;
+  font-weight: 500;
 }
 .addTask:hover {
   color: var(--c-brand);
+  border-color: var(--c-brand);
+  background: var(--c-card);
 }
 .addInput {
   height: 34px;
@@ -151,15 +153,15 @@
 .card {
   display: grid;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  border-radius: var(--r-md);
   background: var(--c-card);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--c-line);
   cursor: pointer;
-  transition: box-shadow 0.12s;
+  transition: border-color 0.12s;
 }
 .card:hover {
-  box-shadow: var(--shadow-2);
+  border-color: var(--c-line-strong);
 }
 .card:focus-visible {
   outline: 2px solid var(--c-brand);
@@ -182,8 +184,8 @@
   overflow-wrap: anywhere;
 }
 .cardCode {
-  color: var(--c-brand);
-  font-weight: 600;
+  color: var(--c-ink-3);
+  font-weight: 500;
 }
 .cardBar {
   height: 4px;
@@ -200,7 +202,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--c-ink-2);
 }
 .cardDue,
@@ -217,8 +219,8 @@
 .gridWrap {
   overflow-x: auto;
   background: var(--c-card);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
 }
 .grid {
   width: 100%;
@@ -236,8 +238,8 @@
 }
 .grid td {
   padding: 0 10px;
-  height: 44px;
-  border-bottom: 1px solid var(--c-line);
+  height: 48px;
+  border-bottom: 1px solid var(--c-line-2);
   white-space: nowrap;
 }
 .grid tbody tr {
@@ -282,8 +284,8 @@
 /* ---- schedule ----------------------------------------------------------- */
 .schedule {
   background: var(--c-card);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
   overflow: hidden;
 }
 .schedNav {

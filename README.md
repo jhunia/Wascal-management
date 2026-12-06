@@ -62,7 +62,7 @@ Settings for the server live in `.env` (copied from `.env.example`): database fi
 | **i18next** | English and French text (`src/i18n/en.json`, `fr.json`). |
 | **date-fns** | Date maths and formatting. |
 | **Phosphor Icons** | Icons (phosphoricons.com). |
-| **Fontsource (Inter, Fraunces)** | The two typefaces, bundled so they work offline: Inter for text, Fraunces for titles. |
+| **Fontsource (IBM Plex Sans)** | The app's one typeface, bundled so it works offline. |
 | **vite-plugin-pwa** | Lets phones install the app and keeps it working with a weak connection. |
 
 ### API server (the part that holds the data and the rules) — `server/`
@@ -218,18 +218,19 @@ The **frame** around all screens (sidebar, top bar, phone tab bar) is `layout/Ap
 ## 6. The design system
 
 ### Look & feel
-**"A well-kept field notebook."** The tracker is built for WASCAL's leadership and project coordinators, so it should feel calm, warm and personal, not like a generic dashboard.
-- **Warm paper, not cold grey:** cream page (`#f7f3ec`), off-white cards, warm near-black text. **Light mode only** (by decision: there is no dark theme).
-- **Two typefaces:** page and card titles in **Fraunces** (a friendly serif, like a printed report); everything else in **Inter** (clear and plain). Numbers use Inter's tabular figures (class `mono`) so columns line up.
-- **WASCAL colours:** WASCAL blue `#1d5296` for buttons, links and selected things; WASCAL **ochre** for warmth: the marker on the menu item you're on, "today" lines, the small label above each page title.
-- **Earthy status colours:** leaf green (done / on track), clay orange (due soon / at risk), brick red (late / off track). Only late and due-this-week items get coloured pills; everything else stays quiet.
-- **Soft shapes:** 12–16px rounded cards, hairline borders, gentle shadows, 38px buttons.
-- **People first:** "Good morning, Ibrahim", one plain sentence under each title ("1 thing needs you this week"), faces/initials next to every task.
+**"Calm and clear."** The tracker is used by WASCAL's senior leadership and project coordinators, many of whom want something simple and easy to read, not a busy dashboard. It should look like a carefully designed office tool.
+- **Soft grey page, white panels:** grey page (`#f5f6f8`), white panels with thin borders instead of heavy shadows, navy-black text. **Light mode only** (by decision: there is no dark theme).
+- **One typeface:** **IBM Plex Sans** everywhere, at comfortable sizes (15px body on laptop, 16px on phones). Titles use the same family, just heavier. Numbers use tabular figures (class `mono`) so columns line up.
+- **One accent colour:** WASCAL blue `#1d5296` for buttons, links, "you are here" in the menu and the "today" line. Other colours only appear where they mean something.
+- **Status colours with meaning:** green (done / on track), amber (due soon / at risk), red (late / off track). Health is shown as a coloured dot plus a word ("● At risk"). Only late and due-this-week items get coloured labels; everything else stays quiet.
+- **Crisp shapes:** 6–10px corners, hairline borders, 40px buttons, generous row heights (easy to click and read).
+- **Deadline alert:** a white panel with a strong red (or amber) left edge on every page. On phones it shrinks to the headline and two buttons; the list itself is on My work.
+- **People first:** "Good morning, Ibrahim", one plain sentence under each title ("1 thing needs you this week"), initials next to every task.
 
 **The frame** (`src/layout/AppShell.tsx`):
 - **Sidebar** (left, laptop): WASCAL logo, the menu (My work, Overview, Projects, Calendar, What's new, Reports), Settings / Admin, and **you** at the bottom (name, role; click for Settings or Sign out).
 - **Top bar** (above every page): search, **Post update**, and the notifications bell with its count.
-- **Phone** (≤ 960px): the sidebar hides; a slim top bar (logo, search, post, bell, you) and a bottom tab bar with a "More" sheet appear.
+- **Phone** (≤ 960px): the sidebar hides; a slim top bar and a bottom tab bar with a "More" sheet appear. On narrow phones (≤ 600px) the top bar keeps only the logo, **Post update**, the bell and you: search lives on the Projects page.
 
 ### The project page works like Planner
 Opening a project shows the **Board** first, exactly like opening a plan in Planner. Code: `src/features/projects/planner/`.
@@ -257,16 +258,16 @@ Every visual value is a CSS variable. **Change it there and the whole app follow
 
 | Token | Meaning |
 |---|---|
-| `--c-paper`, `--c-paper-2`, `--c-card` | Backgrounds: page (warm paper), sunken, cards (off-white) |
+| `--c-paper`, `--c-paper-2`, `--c-card` | Backgrounds: page (soft grey), sunken / hover, panels (white) |
 | `--c-ink`, `--c-ink-2`, `--c-ink-3` | Text: main, secondary, muted |
-| `--c-line`, `--c-line-strong` | Borders |
+| `--c-line`, `--c-line-2`, `--c-line-strong` | Borders: panels, row dividers inside a panel, inputs |
 | `--c-brand`, `--c-brand-deep`, `--c-brand-soft` | WASCAL blue (links, buttons), deep blue (hover), blue tint (selected items, avatars) |
 | `--c-banner` | Deep blue used on the sign-in page |
-| `--c-ochre`, `--c-ochre-soft`, `--c-ochre-ink` | Warm accent: "due this week", today line, active-menu marker, label above page titles |
+| `--c-ochre`, `--c-ochre-soft`, `--c-ochre-ink` | Small warm accent, used sparingly (e.g. "submitted" status, funder-report flags) |
 | `--c-ok` / `--c-warn` / `--c-risk` / `--c-idle` (+ `-soft`) | Health & status colours |
 | `--c-side`, `--c-side-text`, `--c-side-active` | Sidebar colours |
 | `--c-on-dark`, `--c-on-dark-2` | Text on the blue sign-in panel |
-| `--f-display` / `--f-body` | Fraunces (titles) / Inter (everything else) |
+| `--f-body` (`--f-display`, `--f-mono` point to it) | IBM Plex Sans |
 | `--t-xs` … `--t-3xl` | Text sizes |
 | `--s-1` … `--s-12` | Spacing (4px steps) |
 | `--r-sm/md/lg/pill` | Corner rounding |
@@ -280,8 +281,8 @@ There is **no dark theme**: the app is light mode only, even when the computer o
 | `Button`, `ButtonLink` | Actions / links that look like buttons. `variant="accent"` = the main action (solid WASCAL blue) | `<Button variant="primary" icon={<Plus/>}>Add</Button>` |
 | `HealthBadge` | Project health (pill; `compact` = dot only) | `<HealthBadge health="at_risk" />` |
 | `StatusPill` | Deliverable status | `<StatusPill status="in_progress" />` |
-| `DueChip` | When it's due: red if late, ochre if ≤7 days, plain date otherwise | `<DueChip due="2026-12-01" />` |
-| `PageHeader` | Top of every screen: small ochre label, big serif title, one plain sentence, buttons on the right. `above` for back links/badges, `children` for extra rows | `<PageHeader eyebrow="…" title="…" lede="…" actions={…} />` |
+| `DueChip` | When it's due: red if late, amber if ≤7 days, plain date otherwise | `<DueChip due="2026-12-01" />` |
+| `PageHeader` | Top of every screen: small grey label, clear title, one plain sentence, buttons on the right. `above` for back links/badges, `children` for extra rows | `<PageHeader eyebrow="…" title="…" lede="…" actions={…} />` |
 | `Card` | Panels | `<Card title="…" meta="3" actions={…} flush>…</Card>` |
 | `Stat` | Number tiles (clickable with `onClick`) | `<Stat label="Overdue" value={3} tone="risk" />` |
 | `ProgressBar` | % bars, optional time marker | `<ProgressBar value={60} marker={45} />` |
@@ -478,12 +479,12 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 
 ### Change a colour
 1. Open `src/styles/tokens.css`.
-2. Edit the value, e.g. `--c-ochre: #d9912b;` → `#e0a030;`.
+2. Edit the value, e.g. `--c-brand: #1d5296;` → `#1a4a88;`.
 
 ### Change the font
-Titles use Fraunces (`--f-display`), everything else Inter (`--f-body`). To change one:
-1. `npm install @fontsource-variable/<font-name>` and import it in `src/main.tsx` (next to the two existing imports).
-2. Put its family name first in `--f-display` or `--f-body` in `src/styles/tokens.css` (the font family name is shown on fontsource.org).
+The whole app uses IBM Plex Sans (`--f-body`). To change it:
+1. `npm install @fontsource/<font-name>` and import its weights in `src/main.tsx` (in place of the four IBM Plex Sans imports).
+2. Put its family name first in `--f-body` in `src/styles/tokens.css` (the font family name is shown on fontsource.org). To give titles a different font, set `--f-display` to it.
 3. Remove the old import if nothing uses it any more.
 
 ### Keep the app in step with the WASCAL website

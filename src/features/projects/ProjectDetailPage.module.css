@@ -24,13 +24,13 @@
   margin-bottom: var(--s-1);
 }
 .code {
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--c-brand);
-  background: var(--c-brand-soft);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--c-ink-2);
+  background: var(--c-paper-2);
   padding: 2px 8px;
-  border-radius: var(--r-sm);
+  border-radius: 4px;
 }
 .confidential {
   display: inline-flex;
@@ -41,7 +41,7 @@
   background: var(--c-risk-soft);
   color: var(--c-risk);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .status {
   font-size: 12px;
@@ -60,13 +60,13 @@
   flex-wrap: wrap;
   gap: var(--s-3) var(--s-8);
   margin: 0;
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-4) var(--s-5);
   background: var(--c-card);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
 }
 .facts dt {
-  font-size: 12px;
+  font-size: var(--t-xs);
   font-weight: 400;
   color: var(--c-ink-3);
 }
@@ -121,7 +121,7 @@
   min-height: 50px;
   padding: 0 var(--s-4);
   font-size: var(--t-md);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--c-ink-3);
   white-space: nowrap;
 }
@@ -131,7 +131,7 @@
 }
 .tab span {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 7px;
   border-radius: var(--r-pill);
   background: var(--c-paper-2);
@@ -139,6 +139,7 @@
 }
 .tabOn {
   color: var(--c-brand-deep);
+  font-weight: 600;
 }
 .tabOn::after {
   content: '';
@@ -146,14 +147,18 @@
   left: var(--s-3);
   right: var(--s-3);
   bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
   background: var(--c-brand);
 }
 
 @media (max-width: 720px) {
+  /* phones: facts as a neat two-column list */
   .facts {
-    gap: var(--s-3) var(--s-5);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-4);
   }
   .tab {
     padding: 0 var(--s-3);

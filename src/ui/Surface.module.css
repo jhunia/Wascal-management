@@ -1,10 +1,10 @@
 /* ---- PageHeader: the top of every screen ------------------------------
-   A small label above, a big friendly serif title, one plain sentence
-   underneath, and the page's buttons on the right. Sits on the paper. */
+   A small grey label, a clear title, one plain sentence underneath, and the
+   page's buttons on the right. No boxes: it sits straight on the page. */
 .banner {
   display: grid;
   gap: var(--s-5);
-  margin: 0 0 var(--s-8);
+  margin: 0 0 var(--s-6);
 }
 .bannerMain {
   display: flex;
@@ -18,37 +18,25 @@
   max-width: 900px;
 }
 .bannerEyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   font-size: var(--t-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-ochre-ink);
-  margin-bottom: var(--s-2);
-}
-.bannerEyebrow::before {
-  content: '';
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--c-ochre);
+  color: var(--c-ink-3);
+  margin-bottom: 6px;
 }
 .pageTitle {
-  font-family: var(--f-display);
   font-size: var(--t-2xl);
-  font-weight: 560;
-  font-variation-settings: 'opsz' 72;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--c-ink);
 }
 .lede {
-  margin-top: var(--s-2);
+  margin-top: 6px;
   color: var(--c-ink-2);
   font-size: var(--t-lg);
-  line-height: 1.55;
+  line-height: 1.5;
   max-width: 68ch;
 }
 .actions {
@@ -61,22 +49,22 @@
 }
 @media (max-width: 720px) {
   .pageTitle {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
   }
   .lede {
     font-size: var(--t-md);
   }
   .banner {
-    margin-bottom: var(--s-6);
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
   }
 }
 
-/* ---- Card --------------------------------------------------------------- */
+/* ---- Card: a white panel with a thin border ------------------------------ */
 .card {
   background: var(--c-card);
-  border: 0;
+  border: 1px solid var(--c-line);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
   min-width: 0;
   overflow: hidden;
 }
@@ -85,9 +73,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: var(--s-4) var(--s-5) var(--s-3);
+  padding: var(--s-3) var(--s-5);
   border-bottom: 1px solid var(--c-line);
-  min-height: 52px;
+  min-height: 56px;
   flex-wrap: wrap;
 }
 .cardTitleWrap {
@@ -98,54 +86,60 @@
   margin-right: auto; /* actions wrap under the title on narrow screens */
 }
 .cardTitle {
-  font-family: var(--f-display);
-  font-size: 1.125rem;
-  font-weight: 580;
-  font-variation-settings: 'opsz' 30;
+  font-size: var(--t-lg);
+  font-weight: 600;
   letter-spacing: -0.005em;
 }
 .cardMeta {
   font-size: var(--t-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--c-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .cardBody {
   padding: var(--s-5);
 }
+@media (max-width: 720px) {
+  .cardHead {
+    padding: var(--s-3) var(--s-4);
+    min-height: 52px;
+  }
+  .cardBody {
+    padding: var(--s-4);
+  }
+}
 
-/* ---- Stat --------------------------------------------------------------- */
+/* ---- Stat: one number with its label ------------------------------------- */
 .stat {
   display: grid;
   align-content: start;
-  gap: 4px;
+  gap: 2px;
   text-align: left;
   padding: var(--s-4) var(--s-5);
   background: var(--c-card);
-  border: 1px solid transparent;
+  border: 1px solid var(--c-line);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
   min-width: 0;
   color: var(--c-ink);
 }
 .statBtn {
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 .statBtn:hover {
   border-color: var(--c-line-strong);
-  box-shadow: var(--shadow-2);
+  background: #fbfcfd;
 }
 .statActive {
   border-color: var(--tone);
-  box-shadow: 0 0 0 1px var(--tone);
+  box-shadow: inset 0 0 0 1px var(--tone);
 }
 .statLabel {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: var(--t-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--c-ink-2);
 }
 .statDot {
@@ -156,10 +150,9 @@
   flex: none;
 }
 .statValue {
-  font-family: var(--f-display);
   font-size: 2rem;
-  font-weight: 560;
-  line-height: 1.1;
+  font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -167,7 +160,7 @@
   font-size: var(--t-xs);
   color: var(--c-ink-3);
 }
-.tone_neutral { --tone: var(--c-brand); }
+.tone_neutral { --tone: var(--c-idle); }
 .tone_ok { --tone: var(--c-ok); }
 .tone_warn { --tone: var(--c-warn); }
 .tone_risk { --tone: var(--c-risk); }
@@ -183,11 +176,11 @@
   color: var(--c-ink-2);
 }
 .emptyIcon {
-  color: var(--c-brand);
-  opacity: 0.6;
+  color: var(--c-ink-3);
+  opacity: 0.7;
 }
 .emptyTitle {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-ink);
 }
 .emptyBody {
@@ -217,10 +210,10 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-  font-size: 12px;
-  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: var(--t-xs);
+  font-weight: 500;
   color: var(--c-ink-2);
   background: var(--c-paper-2);
   white-space: nowrap;

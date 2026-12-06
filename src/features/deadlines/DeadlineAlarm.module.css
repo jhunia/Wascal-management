@@ -1,73 +1,64 @@
-/* Deadline alarm: loud on purpose. Red = late / due today, orange = due soon. */
+/* Deadline alarm: clear, not shouting. A white panel with a strong coloured
+   edge on every page. Red = late / due today, amber = due soon.
+   On phones it shrinks to the headline and two buttons. */
 
 .critical {
   --a: var(--c-risk);
-  --a-deep: #8f2a21;
+  --a-deep: #962a21;
   --a-soft: var(--c-risk-soft);
-  --a-ring: rgba(178, 58, 47, 0.35);
 }
 .warning {
   --a: var(--c-warn);
   --a-deep: #8a4710;
   --a-soft: var(--c-warn-soft);
-  --a-ring: rgba(179, 97, 26, 0.3);
 }
 
 /* ---- banner -------------------------------------------------------------- */
 .banner {
-  margin: var(--s-4) var(--gutter) 0;
+  margin: var(--s-5) auto 0;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--content-max) - 2 * var(--gutter));
   border-radius: var(--r-lg);
-  background: var(--a-soft);
-  border: 1.5px solid var(--a);
-  box-shadow: 0 6px 20px var(--a-ring);
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-left: 4px solid var(--a);
   overflow: hidden;
-  animation: bannerIn 0.35s var(--ease);
-}
-.banner.critical {
-  /* a slow "breathing" glow so a late deadline keeps catching the eye */
-  animation: bannerIn 0.35s var(--ease), breathe 2.4s ease-in-out 0.4s infinite;
 }
 .bannerHead {
   display: flex;
   align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-4) var(--s-5);
-  background: var(--a);
-  color: #fff;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5);
 }
 .siren {
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-}
-.critical .siren {
-  animation: ring 1.2s ease-in-out infinite;
+  background: var(--a-soft);
+  color: var(--a);
 }
 .bannerText {
   min-width: 0;
   flex: 1;
 }
 .bannerText h2 {
-  font-family: var(--f-display);
-  font-size: 1.3rem;
-  font-weight: 620;
-  line-height: 1.2;
-  color: #fff;
+  font-size: var(--t-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--a-deep);
 }
 .bannerText h2 small {
-  font-family: var(--f-body);
   font-size: var(--t-md);
   font-weight: 500;
-  opacity: 0.9;
+  color: var(--c-ink-2);
 }
 .bannerText p {
-  margin-top: 2px;
-  font-size: var(--t-md);
-  color: rgba(255, 255, 255, 0.92);
+  margin-top: 1px;
+  font-size: var(--t-sm);
+  color: var(--c-ink-2);
 }
 .bannerActions {
   display: flex;
@@ -83,70 +74,68 @@
   height: 36px;
   padding: 0 var(--s-4);
   border-radius: var(--r-sm);
-  background: #fff;
-  color: var(--a-deep);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.seeAll:hover {
-  color: var(--a-deep);
-  background: #fff7f5;
-}
-.snooze {
-  height: 36px;
-  padding: 0 var(--s-3);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: var(--r-sm);
-  background: transparent;
+  background: var(--a);
   color: #fff;
   font-weight: 600;
   white-space: nowrap;
 }
+.seeAll:hover {
+  background: var(--a-deep);
+  color: #fff;
+}
+.snooze {
+  height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-card);
+  color: var(--c-ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
 .snooze:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--c-paper);
+  color: var(--c-ink);
 }
 
 .rows {
   list-style: none;
   margin: 0;
-  padding: var(--s-2);
-  display: grid;
-  gap: 2px;
+  padding: 0;
+  border-top: 1px solid var(--c-line-2);
+}
+.rows li + li {
+  border-top: 1px solid var(--c-line-2);
 }
 .row {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-4);
   width: 100%;
-  min-height: 44px;
-  padding: var(--s-2) var(--s-3);
+  min-height: 46px;
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-5);
   border: 0;
-  border-radius: var(--r-sm);
   background: transparent;
   text-align: left;
   color: var(--c-ink);
 }
 .row:hover {
-  background: var(--c-card);
+  background: var(--c-paper);
 }
 .pill {
   flex: none;
-  min-width: 108px;
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
+  min-width: 96px;
   font-size: var(--t-sm);
-  font-weight: 700;
-  text-align: center;
+  font-weight: 600;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .pill_late,
 .pill_today {
-  background: var(--c-risk);
-  color: #fff;
+  color: var(--c-risk);
 }
 .pill_soon {
-  background: var(--c-warn);
-  color: #fff;
+  color: var(--c-warn);
 }
 .rowTitle {
   flex: 1;
@@ -156,12 +145,14 @@
   white-space: nowrap;
 }
 .rowTitle b {
-  color: var(--c-brand);
+  font-weight: 500;
+  color: var(--c-ink-3);
+  margin-right: 4px;
 }
 .rowProject {
   flex: none;
   font-size: var(--t-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--c-ink-3);
 }
 .reportFlag {
@@ -169,34 +160,34 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 8px;
-  border-radius: var(--r-pill);
+  padding: 1px 7px;
+  border-radius: 4px;
   background: var(--c-ochre-soft);
   color: var(--c-ochre-ink);
   font-size: var(--t-xs);
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
+/* WASCAL-wide line for leadership */
 .orgLine {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: var(--s-3) var(--s-5);
-  border-top: 1px solid var(--c-line);
+  border-top: 1px solid var(--c-line-2);
   background: var(--c-card);
   color: var(--c-risk);
-  font-weight: 700;
+  font-size: var(--t-sm);
+  font-weight: 600;
 }
 .orgLine:hover {
-  color: #8f2a21;
+  background: var(--c-paper);
+  color: #962a21;
 }
 .org {
   --a: var(--c-risk);
-  --a-soft: var(--c-card);
-  --a-ring: rgba(178, 58, 47, 0.15);
-  border-width: 1px;
 }
 .org .orgLine {
   border-top: 0;
@@ -207,12 +198,17 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  margin: var(--s-3) var(--gutter) 0;
-  padding: 6px var(--s-4);
-  border-radius: var(--r-pill);
-  background: var(--a);
-  color: #fff;
+  margin: var(--s-4) auto 0;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--content-max) - 2 * var(--gutter));
+  padding: 8px var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--a-soft);
+  color: var(--a-deep);
   font-size: var(--t-sm);
+}
+.thin b {
+  font-weight: 600;
 }
 .thin button {
   margin-left: auto;
@@ -220,11 +216,12 @@
   align-items: center;
   gap: 4px;
   border: 0;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border-radius: var(--r-pill);
-  padding: 2px 10px;
+  background: transparent;
+  color: var(--a-deep);
+  padding: 2px 6px;
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---- daily check pop-up -------------------------------------------------- */
@@ -239,22 +236,21 @@
 .modalBackdrop {
   position: absolute;
   inset: 0;
-  background: rgba(38, 20, 14, 0.55);
-  backdrop-filter: blur(3px);
+  background: rgba(16, 24, 36, 0.5);
   animation: fade 0.2s var(--ease);
 }
 .modal {
   position: relative;
-  width: min(620px, 100%);
+  width: min(600px, 100%);
   max-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
   border-radius: var(--r-lg);
   background: var(--c-card);
   box-shadow: var(--shadow-3);
-  border-top: 8px solid var(--a);
+  border-top: 4px solid var(--a);
   overflow: hidden;
-  animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: pop 0.25s var(--ease);
 }
 .modalTop {
   display: flex;
@@ -265,84 +261,84 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--a-soft);
   color: var(--a);
-  box-shadow: 0 0 0 0 var(--a-ring);
-  animation: pulse 1.6s ease-out infinite;
 }
 .modalEyebrow {
   font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--a);
 }
 .modal h2 {
-  font-size: 1.6rem;
+  font-size: var(--t-xl);
   margin-top: 2px;
 }
 .modalLede {
   margin-top: var(--s-2);
   color: var(--c-ink-2);
-  font-size: var(--t-lg);
-  line-height: 1.5;
+  font-size: var(--t-md);
+  line-height: 1.55;
 }
 .modalList {
   list-style: none;
-  margin: 0;
-  padding: 0 var(--s-4);
-  display: grid;
-  gap: var(--s-2);
+  margin: 0 var(--s-6);
+  padding: 0;
   overflow-y: auto;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+.modalList li + li {
+  border-top: 1px solid var(--c-line-2);
 }
 .modalRow {
   display: flex;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  padding: var(--s-2);
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-md);
+  padding: var(--s-3);
+  border: 0;
   background: var(--c-card);
   text-align: left;
   color: var(--c-ink);
 }
 .modalRow:hover {
-  border-color: var(--a);
-  box-shadow: 0 0 0 3px var(--a-ring);
+  background: var(--c-paper);
 }
 .count {
   flex: none;
-  width: 72px;
-  height: 56px;
+  width: 64px;
   display: grid;
-  place-items: center;
+  justify-items: center;
   align-content: center;
+  padding: 6px 0;
   border-radius: var(--r-sm);
-  color: #fff;
   line-height: 1;
 }
 .count b {
-  font-family: var(--f-display);
-  font-size: 1.5rem;
-  font-weight: 650;
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .count small {
   margin-top: 3px;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 .count_late,
 .count_today {
-  background: var(--c-risk);
+  background: var(--c-risk-soft);
+  color: var(--c-risk);
 }
 .count_soon {
-  background: var(--c-warn);
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
 }
 .modalRowText {
   flex: 1;
@@ -351,7 +347,7 @@
   gap: 2px;
 }
 .modalRowText b {
-  font-weight: 600;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -362,7 +358,6 @@
   gap: 8px;
   color: var(--c-ink-3);
   font-size: var(--t-sm);
-  font-weight: 600;
 }
 .more {
   padding: var(--s-2) var(--s-6) 0;
@@ -376,7 +371,7 @@
   gap: var(--s-2);
   flex-wrap: wrap;
   padding: var(--s-4) var(--s-6) var(--s-5);
-  margin-top: var(--s-3);
+  margin-top: var(--s-4);
   border-top: 1px solid var(--c-line);
 }
 .permOk {
@@ -390,69 +385,66 @@
 }
 
 /* ---- motion -------------------------------------------------------------- */
-@keyframes bannerIn {
-  from { opacity: 0; transform: translateY(-6px); }
-}
-@keyframes breathe {
-  0%, 100% { box-shadow: 0 6px 20px var(--a-ring); }
-  50% { box-shadow: 0 6px 28px var(--a-ring), 0 0 0 4px var(--a-ring); }
-}
-@keyframes ring {
-  0%, 60%, 100% { transform: rotate(0); }
-  10%, 30%, 50% { transform: rotate(-12deg); }
-  20%, 40% { transform: rotate(12deg); }
-}
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 var(--a-ring); }
-  100% { box-shadow: 0 0 0 16px transparent; }
-}
 @keyframes pop {
-  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 @keyframes fade {
   from { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .banner,
-  .banner.critical,
-  .critical .siren,
-  .modalIcon,
   .modal {
     animation: none;
   }
 }
 
-/* ---- phone --------------------------------------------------------------- */
+/* ---- phone: just the headline and two buttons ---------------------------- */
 @media (max-width: 720px) {
+  .banner {
+    margin-top: var(--s-3);
+  }
   .bannerHead {
     flex-wrap: wrap;
-    padding: var(--s-3) var(--s-4);
-    gap: var(--s-3);
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+    gap: var(--s-2) var(--s-3);
   }
   .siren {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
   .bannerText h2 {
-    font-size: 1.1rem;
+    font-size: var(--t-md);
+  }
+  .bannerText h2 small,
+  .bannerText p {
+    display: none;
   }
   .bannerActions {
     width: 100%;
-    justify-content: stretch;
+    flex-wrap: nowrap;
   }
   .seeAll,
   .snooze {
     flex: 1;
     justify-content: center;
+    height: 40px;
+  }
+  /* the list itself is on My work ("See it"); the WASCAL-wide line is on Overview */
+  .rows,
+  .orgLine,
+  .org {
+    display: none;
   }
   .row {
     flex-wrap: wrap;
-    gap: 6px var(--s-2);
+    gap: 2px var(--s-2);
+    padding: var(--s-2) var(--s-4);
   }
   .rowTitle {
     flex-basis: 100%;
     order: 3;
-    white-space: normal;
+  }
+  .reportFlag {
+    display: none;
   }
   .pill {
     min-width: 0;
@@ -460,8 +452,14 @@
   .modalTop {
     padding: var(--s-5) var(--s-4) var(--s-3);
   }
+  .modalIcon {
+    display: none;
+  }
+  .modalList {
+    margin: 0 var(--s-4);
+  }
   .modal h2 {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
   }
   .modalFoot {
     padding: var(--s-3) var(--s-4) var(--s-4);

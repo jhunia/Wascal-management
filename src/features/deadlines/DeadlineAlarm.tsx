@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DEADLINE ALARM: the loud parts of the app. Missed deadlines cost WASCAL
+   DEADLINE ALARM: the attention-grabbing parts of the app. Missed deadlines cost WASCAL
    money, so they must be impossible to miss. Four signals (all fed by
    ./pressure.ts):
 
@@ -14,7 +14,7 @@
                                 and it blinks "⚠ 2 deadlines missed" while the tab
                                 is in the background
                               • one desktop notification a day (if you allowed it)
-   4. The bell in the top bar pulses red (AppShell reads `level`).
+   4. The bell in the top bar turns red and rings (AppShell reads `level`).
 
    Wording: src/i18n/en.json + fr.json → "alarm". Styles: DeadlineAlarm.module.css
    ========================================================================== */
@@ -137,7 +137,7 @@ export function DeadlineBanner({ pressure: p }: { pressure: DeadlinePressure }) 
     <section className={cx(s.banner, critical ? s.critical : s.warning)} role="alert" aria-live="assertive">
       <div className={s.bannerHead}>
         <span className={s.siren} aria-hidden>
-          {critical ? <WarningOctagon size={26} weight="fill" /> : <Alarm size={26} weight="fill" />}
+          {critical ? <WarningOctagon size={20} weight="fill" /> : <Alarm size={20} weight="fill" />}
         </span>
         <div className={s.bannerText}>
           <h2>
@@ -222,7 +222,7 @@ export function DailyDeadlineCheck({ pressure: p }: { pressure: DeadlinePressure
       <div className={cx(s.modal, critical ? s.critical : s.warning)} role="alertdialog" aria-modal="true" aria-labelledby="deadline-check-title">
         <div className={s.modalTop}>
           <span className={s.modalIcon} aria-hidden>
-            {critical ? <WarningOctagon size={30} weight="fill" /> : <Alarm size={30} weight="fill" />}
+            {critical ? <WarningOctagon size={26} weight="fill" /> : <Alarm size={26} weight="fill" />}
           </span>
           <div>
             <p className={s.modalEyebrow}>{t('alarm.checkEyebrow')}</p>

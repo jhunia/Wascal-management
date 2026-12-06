@@ -16,8 +16,8 @@
   text-align: left;
   padding: 10px var(--s-3);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--c-ink-3);
   background: var(--c-paper);
@@ -26,7 +26,7 @@
 }
 .table td {
   padding: 14px var(--s-3);
-  border-bottom: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line-2);
   vertical-align: middle;
 }
 .table tbody tr:hover {
@@ -46,8 +46,8 @@
 }
 .pcell .mono,
 .pcell span {
-  font-weight: 700;
-  color: var(--c-brand);
+  font-weight: 600;
+  color: var(--c-ink);
 }
 .pcell small {
   font-size: 12.5px;
@@ -61,7 +61,7 @@
   text-align: right;
 }
 .lateNum {
-  font-weight: 800;
+  font-weight: 600;
   color: var(--c-risk);
 }
 .money {
@@ -96,8 +96,8 @@
 .stack {
   display: flex;
   gap: 2px;
-  height: 10px;
-  border-radius: var(--r-pill);
+  height: 8px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .stack i {
@@ -147,8 +147,8 @@
 }
 .countries .cOn {
   border-color: var(--c-brand);
-  background: var(--c-brand);
+  background: var(--c-brand-soft);
 }
 .countries .cOn * {
-  color: #fff;
+  color: var(--c-brand-deep);
 }
