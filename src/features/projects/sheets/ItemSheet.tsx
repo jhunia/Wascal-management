@@ -8,6 +8,7 @@
      • Edit details : title, type, work package, owner, milestone flag
      • Delete       : only for mistakes; cancelling keeps it in history
      • History      : every change to this item
+   • Project link : "Part of PV2H · … — Open project" takes you to the whole project
    Also used to ADD a new item (target has `itemType` instead of `itemId`).
    Who sees which buttons: src/lib/permissions.ts (answers from the server).
    There are no approval chains (see server/src/access.ts): the owner or a
@@ -15,9 +16,12 @@
    "submitted", a manager marks them done once the funder accepts.
    ========================================================================== */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowCounterClockwise,
+  ArrowRight,
+  FolderOpen,
   CalendarPlus,
   CheckCircle,
   LinkSimple,
@@ -120,9 +124,22 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
       <div className={s.summary}>
         <StatusPill status={item.status} />
         <DueChip due={item.due} done={!open} />
-        <Tag>{p.code}</Tag>
         {d?.isMilestone && <Tag>◆ {t('kind.milestone')}</Tag>}
       </div>
+
+      {/* ---- which project, with a way to open the whole project ---- */}
+      <Link to={`/projects/${p.id}`} className={s.projectLink} onClick={onClose}>
+        <FolderOpen size={20} className={s.projectIcon} />
+        <span className={s.projectName}>
+          <small>{t('item.partOf')}</small>
+          <b>
+            {p.code} · {p.title}
+          </b>
+        </span>
+        <span className={s.projectGo}>
+          {t('item.openProject')} <ArrowRight size={14} weight="bold" />
+        </span>
+      </Link>
 
       <dl className={s.facts}>
         <dt>{t('item.owner')}</dt>

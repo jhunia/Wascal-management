@@ -13,6 +13,53 @@
   gap: 8px;
   margin-bottom: var(--s-4);
 }
+/* "Part of PV2H · … — Open project" */
+.projectLink {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+  padding: 10px var(--s-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md, 8px);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+.projectLink:hover {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+  text-decoration: none;
+}
+.projectIcon {
+  flex: none;
+  color: var(--c-brand);
+}
+.projectName {
+  display: grid;
+  min-width: 0;
+}
+.projectName small {
+  font-size: var(--t-xs);
+  color: var(--c-ink-3);
+}
+.projectName b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.projectGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--c-brand);
+  white-space: nowrap;
+}
 .facts {
   display: grid;
   grid-template-columns: 130px 1fr;

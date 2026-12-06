@@ -668,7 +668,9 @@
     "dueEditNote": "To change the due date, use \"Change due date\" so the change is recorded.",
     "funderRef": "Funder approval reference",
     "funderRefHint": "e.g. the funder's letter or email approving the new date.",
-    "funderRefPh": "e.g. BMFTR email of 12 Nov, ref. 01LG2089"
+    "funderRefPh": "e.g. BMFTR email of 12 Nov, ref. 01LG2089",
+    "partOf": "Part of",
+    "openProject": "Open project"
   },
   "history": {
     "none": "No changes recorded yet.",

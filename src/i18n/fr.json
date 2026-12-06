@@ -668,7 +668,9 @@
     "dueEditNote": "Pour changer l’échéance, utilisez « Changer l’échéance » afin que le changement soit enregistré.",
     "funderRef": "Référence de l’accord du bailleur",
     "funderRefHint": "ex. la lettre ou l’e-mail du bailleur approuvant la nouvelle date.",
-    "funderRefPh": "ex. e-mail BMFTR du 12 nov., réf. 01LG2089"
+    "funderRefPh": "ex. e-mail BMFTR du 12 nov., réf. 01LG2089",
+    "partOf": "Fait partie de",
+    "openProject": "Ouvrir le projet"
   },
   "history": {
     "none": "Aucun changement enregistré.",
