@@ -289,7 +289,10 @@
     "none": "Pas encore de mise à jour",
     "noneHint": "Publiez la première : qu’a fait l’équipe jusqu’ici ?",
     "noProgress": "L’avancement (%) est fixé par le responsable ou l’adjoint. Décrivez ce que vous avez fait ; quand l’élément est terminé, ouvrez-le et choisissez « Marquer comme terminé ».",
-    "deliverableHintMember": "Facultatif : indiquez le livrable concerné par cette mise à jour."
+    "deliverableHintMember": "Facultatif : indiquez le livrable concerné par cette mise à jour.",
+    "show": "Afficher",
+    "everything": "Tout",
+    "postsOnly": "Publications"
   },
   "calendar": {
     "title": "Calendrier des échéances",
@@ -976,7 +979,7 @@
         },
         {
           "h": "Mises à jour",
-          "p": "L'équipe publie ici de courtes mises à jour ; le responsable ou son adjoint fixe le % d'avancement. Historique montre chaque modification, qui l'a faite et quand."
+          "p": "L'équipe publie ici de courtes mises à jour ; le responsable ou son adjoint fixe le % d'avancement. Les changements importants y apparaissent aussi (dépenses, statut, équipe, dates). Historique montre chaque modification, qui l'a faite et quand."
         },
         {
           "h": "Équipe et rapports",
@@ -1055,5 +1058,19 @@
     "sourcePlaceholder": "ex. Grand livre PV2H, clôture de novembre",
     "save": "Enregistrer",
     "overBudget": "C'est plus que le budget total. Vérifiez le chiffre, ou demandez au responsable si le budget doit être révisé."
+  },
+  "editedField": {
+    "title": "titre",
+    "summary": "résumé",
+    "programmeId": "programme",
+    "funders": "bailleurs",
+    "countries": "pays",
+    "partners": "partenaires",
+    "start": "date de début",
+    "startDate": "date de début",
+    "end": "date de fin",
+    "endDate": "date de fin",
+    "budgetEUR": "budget",
+    "spentEUR": "dépenses"
   }
 }

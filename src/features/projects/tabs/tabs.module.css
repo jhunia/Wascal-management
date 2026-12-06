@@ -259,3 +259,35 @@
     display: none;
   }
 }
+
+/* ---- Updates: a project change (spending, status, team…) between posts --- */
+.changeRow {
+  padding-bottom: var(--s-4) !important;
+}
+.change {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: 8px 12px;
+  border: 1px dashed var(--c-line);
+  border-radius: var(--r-md, 8px);
+  background: var(--c-paper);
+}
+.change p {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--c-ink-2);
+}
+.changeIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--c-ink-3);
+}
+.changeDetail {
+  color: var(--c-ink-3);
+}
+.changeTime {
+  margin-left: 8px;
+  font-size: var(--t-xs);
+  color: var(--c-ink-3);
+}

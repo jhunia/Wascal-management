@@ -198,7 +198,7 @@ WASCAL-tracker/
 | ↳ Work → Charts | `…/charts` | `planner/PlanCharts.tsx` | Status doughnut, tasks per bucket, tasks per person |
 | ↳ Work → Timeline | `…/timeline` | `tabs/TimelineTab.tsx` → `Gantt.tsx` | Gantt chart of work packages with deliverable/milestone/report markers |
 | ↳ Work → Deliverables | `…/deliverables` | `tabs/DeliverablesTab.tsx` | Work packages (add/edit/delete) + every deliverable/milestone/report; add new ones |
-| ↳ **Updates** | `…/updates` | `tabs/UpdatesTab.tsx` | Progress diary (newest first) |
+| ↳ **Updates** | `…/updates` | `tabs/UpdatesTab.tsx` | The project diary, newest first: team posts **plus important changes** taken from History (spending updated, status changed, lead/team changes, details edited (only the fields that changed), due dates moved, items added/removed, work finished or sent to the funder). *Everything / Team posts* switch. Which changes count: `CHANGE_ACTIONS` in the file |
 | ↳ Updates → History | `…/history` | `tabs/HistoryTab.tsx` | Every change: who, what, when (audit trail) |
 | ↳ **Team & reports** | `…/team` (or `…/reports`) | `tabs/TeamTab.tsx` + `tabs/ReportsTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries; then the funder reports (technical/financial/final), add reports |
 | Item panel | (sheet, any page) | `features/projects/sheets/ItemSheet.tsx` | Opens when you click any deliverable/report row |
@@ -432,8 +432,8 @@ planned → active → closing → closed
 - **Budget** (the total grant) is set when the project is created; leads, deputies and leadership can change it in **Edit details**.
 - **Spent so far** is kept up to date by **finance staff on the project's team** (and executives) with **More → Update spending** (also a link under *Budget* in the Summary's Key facts). Code: `features/projects/sheets/SpendingSheet.tsx`, server route `POST /api/projects/:id/spending`.
 - The real accounts stay in WASCAL's finance system. After the month-end close, finance copies one number into the tracker: the total spent, the **"as of"** date it is valid for, and (optional) **where it comes from** (e.g. "Ledger report PV2H, November close" or a SharePoint link).
-- Every update is kept in the `spending_updates` table and shows in the project's **History** ("Kwame Asante updated the spending · €210,000 → €245,000 (as of 30 Nov 2026)"). The project page shows "€245k spent (20%) · as of 30 Nov 2026".
-- Who can **see** budgets: leads/deputies, finance on the team and leadership. Other team members see "—".
+- Every update is kept in the `spending_updates` table and shows in the project's **Updates** and **History** ("Kwame Asante updated the spending · €210,000 → €245,000 (as of 30 Nov 2026)"). The project page shows "€245k spent (20%) · as of 30 Nov 2026".
+- Who can **see** budgets: leads/deputies, finance on the team and leadership. Other team members see "—", and in Updates/History they see "updated the spending" without the amounts (the server leaves them out).
 - Spending faster than time passes (more than 15 points ahead) turns the project amber: see *Project health* above.
 
 ### Item statuses (deliverables, milestones, funder reports)

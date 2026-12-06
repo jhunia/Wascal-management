@@ -289,7 +289,10 @@
     "none": "No updates yet",
     "noneHint": "Post the first one: what has the team done so far?",
     "noProgress": "Progress % is set by the project lead or deputy. Describe what you did; when the item is finished, open it and choose \"Mark as finished\".",
-    "deliverableHintMember": "Optional: say which deliverable this update is about."
+    "deliverableHintMember": "Optional: say which deliverable this update is about.",
+    "show": "Show",
+    "everything": "Everything",
+    "postsOnly": "Team posts"
   },
   "calendar": {
     "title": "Deadlines calendar",
@@ -976,7 +979,7 @@
         },
         {
           "h": "Updates",
-          "p": "The team posts short updates here; the lead or deputy sets the progress %. History shows every change, who made it and when."
+          "p": "The team posts short updates here; the lead or deputy sets the progress %. Important changes appear here too (spending, status, team, dates). History shows every change, who made it and when."
         },
         {
           "h": "Team & reports",
@@ -1055,5 +1058,19 @@
     "sourcePlaceholder": "e.g. Ledger report PV2H, November close",
     "save": "Save spending",
     "overBudget": "This is more than the total budget. Check the figure, or ask the lead whether the budget needs revising."
+  },
+  "editedField": {
+    "title": "title",
+    "summary": "summary",
+    "programmeId": "programme",
+    "funders": "funders",
+    "countries": "countries",
+    "partners": "partners",
+    "start": "start date",
+    "startDate": "start date",
+    "end": "end date",
+    "endDate": "end date",
+    "budgetEUR": "budget",
+    "spentEUR": "spending"
   }
 }

@@ -125,9 +125,16 @@ export async function writeRoutes(app: FastifyInstance) {
 
     const sets: string[] = [];
     const vals: unknown[] = [];
+    const changed: string[] = []; // field names, for History / the Updates tab
+    const was: Record<string, unknown> = {
+      title: db.title, summary: db.summary, programmeId: db.programmeId, countries: db.countries, partners: db.partners,
+      startDate: db.start, endDate: db.end, budgetEUR: db.budgetEUR, spentEUR: db.spentEUR,
+    };
     const set = (col: string, val: unknown) => {
+      if (String(was[col]) === String(val)) return; // unchanged: don't write or log it
       sets.push(`${col} = ?`);
       vals.push(val);
+      changed.push(col);
     };
     if ('title' in b) set('title', str(b.title, 200));
     if ('summary' in b) set('summary', str(b.summary));
@@ -143,11 +150,15 @@ export async function writeRoutes(app: FastifyInstance) {
       if ('funders' in b) {
         const ids = await funderIds(b.funders);
         need(ids.length > 0, 'funderRequired');
+        const before = db.funders.map((f) => f.funderId).sort().join();
+        if ([...ids].sort().join() !== before) changed.push('funders');
         await run('DELETE FROM project_funders WHERE projectId = ?', db.id);
         for (const f of ids) await run('INSERT INTO project_funders (projectId, funderId) VALUES (?, ?)', db.id, f);
       }
     });
-    await log(db.id, v.id, 'project_edited', Object.keys(b).join(', '));
+    // only what really changed, as field names (the browser shows them in words;
+    // amounts are left out so the budget stays private)
+    if (changed.length) await log(db.id, v.id, 'project_edited', changed.join(', '));
     return { ok: true };
   });
 

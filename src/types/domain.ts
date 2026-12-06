@@ -257,7 +257,7 @@ export interface ActivityEntry {
     | 'wp_added' | 'wp_edited' | 'wp_removed'
     | 'item_added' | 'item_edited' | 'item_removed' | 'item_status' | 'item_extended' | 'item_reassigned'
     | 'evidence_added' | 'evidence_removed'
-    | 'confidential_changed' | 'progress_changed';
+    | 'confidential_changed' | 'progress_changed' | 'spending_updated';
   /** short free text shown after the action, e.g. "D2.1 → 21 Dec (funder approved)" */
   detail?: string;
 }

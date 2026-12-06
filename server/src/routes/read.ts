@@ -90,9 +90,14 @@ export async function readRoutes(app: FastifyInstance) {
   /** History (audit trail), full access only. */
   app.get<{ Params: { id: string } }>('/api/projects/:id/activity', async (req) => {
     const v = await identify(req);
-    await projectFor(v, req.params.id, 'full');
+    const { can } = await projectFor(v, req.params.id, 'full');
     return (await all<ActivityEntry & { targetId?: string | null }>('SELECT * FROM activity WHERE projectId = ? ORDER BY at DESC', req.params.id)).map(
-      ({ targetId: _t, ...a }) => ({ ...a, itemId: a.itemId ?? undefined, detail: a.detail ?? undefined }),
+      ({ targetId: _t, ...a }) => ({
+        ...a,
+        itemId: a.itemId ?? undefined,
+        // amounts are only for people who may see the budget
+        detail: a.action === 'spending_updated' && !can.seeBudget ? undefined : (a.detail ?? undefined),
+      }),
     );
   });
 

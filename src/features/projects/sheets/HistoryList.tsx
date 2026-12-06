@@ -15,17 +15,28 @@ const PROJECT_STATUS = /\b(planned|active|on_hold|closing|closed|cancelled)\b/g;
 const PERSON_ID = /\bu-[a-z0-9]+\b/g;
 const ISO_DATE = /\b(\d{4}-\d{2}-\d{2})\b/g;
 
-export function HistoryList({ entries, compact }: { entries: ActivityEntry[]; compact?: boolean }) {
+/** Turns stored codes into readable words: ids → names, status codes → labels, dates → "12 Dec 2026". */
+export function usePrettyDetail() {
   const { t } = useTranslation();
   const { person } = useLookup();
-
-  /** Turns stored codes into readable words: ids → names, status codes → labels, dates → "12 Dec 2026". */
-  const pretty = (e: ActivityEntry) =>
-    (e.detail ?? '')
+  return (e: ActivityEntry) =>
+    e.action === 'project_edited'
+      ? // "title, budgetEUR" → "title, budget"
+        (e.detail ?? '')
+          .split(/,\s*/)
+          .map((k) => t(`editedField.${k}`, { defaultValue: k }))
+          .join(', ')
+      : (e.detail ?? '')
       .replace(PERSON_ID, (id) => person(id)?.name ?? id)
       .replace(ITEM_STATUS, (st) => t(`status.${st}`))
       .replace(PROJECT_STATUS, (st) => t(`projectStatus.${st}`))
       .replace(ISO_DATE, (d) => format(parseISO(d), 'd MMM yyyy'));
+}
+
+export function HistoryList({ entries, compact }: { entries: ActivityEntry[]; compact?: boolean }) {
+  const { t } = useTranslation();
+  const { person } = useLookup();
+  const pretty = usePrettyDetail();
 
   if (!entries.length) return <p className="muted">{t('history.none')}</p>;
 
