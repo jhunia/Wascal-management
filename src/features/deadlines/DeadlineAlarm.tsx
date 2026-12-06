@@ -3,11 +3,12 @@
    money, so they must be impossible to miss. Four signals (all fed by
    ./pressure.ts):
 
-   1. <DeadlineBanner/>       on EVERY page, under the top bar.
+   1. <DeadlineBanner/>       a slim one-line strip under the top bar on every
+                              page except My work (which opens with the Late list).
         red    = something you're responsible for is late or due today
-        orange = due in the next 3 days / funder report in the next 14
-        "Remind me in 1 hour" shrinks it to a thin bar; it never disappears
-        while something is late. Leadership also see a WASCAL-wide line.
+        amber  = due in the next 3 days / funder report in the next 14
+        It stays while something is late. Leadership see WASCAL-wide problems
+        on the Overview ("Needs attention").
    2. <DailyDeadlineCheck/>   a pop-up the first time you open the app each day
                               ("Before you start, Ibrahim…") listing what can't wait.
    3. useDeadlineSignals()    • browser tab title "(2) late · WASCAL Project Tracker",
@@ -22,7 +23,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alarm, ArrowRight, BellRinging, CaretDown, Clock, FileText, Siren, WarningOctagon } from '@phosphor-icons/react';
+import { Alarm, ArrowRight, BellRinging, FileText, WarningOctagon } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { useLookup } from '@/api/hooks';
 import { useItemPanel } from '@/layout/ItemPanel';
@@ -49,7 +50,6 @@ const store = {
     }
   },
 };
-const SNOOZE_MS = 60 * 60 * 1000; // "Remind me in 1 hour"
 const todayISO = () => toISO(today());
 
 /** "5 days late" / "Due today" / "2 days left", plus the colour to use. */
@@ -63,46 +63,12 @@ function useCountdown() {
 }
 
 // ===========================================================================
-// 1. Banner
+// 1. Strip: one calm line under the top bar on every page except My work
+//    (My work itself opens with the "Late" list, so it needs no strip).
 // ===========================================================================
 export function DeadlineBanner({ pressure: p }: { pressure: DeadlinePressure }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const { openItem } = useItemPanel();
-  const countdown = useCountdown();
-  const key = `wascal-tracker:alarm-snooze:${user?.id}`;
-  const [snoozedUntil, setSnoozedUntil] = useState(() => Number(store.get(key) ?? 0));
-  const [, tick] = useState(0);
-
-  // re-check the snooze every minute so the banner comes back on time
-  useEffect(() => {
-    const id = window.setInterval(() => tick((n) => n + 1), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const snoozed = Date.now() < snoozedUntil;
-  const snooze = () => {
-    const until = Date.now() + SNOOZE_MS;
-    store.set(key, String(until));
-    setSnoozedUntil(until);
-  };
-  const wake = () => {
-    store.set(key, '0');
-    setSnoozedUntil(0);
-  };
-
-  const orgLine =
-    p.isLeadership && p.orgLate.length > 0 ? (
-      <Link to="/portfolio" className={s.orgLine}>
-        <Siren size={16} weight="fill" />
-        {t('alarm.org', { count: p.orgLate.length, projects: p.orgLateProjects })}
-        <ArrowRight size={14} weight="bold" />
-      </Link>
-    ) : null;
-
-  if (p.level === 'calm') {
-    return orgLine ? <div className={cx(s.banner, s.org)}>{orgLine}</div> : null;
-  }
+  if (p.level === 'calm') return null;
 
   const critical = p.level === 'critical';
   const title = p.late.length
@@ -119,66 +85,17 @@ export function DeadlineBanner({ pressure: p }: { pressure: DeadlinePressure }) 
       ? t('alarm.plusSoon', { count: p.soon.length })
       : '';
 
-  // Snoozed: a thin bar that still tells you something is wrong.
-  if (snoozed) {
-    return (
-      <div className={cx(s.thin, critical ? s.critical : s.warning)} role="status">
-        {critical ? <WarningOctagon size={16} weight="fill" /> : <Clock size={16} weight="fill" />}
-        <b>{title}</b>
-        <button onClick={wake}>
-          {t('alarm.show')} <CaretDown size={12} weight="bold" />
-        </button>
-      </div>
-    );
-  }
-
-  const shown = p.all.slice(0, 3);
   return (
-    <section className={cx(s.banner, critical ? s.critical : s.warning)} role="alert" aria-live="assertive">
-      <div className={s.bannerHead}>
-        <span className={s.siren} aria-hidden>
-          {critical ? <WarningOctagon size={20} weight="fill" /> : <Alarm size={20} weight="fill" />}
-        </span>
-        <div className={s.bannerText}>
-          <h2>
-            {title}
-            {extra && <small> · {extra}</small>}
-          </h2>
-          <p>{critical ? t('alarm.costCritical') : t('alarm.costWarning')}</p>
-        </div>
-        <div className={s.bannerActions}>
-          <Link to="/my-work" className={s.seeAll}>
-            {t('alarm.seeAll', { count: p.all.length })} <ArrowRight size={14} weight="bold" />
-          </Link>
-          <button className={s.snooze} onClick={snooze}>
-            {t('alarm.snooze')}
-          </button>
-        </div>
+    <div className={cx(s.strip, critical ? s.critical : s.warning)} role="status">
+      <div className={s.stripInner}>
+        {critical ? <WarningOctagon size={18} weight="fill" /> : <Alarm size={18} weight="fill" />}
+        <b>{title}</b>
+        {extra && <span className={s.stripExtra}>· {extra}</span>}
+        <Link to="/my-work" className={s.stripLink}>
+          {t('alarm.seeAll', { count: p.all.length })} <ArrowRight size={14} weight="bold" />
+        </Link>
       </div>
-
-      <ul className={s.rows}>
-        {shown.map((x) => {
-          const c = countdown(x);
-          return (
-            <li key={x.id}>
-              <button className={s.row} onClick={() => openItem({ projectId: x.projectId, itemId: x.id })}>
-                <span className={cx(s.pill, s[`pill_${c.tone}`])}>{c.tone === 'today' ? c.unit : `${c.num} ${c.unit}`}</span>
-                <span className={s.rowTitle}>
-                  <b>{x.code}</b> {x.title}
-                </span>
-                {x.kind === 'report' && (
-                  <span className={s.reportFlag}>
-                    <FileText size={13} weight="fill" /> {t('alarm.funderReport')}
-                  </span>
-                )}
-                <span className={s.rowProject}>{x.projectCode}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {orgLine}
-    </section>
+    </div>
   );
 }
 

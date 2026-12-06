@@ -10,7 +10,8 @@
     "reports": "Reports",
     "settings": "Settings",
     "admin": "Admin",
-    "more": "More"
+    "more": "More",
+    "lateCount": "{{count}} late"
   },
   "roles": {
     "admin": "Administrator",
@@ -139,40 +140,63 @@
     "scope": "Whose items",
     "mine": "Mine",
     "myProjects": "My projects",
-    "allClear": "All clear: nothing due. 🌿",
     "recent": "Latest updates",
     "seeAll_one": "See {{count}} project",
     "seeAll_other": "See all {{count}} projects",
-    "ledeUrgent_one": "{{count}} thing needs you this week.",
-    "ledeUrgent_other": "{{count}} things need you this week.",
-    "ledeClear": "Nothing urgent this week. Here's what's coming up.",
-    "attention": "Needs your attention",
-    "comingUp": "Coming up",
-    "nothingUrgent": "Nothing overdue or due this week",
-    "nothingUrgentHint": "Your next deadlines are listed below.",
-    "reportsDue30": "Funder reports due ≤30 days"
+    "ledeClear": "Nothing is late or due this week. Here's what's coming up.",
+    "ledeLate_one": "1 thing is late",
+    "ledeLate_other": "{{count}} things are late",
+    "ledeAndWeek_one": "and 1 is due this week.",
+    "ledeAndWeek_other": "and {{count}} are due this week.",
+    "ledeStart": "Start with the late ones.",
+    "ledeWeek_one": "1 thing is due this week.",
+    "ledeWeek_other": "{{count}} things are due this week.",
+    "nothingOpen": "Nothing on your list",
+    "nothingOpenHint": "When you're given a deliverable, milestone or funder report, it appears here.",
+    "allProjects": "All projects",
+    "pctDone": "{{pct}}% done",
+    "nLate_one": "1 late",
+    "nLate_other": "{{count}} late",
+    "next": "next {{date}}",
+    "on": "on"
   },
   "portfolio": {
-    "title": "Portfolio overview",
-    "lede": "{{projects}} live projects · {{budget}} total budget · {{overdue}} overdue items · {{due}} due in the next 30 days.",
-    "window": "Time window",
-    "strip": "Deadline radar",
-    "stripMeta": "−14d → +{{days}}d",
-    "board": "Health board",
+    "title": "All WASCAL projects",
     "col": {
       "project": "Project",
       "health": "Health",
       "progress": "Progress",
       "overdue": "Overdue",
       "next": "Next deadline",
-      "budget": "Budget burn",
+      "budget": "Budget",
       "lead": "Lead"
     },
-    "markerNote": "The dark tick on each bar marks how much of the project's time has passed. Progress or spend far from the tick needs attention.",
-    "byProgramme": "By programme",
-    "byCountry": "By country",
+    "markerNote": "The dark tick on each progress bar shows where the project should be by now, based on how much of its time has passed.",
     "grouped": "several on the same days",
-    "noDeadlines": "No deadlines in this window."
+    "noDeadlines": "No deadlines in this window.",
+    "ledeCount_one": "{{count}} active project",
+    "ledeCount_other": "{{count}} active projects",
+    "ledeWorth": "worth {{budget}}.",
+    "ledeOk_one": "{{count}} is on track and",
+    "ledeOk_other": "{{count}} are on track and",
+    "ledeAttention_one": "1 needs attention",
+    "ledeAttention_other": "{{count}} need attention",
+    "ledeAllOk": "None need attention right now.",
+    "view": "View",
+    "table": "Table",
+    "timeline": "Timeline",
+    "attention": "Needs attention",
+    "all": "All projects",
+    "sorted": "Problem projects first",
+    "reasonLate_one": "{{title}} is 1 day late",
+    "reasonLate_other": "{{title}} is {{count}} days late",
+    "reasonMore_one": "(and 1 more late item)",
+    "reasonMore_other": "(and {{count}} more late items)",
+    "reasonBurn": "{{spent}}% of the budget spent, but only {{time}}% of the time has passed",
+    "reasonBurnHidden": "Money is being spent faster than time passes",
+    "nextShort": "next: {{when}}",
+    "showAll_one": "Show all {{count}} project",
+    "showAll_other": "Show all {{count}} projects"
   },
   "projects": {
     "title": "All projects",
@@ -199,7 +223,6 @@
     "countries": "Countries",
     "sections": "Project sections",
     "tab": {
-      "overview": "Overview",
       "timeline": "Timeline",
       "deliverables": "Deliverables",
       "updates": "Updates",
@@ -212,18 +235,12 @@
       "charts": "Charts"
     },
     "progress": "Progress",
-    "avgDeliverables": "average of deliverables",
     "timeElapsed": "Time elapsed",
-    "ofDuration": "of project duration",
     "budgetSpent": "Budget spent",
-    "openItems_one": "{{count}} open item",
-    "openItems_other": "{{count}} open items",
-    "whatsNext": "What's next",
     "nothingSoon": "Nothing due in the next 30 days.",
     "workPackages": "Work packages",
     "nDeliverables_one": "{{count}} deliverable",
     "nDeliverables_other": "{{count}} deliverables",
-    "latest": "Latest updates",
     "funderReports": "Funder reports",
     "allWps": "All work packages",
     "noReports": "No funder reports scheduled",
@@ -233,7 +250,6 @@
     "owns_one": "{{count}} item",
     "owns_other": "{{count}} items",
     "partners": "Partner institutions",
-    "manage": "Manage",
     "editDetails": "Edit details",
     "changeStatus": "Change status",
     "changeLead": "Change lead",
@@ -243,7 +259,14 @@
       "closed": "Closed on {{date}}"
     },
     "deliverablesDone": "Deliverables done",
-    "ofN": "of {{n}}"
+    "top": {
+      "summary": "Summary",
+      "work": "Work",
+      "updates": "Updates",
+      "team": "Team & reports"
+    },
+    "more": "More",
+    "ledBy": "Led by {{name}}"
   },
   "updates": {
     "post": "Post update",
@@ -815,11 +838,11 @@
       },
       "menu": {
         "title": "Your menu",
-        "body": "My work: your tasks and deadlines.\nProjects: open one to see its tasks as a board, list or timeline.\nCalendar: every deadline by month.\nWhat's new and Reports: news and funder reports."
+        "body": "My work: your tasks and deadlines, late ones first.\nProjects: open one to see its summary, its work and its updates.\nCalendar: every deadline by month.\nWhat's new and Reports: news and funder reports."
       },
       "menuLead": {
         "title": "Your menu",
-        "body": "My work: your tasks and deadlines.\nOverview: every project's health at a glance.\nProjects: open one for its board, list or timeline.\nCalendar, What's new and Reports: deadlines, news and funder reports.",
+        "body": "My work: your tasks and deadlines, late ones first.\nOverview: every project, the ones that need attention first.\nProjects: open one to see its summary, its work and its updates.\nCalendar, What's new and Reports: deadlines, news and funder reports.",
         "tip": "New projects are added from Projects → New project."
       },
       "post": {
@@ -828,17 +851,17 @@
       },
       "bell": {
         "title": "Never miss a deadline",
-        "body": "The bell shows what's new for you. When something is late it turns red and rings, and a banner appears at the top of every page until it's dealt with."
+        "body": "The bell shows what's new for you. When something is late it turns red and rings, a red strip shows at the top of the other pages, and late items come first on My work."
       },
       "done": {
         "title": "You're all set, {{name}}",
         "body": "Start with My work to see what's on your plate.",
-        "tip": "Want this tour again? Click your name → Take the tour."
+        "tip": "Want this tour again, or help with a page? Click the (?) at the top."
       },
       "doneLead": {
         "title": "You're all set, {{name}}",
         "body": "Start with the Overview to see how every project is doing.",
-        "tip": "Want this tour again? Click your name → Take the tour."
+        "tip": "Want this tour again, or help with a page? Click the (?) at the top."
       }
     }
   },
@@ -849,41 +872,45 @@
       "title": "Your to-do list across every project",
       "points": [
         {
-          "h": "What's here",
-          "p": "Everything you're responsible for: the deliverables, milestones and funder reports you own, soonest first. Switch to \"My projects\" to see everything on the projects you're part of."
+          "h": "The sentence at the top",
+          "p": "Tells you straight away how many things are late and how many are due this week."
         },
         {
-          "h": "The counters",
-          "p": "Overdue, This week and Next 30 days count your items. Red means late, so start there."
+          "h": "One list, most urgent first",
+          "p": "Late, then This week, Next 30 days and Later. Everything you are responsible for: deliverables, milestones and funder reports. Switch to \"My projects\" to see everything on the projects you are part of."
         },
         {
           "h": "Open an item",
-          "p": "Click any item to open it. You can mark it in progress, blocked or done, or ask to move its due date. The reason is kept on record."
+          "p": "Click a row to open it. There you can mark it in progress, blocked or done, or ask to move its due date. The reason is kept on record."
+        },
+        {
+          "h": "Your projects",
+          "p": "On the right: how each of your projects is doing, and the latest updates on them."
         },
         {
           "h": "Report progress",
-          "p": "Use Post update at the top to tell the team and leadership how your work is going. A few lines is enough."
+          "p": "Use Post update to tell the team and leadership how your work is going. A few lines is enough."
         }
       ]
     },
     "portfolio": {
-      "title": "Every project's health at a glance",
+      "title": "Every project, problems first",
       "points": [
         {
-          "h": "The health tiles",
-          "p": "Every live project gets a colour. Green: on track. Amber: at risk (1–2 items late, or money being spent faster than time passes). Red: off track (a funder report late, 3+ items late, or a blocked item late). Grey: not started yet. Click a tile to show only those projects."
+          "h": "The sentence at the top",
+          "p": "How many projects are active, what they are worth together, and how many need attention."
         },
         {
-          "h": "Deadline radar",
-          "p": "What is due across WASCAL in the next 30, 60 or 90 days, so busy weeks show up early."
+          "h": "Needs attention",
+          "p": "Projects that are at risk (amber) or off track (red), with the reason in plain words and the lead to call. Amber: 1–2 items late, or money being spent faster than time passes. Red: a funder report late, 3+ items late, or a blocked item late."
         },
         {
-          "h": "Health board",
-          "p": "One row per project with its lead, progress and next deadline. Click a project to open it."
+          "h": "All projects",
+          "p": "One row per project: lead, health, progress, next deadline and budget. The dark tick on the bar shows where the project should be by now. Click a row to open the project."
         },
         {
-          "h": "Filters",
-          "p": "Narrow everything by programme, funder or country. Projects on hold, cancelled or closed are left out of the totals."
+          "h": "Programme and Timeline",
+          "p": "Pick a programme to see only its projects. \"Timeline\" shows every project's deadlines over the next 90 days, so busy weeks show up early."
         }
       ]
     },
@@ -926,31 +953,31 @@
       ]
     },
     "project": {
-      "title": "How a project runs",
+      "title": "How a project page works",
       "points": [
         {
-          "h": "Set up",
-          "p": "Leadership create the project, usually from a template. It starts as Planned and turns Active by itself on its start date."
+          "h": "Summary",
+          "p": "How far along the project is, compared with where it should be by now (the dark tick on the bar). Then what is coming up, the latest update and the key facts."
         },
         {
-          "h": "Plan the work",
-          "p": "Board, Grid, Schedule and Charts show the same tasks four ways, like Microsoft Planner. Drag cards between columns, and give each task an owner and a due date."
+          "h": "Work",
+          "p": "The plan, seen several ways. Board, Grid, Schedule and Charts show the tasks like Microsoft Planner: drag cards between columns and give each task an owner and a due date. Timeline shows the dates as a chart. Deliverables lists the outputs, milestones and funder reports."
         },
         {
-          "h": "Deliver",
-          "p": "Deliverables lists the outputs, milestones and funder reports. Each has one owner, who marks it done. A funder report goes to Submitted, then Done once the funder accepts it."
+          "h": "Who closes what",
+          "p": "Each item has one owner, who marks it done (a project manager can too). A funder report goes to Submitted, then Done once the funder accepts it."
         },
         {
-          "h": "Keep everyone informed",
-          "p": "The team posts short updates (Updates tab). The lead or deputy sets the progress %. Leadership see it all without having to ask."
+          "h": "Updates",
+          "p": "The team posts short updates here; the lead or deputy sets the progress %. History shows every change, who made it and when."
         },
         {
-          "h": "Pause or finish",
-          "p": "The lead can put a project On hold or start Closing; leadership close or cancel it. Each change needs a reason and is kept in History."
+          "h": "Team & reports",
+          "p": "Who is on the project and their role, and the funder reporting calendar."
         },
         {
-          "h": "The other tabs",
-          "p": "Overview: summary, budget and health. Timeline: the dates as a chart. Funder reports: the reporting calendar. Team: who is on it and their role. History: every change, who made it and when."
+          "h": "More",
+          "p": "The More button has the status report (PDF). Leads and leadership also find Edit details, Change status (on hold, closing, closed, cancelled) and Change lead there. Each status change needs a reason."
         }
       ]
     },
@@ -970,6 +997,39 @@
           "p": "Reports are built from the live data the moment you open them, so nobody has to prepare them by hand."
         }
       ]
-    }
+    },
+    "none": "There's no guide for this page. The tour below shows the main buttons."
+  },
+  "worklist": {
+    "late": "Late",
+    "showAll_one": "Show 1 item",
+    "showAll_other": "Show all {{count}}"
+  },
+  "summary": {
+    "done": "done",
+    "barLabel": "{{pct}}% done; about {{elapsed}}% should be done by now",
+    "stand": {
+      "notStarted": "Not started yet. It starts on {{date}}.",
+      "ahead": "Ahead of schedule: about {{elapsed}}% should be done by now.",
+      "onPace": "On schedule: about {{elapsed}}% should be done by now.",
+      "littleBehind": "A little behind: about {{elapsed}}% should be done by now.",
+      "behind": "Behind: about {{elapsed}}% should be done by now."
+    },
+    "late": "Late",
+    "dueMonth": "Next 30 days",
+    "doneCount": "Done",
+    "comingUp": "Coming up",
+    "allWork": "All work",
+    "latest": "Latest update",
+    "allUpdates": "All updates",
+    "blocked": "Blocked:",
+    "next": "Next:",
+    "about": "About this project",
+    "facts": "Key facts",
+    "budget": "Budget",
+    "spent": "{{amount}} spent ({{pct}}%)",
+    "seeTeam": "See team",
+    "people_one": "1 person",
+    "people_other": "{{count}} people"
   }
 }

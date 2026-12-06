@@ -1,98 +1,110 @@
-/* Summary row under the header: small, quiet numbers */
-.summary {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
+/* My work: the list itself is features/shared/WorkList. */
+.lateText {
+  color: var(--c-risk);
+  font-weight: 600;
 }
-.sum {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: var(--r-sm);
-  background: var(--c-card);
-  border: 1px solid var(--c-line);
-  color: var(--c-ink-2);
+.cardLink {
   font-size: var(--t-sm);
   font-weight: 500;
 }
-.sum b {
-  font-size: var(--t-lg);
-  font-weight: 600;
-  color: var(--c-ink);
-  font-variant-numeric: tabular-nums;
-}
-.sum_risk {
-  background: var(--c-risk-soft);
-  border-color: color-mix(in srgb, var(--c-risk) 30%, transparent);
-  color: var(--c-risk);
-}
-.sum_risk b {
-  color: var(--c-risk);
-}
-.sum_ochre {
-  background: var(--c-warn-soft);
-  border-color: color-mix(in srgb, var(--c-warn) 30%, transparent);
-  color: var(--c-warn);
-}
-.sum_ochre b {
-  color: var(--c-warn);
-}
 
-.projects {
+/* "My projects": name, health, progress */
+.mini {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mini li + li {
+  border-top: 1px solid var(--c-line-2);
+}
+.miniRow {
   display: grid;
+  gap: 6px;
+  padding: 14px var(--s-5);
+  color: var(--c-ink);
+}
+.miniRow:hover {
+  background: #fafbfc;
+  text-decoration: none;
+}
+.miniTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--s-3);
 }
+.miniTop b {
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.miniBar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-paper-2);
+  overflow: hidden;
+}
+.miniBar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c-brand);
+}
+.miniRow small {
+  font-size: var(--t-xs);
+  color: var(--c-ink-3);
+}
 .more {
+  display: block;
+  padding: 12px var(--s-5);
+  border-top: 1px solid var(--c-line);
   font-size: var(--t-sm);
-  font-weight: 600;
-  text-align: center;
-  padding: var(--s-2);
+  font-weight: 500;
 }
 
+/* "Latest updates" */
 .feed {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--s-4);
 }
 .feed li {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   gap: var(--s-3);
+  padding: 14px var(--s-5);
+}
+.feed li + li {
+  border-top: 1px solid var(--c-line-2);
 }
 .feed p {
+  margin: 0;
   font-size: var(--t-sm);
   color: var(--c-ink-2);
-  margin-top: 2px;
+  line-height: 1.45;
 }
-.feedHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px var(--s-2);
-  font-size: var(--t-sm);
-}
-.feedHead a {
+.feed p b {
+  color: var(--c-ink);
   font-weight: 600;
-  font-size: 13px;
 }
-.feedHead span {
-  font-size: 13px;
+.feed p a {
+  font-weight: 500;
+}
+.feed small {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--t-xs);
+  color: var(--c-ink-3);
 }
 
+/* Phones: just the list (projects are one tap away in the tab bar) */
 @media (max-width: 720px) {
-  /* phones: a tidy 2 × 2 grid instead of a ragged row */
-  .summary {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .sum {
-    padding: 8px 12px;
-    font-size: 14px;
+  .side {
+    display: none;
   }
 }

@@ -1,7 +1,7 @@
 /* PROJECT → DELIVERABLES: the plan.
    Top: work packages (managers can add / edit / delete them).
    Below: every deliverable, milestone and funder report, filterable by work
-   package. Click any row to open it (status, sign-off, due date, evidence…).
+   package. Click any row to open it (status, due date, evidence…).
    Managers can add deliverables and funder reports. */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

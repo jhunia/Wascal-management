@@ -127,7 +127,7 @@ WASCAL-tracker/
     ├── features/                ★ THE SCREENS
     │   ├── auth/                Sign-in
     │   ├── mywork/              My Work
-    │   ├── deadlines/           ★ The deadline ALARM: red/orange banner, daily pop-up, tab title,
+    │   ├── deadlines/           ★ The deadline ALARM: red/amber strip, daily pop-up, tab title,
     │   │                          desktop alert (pressure.ts decides how loud; DeadlineAlarm.tsx shows it)
     │   ├── tour/                The quick welcome tour (first open) + the "How this page works" guides
     │   ├── portfolio/           Overview (leadership dashboard)
@@ -186,22 +186,21 @@ WASCAL-tracker/
 | Screen | URL | Main file | What's on it |
 |---|---|---|---|
 | Sign-in | `/sign-in` | `features/auth/SignInPage.tsx` | Email box (only `@wascal.org`), demo personas, EN/FR switch |
-| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Greeting + one-line summary, Needs your attention, Coming up, my projects, latest updates |
-| Overview | `/portfolio` | `features/portfolio/DashboardPage.tsx` | Health tiles, filters, **deadline radar** (`shared/DeadlineStrip.tsx`), health board table, by programme / by country |
+| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Date, greeting and one plain sentence ("1 thing is late. Start with the late ones."); **one list in order of urgency**: Late · This week · Next 30 days · Later (`shared/WorkList.tsx`; no buttons on rows, the whole row opens the item); right side: my projects (health + progress) and latest updates |
+| Overview | `/portfolio` | `features/portfolio/DashboardPage.tsx` | One sentence ("11 active projects worth €11.77M. 7 are on track and 3 need attention."), a programme filter and a **Table / Timeline** switch; **Needs attention** (at-risk / off-track projects with the reason in plain words and the lead); **All projects** table (lead, health, progress with a tick for where it should be, next deadline, budget), problem projects first. Timeline = the deadline timeline (`shared/DeadlineStrip.tsx`). Phones: three numbers (on track / at risk / off track) and two lists |
 | Projects | `/projects` | `features/projects/ProjectsPage.tsx` | Search, filters, status tabs (cancelled/closed hidden under "All current"), **New project** button |
 | New project | `/projects/new` | `features/projects/new/NewProjectPage.tsx` | 5-step wizard: template → basics → plan → funder reports → review |
-| Project detail | `/projects/:id/:tab` | `features/projects/ProjectDetailPage.tsx` | Header with **Manage** menu (edit details, change status, change lead), status notice if on hold/cancelled/closed, then tabs |
-| ↳ Board (default) | `…/board?group=bucket` | `planner/PlanTab.tsx` → `PlanBoard.tsx` | Planner-style columns of task cards; group by bucket/progress/assigned to/due date; drag to move |
-| ↳ Grid | `…/grid` | `planner/PlanGrid.tsx` | All tasks in one sortable table |
-| ↳ Schedule | `…/schedule` | `planner/PlanSchedule.tsx` | Month calendar of this plan's tasks |
-| ↳ Charts | `…/charts` | `planner/PlanCharts.tsx` | Status doughnut, tasks per bucket, tasks per person |
-| ↳ Overview | `…/overview` | `tabs/OverviewTab.tsx` | Progress / time / budget / overdue tiles, what's next, work packages, latest news |
-| ↳ Timeline | `…/timeline` | `tabs/TimelineTab.tsx` → `Gantt.tsx` | Gantt chart of work packages with deliverable/milestone/report markers |
-| ↳ Deliverables | `…/deliverables` | `tabs/DeliverablesTab.tsx` | Work packages (add/edit/delete) + every deliverable/milestone/report; add new ones |
-| ↳ Updates | `…/updates` | `tabs/UpdatesTab.tsx` | Progress diary (newest first) |
-| ↳ Funder reports | `…/reports` | `tabs/ReportsTab.tsx` | Technical/financial/final reports due to funders; add reports |
-| ↳ Team | `…/team` | `tabs/TeamTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries |
-| ↳ History | `…/history` | `tabs/HistoryTab.tsx` | Every change: who, what, when (audit trail) |
+| Project page | `/projects/:id/:view` | `features/projects/ProjectDetailPage.tsx` | Breadcrumb, title, one meta line (health · status · programme · led by · dates), **More** menu (status report; edit details, change status, change lead, confidential for managers), status notice if on hold/cancelled/closed, then **four tabs**: Summary · Work · Updates · Team & reports |
+| ↳ **Summary** (default) | `…/summary` | `tabs/SummaryTab.tsx` | Where it stands (% done, a bar with a tick for where it should be by now, "A little behind: about 70% should be done by now", Late / Next 30 days / Done); Coming up (next 5 items with owners); latest update with *Blocked* / *Next*; About, Key facts, Team. (Old `…/overview` links open this too.) |
+| ↳ **Work** → Board | `…/board?group=bucket` | `planner/PlanTab.tsx` → `PlanBoard.tsx` | Planner-style columns of task cards; group by bucket/progress/assigned to/due date; drag to move |
+| ↳ Work → Grid | `…/grid` | `planner/PlanGrid.tsx` | All tasks in one sortable table |
+| ↳ Work → Schedule | `…/schedule` | `planner/PlanSchedule.tsx` | Month calendar of this plan's tasks |
+| ↳ Work → Charts | `…/charts` | `planner/PlanCharts.tsx` | Status doughnut, tasks per bucket, tasks per person |
+| ↳ Work → Timeline | `…/timeline` | `tabs/TimelineTab.tsx` → `Gantt.tsx` | Gantt chart of work packages with deliverable/milestone/report markers |
+| ↳ Work → Deliverables | `…/deliverables` | `tabs/DeliverablesTab.tsx` | Work packages (add/edit/delete) + every deliverable/milestone/report; add new ones |
+| ↳ **Updates** | `…/updates` | `tabs/UpdatesTab.tsx` | Progress diary (newest first) |
+| ↳ Updates → History | `…/history` | `tabs/HistoryTab.tsx` | Every change: who, what, when (audit trail) |
+| ↳ **Team & reports** | `…/team` (or `…/reports`) | `tabs/TeamTab.tsx` + `tabs/ReportsTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries; then the funder reports (technical/financial/final), add reports |
 | Item panel | (sheet, any page) | `features/projects/sheets/ItemSheet.tsx` | Opens when you click any deliverable/report row |
 | Project (not on team) | `/projects/:id` | `features/projects/LimitedProjectView.tsx` | General information + key dates only |
 | Calendar | `/calendar` | `features/calendar/CalendarPage.tsx` | Month grid (laptop) / agenda list (phone) |
@@ -224,16 +223,18 @@ The **frame** around all screens (sidebar, top bar, phone tab bar) is `layout/Ap
 - **One accent colour:** WASCAL blue `#1d5296` for buttons, links, "you are here" in the menu and the "today" line. Other colours only appear where they mean something.
 - **Status colours with meaning:** green (done / on track), amber (due soon / at risk), red (late / off track). Health is shown as a coloured dot plus a word ("● At risk"). Only late and due-this-week items get coloured labels; everything else stays quiet.
 - **Crisp shapes:** 6–10px corners, hairline borders, 40px buttons, generous row heights (easy to click and read).
-- **Deadline alert:** a white panel with a strong red (or amber) left edge on every page. On phones it shrinks to the headline and two buttons; the list itself is on My work.
+- **Deadline alert:** a slim red (or amber) strip under the top bar on every page except My work (there, the *Late* group at the top of the list is the alert). The My work menu item also shows a red "1 late" badge.
+- **Lists, not dashboards:** pages are built from plain rows grouped under clear headings (Late, This week…) rather than tiles and charts. Rows have no buttons: click the row to open it.
 - **People first:** "Good morning, Ibrahim", one plain sentence under each title ("1 thing needs you this week"), initials next to every task.
 
 **The frame** (`src/layout/AppShell.tsx`):
 - **Sidebar** (left, laptop): WASCAL logo, the menu (My work, Overview, Projects, Calendar, What's new, Reports), Settings / Admin, and **you** at the bottom (name, role; click for Settings or Sign out).
-- **Top bar** (above every page): search, **Post update**, and the notifications bell with its count.
-- **Phone** (≤ 960px): the sidebar hides; a slim top bar and a bottom tab bar with a "More" sheet appear. On narrow phones (≤ 600px) the top bar keeps only the logo, **Post update**, the bell and you: search lives on the Projects page.
+- **Top bar** (above every page): search, the **(?)** help button ("How this page works" for the page you are on, plus *Take the tour*; a blue dot shows until you have opened it once on that page), the notifications bell with its count, and **Post update**.
+- **Phone** (≤ 960px): the sidebar hides; a slim top bar, a bottom tab bar (My work · Overview for leadership · Projects · More) and a round **Post update** button above the tab bar appear. On narrow phones (≤ 600px) the top bar keeps only the logo, (?), the bell and you: search lives on the Projects page.
+- **Phone sizes:** list rows use 16px text and titles about 24px, the same as a phone's own settings screens. (The phone in `docs/tracker-redesign-mockups.html` looks big only because it is drawn at real size next to a shrunken laptop.)
 
 ### The project page works like Planner
-Opening a project shows the **Board** first, exactly like opening a plan in Planner. Code: `src/features/projects/planner/`.
+Opening a project shows its **Summary** first; the **Work** tab then opens on the **Board**, exactly like opening a plan in Planner. Code: `src/features/projects/planner/`.
 
 | Planner idea | In the tracker | File |
 |---|---|---|
@@ -242,14 +243,14 @@ Opening a project shows the **Board** first, exactly like opening a plan in Plan
 | Task | A deliverable, milestone or funder report | `planModel.ts → tasksOf()` |
 | Progress: Not started / In progress / Completed | Same three. *Blocked* shows as a coloured label on the card | `planModel.ts → progressGroup()` |
 | Round tick to complete | Same as Planner: the task's owner or a manager ticks it and it is *Completed* (no sign-off step); a funder report becomes *Submitted* | `planModel.ts → completeAction()` |
-| Board / Grid / Schedule / Charts views | Same four tabs | `PlanBoard.tsx`, `PlanGrid.tsx`, `PlanSchedule.tsx`, `PlanCharts.tsx` |
+| Board / Grid / Schedule / Charts views | Same four views, in the Work tab | `PlanBoard.tsx`, `PlanGrid.tsx`, `PlanSchedule.tsx`, `PlanCharts.tsx` |
 | Group by Bucket / Progress / Assigned to / Due date | Same, top-right of the Board | `PlanTab.tsx` |
 | Filter | *Assigned to me*, *Show cancelled* | `PlanTab.tsx` |
 | Drag a card to another column | Bucket → moves work package (managers); Progress → changes status (owner or manager); Assigned to → reassigns (managers). Due date is **not** draggable: date changes need a reason, so open the task | `PlanBoard.tsx → drop()` |
 | "+ Add task" in a bucket | Same (managers): creates a deliverable owned by you, due at the work package's end | `PlanBoard.tsx → addTask()` |
 | Task details pane | Click any card/row: the item panel opens on the right | `layout/ItemPanel.tsx` |
 
-What WASCAL adds on top of Planner: the remaining tabs (Overview, Timeline/Gantt, Deliverables, Updates, Funder reports, Team, History), confidentiality, budgets and the audit trail.
+What WASCAL adds on top of Planner: the Summary tab, Timeline (Gantt) and Deliverables views, Updates and History, Team & funder reports, confidentiality, budgets and the audit trail.
 
 The Group-by and filter choices sit in the web address (`?group=progress&mine=1`), so a view can be bookmarked or shared as-is. Colours for the views are in `planner.module.css`.
 
@@ -330,12 +331,11 @@ Leadership said missed deadlines cost WASCAL money, so deadlines are **deliberat
 
 | Level | When | What you get |
 |---|---|---|
-| 🔴 **Critical** | something is **late** or **due today** | Red banner on **every page** (it gently "breathes"), daily pop-up, **bell turns red and rings**, tab title "(2) late · …" that **blinks** while the tab is in the background, one **desktop notification** a day |
-| 🟠 **Warning** | due in the next **3 days**, or a **funder report** due in the next **14 days** | Orange banner on every page + daily pop-up |
+| 🔴 **Critical** | something is **late** or **due today** | Red strip at the top of **every page** but My work, a red "late" badge on My work in the menu, daily pop-up, **bell turns red and rings**, tab title "(2) late · …" that **blinks** while the tab is in the background, one **desktop notification** a day |
+| 🟠 **Warning** | due in the next **3 days**, or a **funder report** due in the next **14 days** | Amber strip on every page but My work + daily pop-up |
 | Calm | nothing pressing | Nothing extra |
 
-- **Banner** (`DeadlineBanner`): the top 3 items with "5 days late" / "Due today" / "3 days left" pills; click one to open it. **See all** goes to My work. **Remind me in 1 hour** shrinks it to a thin bar: it never fully disappears while something is late.
-- **Leadership** (executives, programme heads) also get a line: "Across WASCAL: 5 late items on 3 projects", linking to the Overview.
+- **Strip** (`DeadlineBanner`): one line, "1 deadline missed · and 2 due soon", with **See it** going to My work, where the late items are at the top of the list. It stays while something is late (no snooze). It is left off My work itself, because the *Late* group there already says it.
 - **Daily pop-up** (`DailyDeadlineCheck`): the first time you open the app each day, "Before you start, Ama…" with every pressing item. It also offers **Alert me on this computer** (turns on desktop notifications in the browser).
 - Change the numbers (3 days, 14 days) in `THRESHOLDS` at the top of `pressure.ts`. Wording: `alarm` in the translation files. Animations switch off for people who set "reduce motion" on their device.
 - Still to build for production: the same alarm by **email / Teams** every morning (the server would run `alertsFor()` nightly; see §11).
@@ -350,22 +350,22 @@ The first time someone opens the app (web or desktop), a **quick 4–5 step tour
 5. **You're all set**: where to start, and how to see the tour again.
 
 - It shows **once per person per computer**. **Not now / Skip tour**, **Esc** or the arrow keys work at any time.
-- To see it again: click your name → **Take the tour**, or **Settings → Quick tour**.
+- To see it again: the **(?)** button at the top → **Take the tour**, click your name → **Take the tour**, or **Settings → Quick tour**.
 - The daily deadline pop-up waits until the tour is closed, so they don't stack.
 - The parts it lights up are marked `data-tour="menu" | "post-update" | "bell"` in `AppShell.tsx`. Wording: `tour` in the translation files.
 
 ### "How this page works" guides: `src/features/tour/PageGuide.tsx`
-The welcome tour is the quick first look; these guides explain **how to actually use** the important pages. Each is a short numbered card under the page title, open the first time someone visits that page. **Got it** folds it into a small "How this page works" button that opens it again.
+The welcome tour is the quick first look; these guides explain **how to actually use** the important pages. They open from the **(?)** button in the top bar, as a side panel with a few numbered points and a *Take the tour* button. A small blue dot on the (?) shows until you have opened the help for that page once (remembered per person per computer). The page is picked from the address (`guideFor()`).
 
 | Page | What the guide explains |
 |---|---|
-| **My work** | What's listed, the Overdue / This week / Next 30 days counters, opening an item (status, due-date change), posting updates |
-| **Overview** (leadership) | What green / amber / red / grey health means, the deadline radar, the health board, the filters |
+| **My work** | The sentence at the top, the one list (Late → Later), opening an item (status, due-date change), your projects on the right, posting updates |
+| **Overview** (leadership) | The sentence at the top, Needs attention (what amber and red mean), the All projects table and its progress tick, the programme filter and Timeline |
 | **Projects** | Finding projects, what you can open (full / limited / confidential). Leadership get "how to add a project"; others are told to ask leadership |
-| **A project's page** | **How a project runs**: set up → plan the work (Board/Grid/Schedule/Charts) → deliver (owners mark done; funder reports Submitted → Done) → keep everyone informed (updates, progress %) → pause or finish (with a reason) → what the other tabs are for |
+| **A project's page** | The four tabs: Summary (progress vs. where it should be), Work (Board/Grid/Schedule/Charts, Timeline, Deliverables), who closes what (owners mark done; funder reports Submitted → Done), Updates & History, Team & reports, and the More menu |
 | **Reports** | The two report types, printing / PDF / spreadsheet, and that they're built from live data |
 
-To change the wording, edit `guide.<page>` in `src/i18n/en.json` and `fr.json` (a title plus a list of `{ "h": heading, "p": text }` points). Add `<PageGuide page="…" />` under any page's `PageHeader` to give it a guide.
+To change the wording, edit `guide.<page>` in `src/i18n/en.json` and `fr.json` (a title plus a list of `{ "h": heading, "p": text }` points). To give another page a guide, add its address to `guideFor()` in `PageGuide.tsx` and its words under `guide.<page>`.
 
 "Read" state is stored in the database (`alert_reads`), so it follows you between laptop and phone.
 
@@ -497,7 +497,7 @@ Search for the text in `src/i18n/en.json`, edit it, and do the same in `fr.json`
 Edit `src/ui/Surface.module.css` → `.card`. For buttons use `Button.module.css`, and so on.
 
 ### Restyle one screen only
-Edit that screen's own `.module.css` next to its `.tsx` (e.g. `features/portfolio/DashboardPage.module.css`).
+Edit that screen's own `.module.css` next to its `.tsx` (e.g. `features/portfolio/DashboardPage.module.css`). The plain grouped lists on My work, Overview and the project Summary share `features/shared/WorkList.module.css`.
 
 ### Add a new page
 1. Create `src/features/<area>/<Name>Page.tsx`:

@@ -1,0 +1,171 @@
+/* Work list: groups of plain rows (My work, project Summary). */
+.list {
+  display: grid;
+  gap: var(--s-6);
+}
+.group {
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--c-ink);
+}
+.headLate {
+  color: var(--c-risk);
+}
+.n {
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--c-paper-2);
+  color: var(--c-ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.headLate .n {
+  background: var(--c-risk-soft);
+  color: var(--c-risk);
+}
+.panel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.panel li + li {
+  border-top: 1px solid var(--c-line-2);
+}
+.row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: 64px;
+  padding: 12px var(--s-4) 12px var(--s-5);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--c-ink);
+}
+.row:hover {
+  background: #fafbfc;
+}
+.row:hover .chev {
+  color: var(--c-ink-3);
+}
+.when {
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--c-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.late {
+  color: var(--c-risk);
+}
+.whenSub {
+  display: none;
+}
+.today {
+  color: var(--c-warn);
+}
+.what {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.what b {
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.what small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--t-sm);
+  color: var(--c-ink-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rep {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+  font-size: var(--t-xs);
+  font-style: normal;
+  font-weight: 500;
+}
+.chev {
+  color: var(--c-line-strong);
+}
+.more {
+  width: 100%;
+  padding: 12px var(--s-5);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--c-brand);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+.more:hover {
+  background: #fafbfc;
+}
+
+/* Phones: the date moves under the title, next to the project */
+@media (max-width: 720px) {
+  .list {
+    gap: var(--s-5);
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'what owner chev'
+      'when owner chev';
+    row-gap: 2px;
+    gap: 2px var(--s-3);
+    min-height: 0;
+    padding: 12px var(--s-3) 12px var(--s-4);
+  }
+  .what {
+    grid-area: what;
+  }
+  .when {
+    grid-area: when;
+    font-size: var(--t-sm);
+    white-space: normal;
+  }
+  .whenSub {
+    display: inline;
+    font-weight: 400;
+    color: var(--c-ink-3);
+  }
+  .row > :nth-child(3):not(.chev) {
+    grid-area: owner;
+  }
+  .chev {
+    grid-area: chev;
+  }
+  .what b {
+    font-size: var(--t-md);
+  }
+  .what small {
+    display: none;
+  }
+}

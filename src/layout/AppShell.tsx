@@ -2,11 +2,13 @@
    APP SHELL: the frame around every signed-in screen.
      Sidebar (left, laptop):  WASCAL logo · menu · settings · YOU (name,
                               role, sign out) at the bottom
-     Top bar (above page):    search · "Post update" · notifications bell
-                              (the bell pulses red when a deadline is late)
-     Deadline banner:         under the top bar on every page when deadlines
-                              are late or close (features/deadlines/)
-     Phone (≤ 960px):         slim top bar (logo, bell, you) + bottom tab bar
+     Top bar (above page):    search · (?) help for this page · notifications
+                              bell (turns red when a deadline is late) · "Post update"
+     Deadline strip:          one line under the top bar when deadlines are late
+                              or close, on every page except My work, which opens
+                              with the Late list itself (features/deadlines/)
+     Phone (≤ 960px):         slim top bar (logo, help, bell, you) + bottom tab
+                              bar + a large "Post update" button above it
                               + "More" sheet for the rest of the menu
    The current screen renders where <Outlet/> is. Menu items: ./nav.ts
    ========================================================================== */
@@ -22,6 +24,7 @@ import { ItemPanelProvider } from './ItemPanel';
 import { useDeadlinePressure } from '@/features/deadlines/pressure';
 import { DailyDeadlineCheck, DeadlineBanner, useDeadlineSignals } from '@/features/deadlines/DeadlineAlarm';
 import { TourProvider, useTour } from '@/features/tour/WelcomeTour';
+import { HelpButton } from '@/features/tour/PageGuide';
 import { Avatar, Button, Menu, Sheet } from '@/ui';
 import { cx } from '@/lib/cx';
 import s from './AppShell.module.css';
@@ -93,6 +96,7 @@ function Frame() {
                 <n.icon size={20} weight={isOn(n.to) ? 'fill' : 'regular'} />
                 <span>{t(n.label)}</span>
                 {n.to === '/alerts' && unread > 0 && <em className={s.count}>{unread > 9 ? '9+' : unread}</em>}
+                {n.to === '/my-work' && pressure.late.length > 0 && <em className={s.lateCount}>{t('nav.lateCount', { count: pressure.late.length })}</em>}
               </NavLink>
             ))}
         </nav>
@@ -135,12 +139,13 @@ function Frame() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('shell.search')} aria-label={t('shell.search')} />
           </form>
           <div className={s.topActions}>
+            <HelpButton className={s.iconBtn} onTour={tour.startTour} />
+            {bell}
             {canPost && (
               <Button variant="accent" data-tour="post-update" className={s.postBtn} icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()}>
-                <span className={s.postLabel}>{t('updates.post')}</span>
+                {t('updates.post')}
               </Button>
             )}
-            {bell}
             <span className={s.phoneMe}>
               <Menu
                 label={user!.name}
@@ -156,8 +161,8 @@ function Frame() {
           </div>
         </header>
 
-        {/* ---------- Deadline alarm (late / due soon) ---------- */}
-        <DeadlineBanner pressure={pressure} />
+        {/* ---------- Deadline strip (late / due soon), not on My work ---------- */}
+        {!isOn('/my-work') && <DeadlineBanner pressure={pressure} />}
         {/* the daily deadline pop-up waits until the welcome tour is closed */}
         {!tour.open && <DailyDeadlineCheck pressure={pressure} />}
 
@@ -166,6 +171,14 @@ function Frame() {
           <Outlet />
         </main>
       </div>
+
+      {/* ---------- Phone: large "Post update" button above the tab bar ---------- */}
+      {canPost && (
+        <button className={s.fab} data-tour="post-update" onClick={() => openComposer()}>
+          <NotePencil size={20} weight="bold" />
+          {t('updates.post')}
+        </button>
+      )}
 
       {/* ---------- Bottom tab bar (phone) ---------- */}
       <nav className={s.tabbar} aria-label={t('nav.main')} data-tour="menu">

@@ -1,6 +1,5 @@
-/* Deadline alarm: clear, not shouting. A white panel with a strong coloured
-   edge on every page. Red = late / due today, amber = due soon.
-   On phones it shrinks to the headline and two buttons. */
+/* Deadline alarm: clear, not shouting. A slim coloured strip under the top
+   bar on every page except My work. Red = late / due today, amber = due soon. */
 
 .critical {
   --a: var(--c-risk);
@@ -13,148 +12,45 @@
   --a-soft: var(--c-warn-soft);
 }
 
-/* ---- banner -------------------------------------------------------------- */
-.banner {
-  margin: var(--s-5) auto 0;
-  width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--content-max) - 2 * var(--gutter));
-  border-radius: var(--r-lg);
-  background: var(--c-card);
-  border: 1px solid var(--c-line);
-  border-left: 4px solid var(--a);
-  overflow: hidden;
-}
-.bannerHead {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5);
-}
-.siren {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+/* ---- strip: one line under the top bar (every page except My work) ---- */
+.strip {
   background: var(--a-soft);
-  color: var(--a);
-}
-.bannerText {
-  min-width: 0;
-  flex: 1;
-}
-.bannerText h2 {
-  font-size: var(--t-lg);
-  font-weight: 600;
-  line-height: 1.3;
+  border-bottom: 1px solid color-mix(in srgb, var(--a) 22%, transparent);
   color: var(--a-deep);
 }
-.bannerText h2 small {
-  font-size: var(--t-md);
-  font-weight: 500;
-  color: var(--c-ink-2);
-}
-.bannerText p {
-  margin-top: 1px;
-  font-size: var(--t-sm);
-  color: var(--c-ink-2);
-}
-.bannerActions {
+.stripInner {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+  font-size: var(--t-sm);
 }
-.seeAll {
+.stripInner > svg {
+  flex: none;
+  color: var(--a);
+}
+.stripInner b {
+  font-weight: 600;
+}
+.stripExtra {
+  color: var(--c-ink-2);
+}
+.stripLink {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 var(--s-4);
-  border-radius: var(--r-sm);
-  background: var(--a);
-  color: #fff;
+  gap: 4px;
   font-weight: 600;
+  color: var(--a-deep);
   white-space: nowrap;
 }
-.seeAll:hover {
-  background: var(--a-deep);
-  color: #fff;
-}
-.snooze {
-  height: 36px;
-  padding: 0 var(--s-3);
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--r-sm);
-  background: var(--c-card);
-  color: var(--c-ink-2);
-  font-weight: 500;
-  white-space: nowrap;
-}
-.snooze:hover {
-  background: var(--c-paper);
-  color: var(--c-ink);
+.stripLink:hover {
+  color: var(--a);
 }
 
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--c-line-2);
-}
-.rows li + li {
-  border-top: 1px solid var(--c-line-2);
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  width: 100%;
-  min-height: 46px;
-  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-5);
-  border: 0;
-  background: transparent;
-  text-align: left;
-  color: var(--c-ink);
-}
-.row:hover {
-  background: var(--c-paper);
-}
-.pill {
-  flex: none;
-  min-width: 96px;
-  font-size: var(--t-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.pill_late,
-.pill_today {
-  color: var(--c-risk);
-}
-.pill_soon {
-  color: var(--c-warn);
-}
-.rowTitle {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rowTitle b {
-  font-weight: 500;
-  color: var(--c-ink-3);
-  margin-right: 4px;
-}
-.rowProject {
-  flex: none;
-  font-size: var(--t-sm);
-  font-weight: 500;
-  color: var(--c-ink-3);
-}
+/* funder-report flag (daily pop-up) */
 .reportFlag {
   flex: none;
   display: inline-flex;
@@ -162,66 +58,12 @@
   gap: 4px;
   padding: 1px 7px;
   border-radius: 4px;
-  background: var(--c-ochre-soft);
-  color: var(--c-ochre-ink);
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
   font-size: var(--t-xs);
   font-style: normal;
   font-weight: 600;
   white-space: nowrap;
-}
-
-/* WASCAL-wide line for leadership */
-.orgLine {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: var(--s-3) var(--s-5);
-  border-top: 1px solid var(--c-line-2);
-  background: var(--c-card);
-  color: var(--c-risk);
-  font-size: var(--t-sm);
-  font-weight: 600;
-}
-.orgLine:hover {
-  background: var(--c-paper);
-  color: #962a21;
-}
-.org {
-  --a: var(--c-risk);
-}
-.org .orgLine {
-  border-top: 0;
-}
-
-/* snoozed: thin reminder bar */
-.thin {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin: var(--s-4) auto 0;
-  width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--content-max) - 2 * var(--gutter));
-  padding: 8px var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--a-soft);
-  color: var(--a-deep);
-  font-size: var(--t-sm);
-}
-.thin b {
-  font-weight: 600;
-}
-.thin button {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: 0;
-  background: transparent;
-  color: var(--a-deep);
-  padding: 2px 6px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ---- daily check pop-up -------------------------------------------------- */
@@ -397,57 +239,10 @@
   }
 }
 
-/* ---- phone: just the headline and two buttons ---------------------------- */
+/* ---- phone ----------------------------------------------------------- */
 @media (max-width: 720px) {
-  .banner {
-    margin-top: var(--s-3);
-  }
-  .bannerHead {
-    flex-wrap: wrap;
-    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
-    gap: var(--s-2) var(--s-3);
-  }
-  .siren {
-    width: 32px;
-    height: 32px;
-  }
-  .bannerText h2 {
-    font-size: var(--t-md);
-  }
-  .bannerText h2 small,
-  .bannerText p {
+  .stripExtra {
     display: none;
-  }
-  .bannerActions {
-    width: 100%;
-    flex-wrap: nowrap;
-  }
-  .seeAll,
-  .snooze {
-    flex: 1;
-    justify-content: center;
-    height: 40px;
-  }
-  /* the list itself is on My work ("See it"); the WASCAL-wide line is on Overview */
-  .rows,
-  .orgLine,
-  .org {
-    display: none;
-  }
-  .row {
-    flex-wrap: wrap;
-    gap: 2px var(--s-2);
-    padding: var(--s-2) var(--s-4);
-  }
-  .rowTitle {
-    flex-basis: 100%;
-    order: 3;
-  }
-  .reportFlag {
-    display: none;
-  }
-  .pill {
-    min-width: 0;
   }
   .modalTop {
     padding: var(--s-5) var(--s-4) var(--s-3);

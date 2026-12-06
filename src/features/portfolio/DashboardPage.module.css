@@ -1,8 +1,65 @@
-.stripCard {
-  margin-bottom: var(--s-5);
+/* Overview page. Groups, panels and rows reuse features/shared/WorkList.module.css. */
+.red {
+  color: var(--c-risk);
+  font-weight: 600;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.sorted {
+  margin-left: var(--s-2);
+  font-size: var(--t-sm);
+  font-weight: 400;
+  color: var(--c-ink-3);
 }
 
-/* ---- Health board table ------------------------------------------------- */
+/* ---- Needs attention ---------------------------------------------------- */
+.att {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 64px;
+  padding: 12px var(--s-4) 12px var(--s-5);
+  color: var(--c-ink);
+}
+.att:hover {
+  background: #fafbfc;
+}
+.attWhat {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.attWhat b {
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.attWhat small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-sm);
+  color: var(--c-ink-3);
+}
+.attWhat .why {
+  color: var(--c-risk);
+}
+.attLead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-sm);
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+/* ---- All projects table ------------------------------------------------- */
 .tableWrap {
   overflow-x: auto;
 }
@@ -14,13 +71,10 @@
 }
 .table th {
   text-align: left;
-  padding: 10px var(--s-3);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 12px var(--s-3);
+  font-size: var(--t-sm);
+  font-weight: 500;
   color: var(--c-ink-3);
-  background: var(--c-paper);
   border-bottom: 1px solid var(--c-line);
   white-space: nowrap;
 }
@@ -30,7 +84,7 @@
   vertical-align: middle;
 }
 .table tbody tr:hover {
-  background: var(--c-paper);
+  background: #fafbfc;
 }
 .table tr:last-child td {
   border-bottom: 0;
@@ -39,116 +93,153 @@
 .table td:first-child {
   padding-left: var(--s-5);
 }
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--s-5);
+}
+.table tr[data-inactive] {
+  opacity: 0.6;
+}
 .pcell {
   display: grid;
+  gap: 2px;
+  min-width: 200px;
   color: var(--c-ink);
-  min-width: 150px;
 }
-.pcell .mono,
-.pcell span {
-  font-weight: 600;
-  color: var(--c-ink);
+.pcell b {
+  font-size: var(--t-md);
+  font-weight: 500;
 }
 .pcell small {
-  font-size: 12.5px;
+  font-size: var(--t-sm);
   color: var(--c-ink-3);
   white-space: nowrap;
 }
+.lead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+  color: var(--c-ink-2);
+}
 .bar {
-  min-width: 130px;
+  min-width: 150px;
+}
+.pct {
+  min-width: 36px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+.next {
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--c-ink-2);
 }
 .num {
   text-align: right;
 }
-.lateNum {
-  font-weight: 600;
-  color: var(--c-risk);
-}
 .money {
-  font-size: 12.5px;
   font-weight: 600;
   color: var(--c-ink-2);
-  min-width: 50px;
-  text-align: right;
+  white-space: nowrap;
 }
 .note {
-  padding: var(--s-3) var(--s-4);
+  margin: 0;
+  padding: var(--s-3) var(--s-5);
   font-size: var(--t-xs);
   color: var(--c-ink-3);
-  border-top: 1px solid var(--c-line);
+  border-top: 1px solid var(--c-line-2);
 }
 
-/* ---- By programme ------------------------------------------------------- */
-.breakdown {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--s-3);
+/* Phone-only pieces, hidden on laptops */
+.sum,
+.plist {
+  display: none;
 }
-.bdHead {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--t-sm);
-  font-weight: 600;
-  margin-bottom: 5px;
-}
-.stack {
-  display: flex;
-  gap: 2px;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.stack i {
-  display: block;
-}
-.on_track { background: var(--c-ok); }
-.at_risk { background: var(--c-warn); }
-.off_track { background: var(--c-risk); }
-.not_started { background: var(--c-idle); }
 
-/* ---- By country --------------------------------------------------------- */
-.countries {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+/* Smaller laptops: the lead's name gives way to the avatar */
+@media (max-width: 1200px) {
+  .lead span,
+  .attLead span {
+    display: none;
+  }
 }
-.countries button {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  padding: 6px 8px;
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-sm);
-  background: var(--c-card);
-  color: var(--c-ink);
-  font-size: 13px;
-  text-align: left;
-  min-width: 0;
-}
-.countries button:hover {
-  border-color: var(--c-line-strong);
-}
-.countries b {
-  font-size: 11px;
-  color: var(--c-brand);
-}
-.countries span {
-  flex: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--c-ink-2);
-}
-.countries em {
-  font-style: normal;
-  font-weight: 700;
-}
-.countries .cOn {
-  border-color: var(--c-brand);
-  background: var(--c-brand-soft);
-}
-.countries .cOn * {
-  color: var(--c-brand-deep);
+
+/* ---- Phones ------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .viewSwitch,
+  .sorted {
+    display: none;
+  }
+  .sum {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: var(--s-5);
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+  }
+  .sum > div {
+    display: grid;
+    justify-items: center;
+    padding: var(--s-3) 0;
+  }
+  .sum > div + div {
+    border-left: 1px solid var(--c-line-2);
+  }
+  .sum b {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--c-ok);
+    font-variant-numeric: tabular-nums;
+  }
+  .sum small {
+    font-size: var(--t-sm);
+    color: var(--c-ink-3);
+  }
+  .sum .sumWarn b {
+    color: var(--c-warn);
+  }
+  .sum .sumRisk b {
+    color: var(--c-risk);
+  }
+  .att {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px var(--s-3);
+    padding: 12px var(--s-3) 12px var(--s-4);
+  }
+  .att > :first-child,
+  .attLead {
+    display: none;
+  }
+  /* the shared .chev sets a grid-area for work rows; not wanted here */
+  .att > svg,
+  .prow > svg {
+    grid-area: auto;
+  }
+  .attWhat b {
+    font-size: var(--t-md);
+  }
+  .tableWrap,
+  .note {
+    display: none;
+  }
+  .plist {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .plist li + li {
+    border-top: 1px solid var(--c-line-2);
+  }
+  .prow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 12px var(--s-3) 12px var(--s-4);
+    color: var(--c-ink);
+  }
 }

@@ -2,8 +2,8 @@
    TASK CARD (Board view), like a Planner card:
      coloured label chips · ◯ complete circle + title · due date (red when late)
      · progress icon · attachment count · assignee
-   Click the card to open it; click the circle to complete it (WASCAL rules:
-   owners send it for sign-off, managers approve). Draggable when allowed.
+   Click the card to open it; click the circle to complete it (owner or
+   manager; no sign-off step, see planModel.ts). Draggable when allowed.
    ========================================================================== */
 import { useTranslation } from 'react-i18next';
 import { CheckCircle, Circle, CircleHalf, Paperclip, CalendarBlank, Check } from '@phosphor-icons/react';

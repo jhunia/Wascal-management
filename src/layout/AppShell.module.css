@@ -102,6 +102,18 @@
   font-style: normal;
   font-weight: 700;
 }
+/* "2 late" next to My work in the menu */
+.lateCount {
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--c-risk-soft);
+  color: var(--c-risk);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
 
 .me {
   display: flex;
@@ -275,7 +287,8 @@
 }
 
 /* ---------- Phone ----------------------------------------------------------- */
-.tabbar {
+.tabbar,
+.fab {
   display: none;
 }
 .moreList {
@@ -367,15 +380,36 @@
     color: var(--c-brand);
     font-weight: 600;
   }
-}
-@media (max-width: 600px) {
-  .postLabel {
+  /* "Post update" moves from the top bar to a large button above the tab bar */
+  .postBtn {
     display: none;
   }
-  .postBtn {
-    width: 38px;
-    padding: 0;
+  .fab {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 16px);
+    z-index: var(--z-topbar);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--c-brand);
+    color: #fff;
+    font-size: var(--t-md);
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(29, 82, 150, 0.3);
   }
+  .fab:hover {
+    background: var(--c-brand-deep);
+  }
+  .content {
+    padding-bottom: calc(var(--tabbar-height) + 96px);
+  }
+}
+@media (max-width: 600px) {
   .search {
     display: none;
   }

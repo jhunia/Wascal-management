@@ -3,39 +3,30 @@
   gap: var(--s-4);
 }
 
-/* ---- Page header (Microsoft 365 style, on the light canvas) ------------ */
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--t-sm);
-  font-weight: 600;
-  color: var(--c-ink-3);
-  margin-bottom: var(--s-2);
-}
-.back:hover {
-  color: var(--c-brand);
-}
-.headTop {
+/* ---- Page header: breadcrumb, title, one meta line ------------------- */
+.crumb {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--s-1);
+  gap: 6px;
+  margin-bottom: var(--s-2);
+  font-size: var(--t-sm);
+  color: var(--c-ink-3);
 }
-.code {
+.crumb a {
+  color: var(--c-ink-3);
+}
+.crumb a:hover {
+  color: var(--c-brand);
+}
+.crumb > span:not(.confidential) {
   font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.02em;
   color: var(--c-ink-2);
-  background: var(--c-paper-2);
-  padding: 2px 8px;
-  border-radius: 4px;
 }
 .confidential {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: var(--s-2);
   padding: 2px 8px;
   border-radius: var(--r-sm);
   background: var(--c-risk-soft);
@@ -43,48 +34,36 @@
   font-size: 12px;
   font-weight: 600;
 }
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  font-size: var(--t-md);
+  color: var(--c-ink-2);
+}
+/* a thin dot between the pieces */
+.meta > * + *::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 10px;
+  border-radius: 50%;
+  background: var(--c-line-strong);
+  vertical-align: middle;
+}
 .status {
-  font-size: 12px;
   font-weight: 600;
   color: var(--c-ink-3);
 }
 .status.closing,
-.status.on_hold {
+.status.on_hold,
+.status.planned {
   color: var(--c-warn);
 }
 .status.cancelled {
   color: var(--c-risk);
-}
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3) var(--s-8);
-  margin: 0;
-  padding: var(--s-4) var(--s-5);
-  background: var(--c-card);
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-lg);
-}
-.facts dt {
-  font-size: var(--t-xs);
-  font-weight: 400;
-  color: var(--c-ink-3);
-}
-.facts dd {
-  margin: 2px 0 0;
-  font-size: var(--t-md);
-  font-weight: 600;
-  color: var(--c-ink);
-}
-.lead {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
 }
 
 /* ---- Status notice (on hold / cancelled / closed) ------------------------ */
@@ -152,13 +131,19 @@
   background: var(--c-brand);
 }
 
+/* "Team & reports" becomes "Team" on phones */
+.tab b {
+  font-weight: inherit;
+}
+.narrow {
+  display: none;
+}
 @media (max-width: 720px) {
-  /* phones: facts as a neat two-column list */
-  .facts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-3) var(--s-4);
-    padding: var(--s-4);
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: inline;
   }
   .tab {
     padding: 0 var(--s-3);
@@ -166,16 +151,52 @@
   }
 }
 
-/* divider after the four Plans views (Board · Grid · Schedule · Charts) */
-.tabSplit {
-  margin-right: var(--s-3);
+/* ---- Second row inside Work and Updates (Board · Grid · … ) ------------ */
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 var(--s-5);
 }
-.tabSplit::before {
+.subItem {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+.subItem:hover {
+  background: var(--c-paper-2);
+  text-decoration: none;
+}
+.subOn,
+.subOn:hover {
+  background: var(--c-brand-soft);
+  color: var(--c-brand-deep);
+  font-weight: 600;
+}
+/* divider after the four Planner views (Board · Grid · Schedule · Charts) */
+.subSplit {
+  margin-right: 13px;
+}
+.subSplit::after {
   content: '';
   position: absolute;
-  right: calc(-1 * var(--s-2));
+  right: -9px;
   top: 25%;
   bottom: 25%;
   width: 1px;
   background: var(--c-line);
+}
+@media (max-width: 720px) {
+  .sub {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .meta {
+    font-size: var(--t-sm);
+  }
 }

@@ -11,8 +11,8 @@
 /* Main + side column */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--s-5);
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--s-8);
   align-items: start;
 }
 .stack {

@@ -1,230 +1,284 @@
 /* ==========================================================================
-   PORTFOLIO DASHBOARD  (/portfolio): management's view of everything.
-     1. Health tiles (click to filter)
-     2. Filters: programme · funder · country · window (30/60/90 days)
-     3. Deadline strip: every project's deadlines on one timeline
-     4. Health board: table of projects, worst first
-     5. Side: breakdown by programme and by country
+   OVERVIEW  (/portfolio): management's view of every project.
+   Built for a director who opens it once a week and wants to know where to
+   look, so problems come first:
+     Header : one sentence ("10 active projects worth €9.37M. 7 are on track
+              and 3 need attention") · programme filter · Table / Timeline
+     1. Needs attention: at-risk and off-track projects, each with the reason
+        in plain words ("Field report is 11 days late") and who leads it
+     2. All projects: a plain table (Project, Lead, Health, Progress, Next
+        deadline, Budget), problem projects first. "Timeline" swaps the table
+        for the deadline timeline (features/shared/DeadlineStrip.tsx).
+     Phone : three numbers (on track / at risk / off track), then two lists.
+   Health colours come from src/lib/health.ts (projectHealth).
    ========================================================================== */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageGuide } from '@/features/tour/PageGuide';
-import type { CountryCode, Health } from '@/types/domain';
+import { CaretRight } from '@phosphor-icons/react';
+import type { Health, Project } from '@/types/domain';
 import { useDeadlines, useLookup, useProjects } from '@/api/hooks';
-import {
-  budgetSpentPct,
-  dueWithin,
-  overdueCount,
-  projectHealth,
-  projectProgress,
-  timeElapsedPct,
-} from '@/lib/health';
-import { countries } from '@/lib/countries';
-import { usePrefs } from '@/settings/PrefsContext';
+import { budgetSpentPct, burnGap, deadlinesOf, isItemOpen, overdueCount, projectHealth, projectProgress, timeElapsedPct } from '@/lib/health';
+import { daysUntil } from '@/lib/dates';
 import { money } from '@/lib/cx';
-import { Avatar, Card, DueChip, FilterSelect, HealthBadge, PageHeader, ProgressBar, Segmented, SkeletonRows, Stat } from '@/ui';
+import { Avatar, Card, FilterSelect, HealthBadge, PageHeader, ProgressBar, Segmented, SkeletonRows } from '@/ui';
 import { DeadlineStrip } from '@/features/shared/DeadlineStrip';
 import { nextDeadline } from '@/features/shared/ProjectCard';
-import l from '@/features/shared/layout.module.css';
+import { whenOf } from '@/features/shared/WorkList';
+import w from '@/features/shared/WorkList.module.css';
 import s from './DashboardPage.module.css';
 
 const HEALTH_ORDER: Record<Health, number> = { off_track: 0, at_risk: 1, on_track: 2, not_started: 3, inactive: 4 };
+const FIRST_ROWS = 8; // the table shows this many, then "Show all"
+
+type View = 'table' | 'timeline';
+type T = (k: string, o?: Record<string, unknown>) => string;
+
+/** Why a project needs attention, in plain words. */
+function reasonOf(p: Project, t: T): string {
+  const late = deadlinesOf(p)
+    .filter((i) => isItemOpen(i.status) && daysUntil(i.due) < 0)
+    .sort((a, b) => a.due.localeCompare(b.due));
+  if (late.length) {
+    const first = t('portfolio.reasonLate', { title: late[0].title, count: -daysUntil(late[0].due) });
+    return late.length > 1 ? `${first} ${t('portfolio.reasonMore', { count: late.length - 1 })}` : first;
+  }
+  if (burnGap(p) > 15) {
+    return p.can.seeBudget ? t('portfolio.reasonBurn', { spent: budgetSpentPct(p), time: timeElapsedPct(p) }) : t('portfolio.reasonBurnHidden');
+  }
+  return '';
+}
 
 export function DashboardPage() {
   const { t } = useTranslation();
-  const { prefs } = usePrefs();
   const { data: projects, isLoading } = useProjects();
   const { data: deadlines } = useDeadlines();
-  const { programmes, funders, programme, funder, person } = useLookup();
-
-  const [health, setHealth] = useState<Health | null>(null);
+  const { programmes, programme, person } = useLookup();
   const [prog, setProg] = useState('all');
-  const [fund, setFund] = useState('all');
-  const [country, setCountry] = useState('all');
-  const [win, setWin] = useState<'30' | '60' | '90'>('90');
+  const [view, setView] = useState<View>('table');
+  const [showAll, setShowAll] = useState(false);
 
-  // The portfolio shows projects this person oversees or works on (full access only).
-  const all = (projects ?? []).filter((p) => p.access === 'full');
-  // Cancelled and closed projects are left out of the portfolio; on-hold ones show at the bottom, greyed.
-  const live = all.filter((p) => p.status !== 'closed' && p.status !== 'cancelled');
-
-  const filtered = useMemo(
+  // Projects this person oversees or works on (full access only). Cancelled and
+  // closed projects are left out; on-hold ones sit at the bottom, greyed.
+  const list = useMemo(
     () =>
-      live
+      (projects ?? [])
+        .filter((p) => p.access === 'full' && p.status !== 'closed' && p.status !== 'cancelled')
         .filter((p) => prog === 'all' || p.programmeId === prog)
-        .filter((p) => fund === 'all' || p.funderIds.includes(fund))
-        .filter((p) => country === 'all' || p.countries.includes(country as CountryCode))
         .sort((a, b) => HEALTH_ORDER[projectHealth(a)] - HEALTH_ORDER[projectHealth(b)] || overdueCount(b) - overdueCount(a)),
-    [live, prog, fund, country],
+    [projects, prog],
   );
-  const shown = health ? filtered.filter((p) => projectHealth(p) === health) : filtered;
-  const countH = (h: Health) => filtered.filter((p) => projectHealth(p) === h).length;
-  const toggle = (h: Health) => setHealth((cur) => (cur === h ? null : h));
 
-  const totalBudget = filtered.reduce((sum, p) => sum + p.budgetEUR, 0);
-  const totalOverdue = filtered.reduce((sum, p) => sum + overdueCount(p), 0);
-  const due30 = filtered.reduce((sum, p) => sum + dueWithin(p, 30), 0);
+  const count = (h: Health) => list.filter((p) => projectHealth(p) === h).length;
+  const active = list.filter((p) => projectHealth(p) !== 'inactive');
+  const attention = list.filter((p) => ['off_track', 'at_risk'].includes(projectHealth(p)));
+  const budget = active.reduce((sum, p) => sum + p.budgetEUR, 0);
+  const rows = showAll || list.length <= FIRST_ROWS + 1 ? list : list.slice(0, FIRST_ROWS);
 
-  const usedCountries = Array.from(new Set(live.flatMap((p) => p.countries))).sort();
+  // "10 active projects worth €9.37M. 7 are on track and 3 need attention."
+  const lede = (
+    <>
+      <b>{t('portfolio.ledeCount', { count: active.length })}</b> {t('portfolio.ledeWorth', { budget: money(budget) })}{' '}
+      {attention.length ? (
+        <>
+          {t('portfolio.ledeOk', { count: count('on_track') })} <span className={s.red}>{t('portfolio.ledeAttention', { count: attention.length })}</span>.
+        </>
+      ) : (
+        t('portfolio.ledeAllOk')
+      )}
+    </>
+  );
 
   return (
     <>
       <PageHeader
         eyebrow={t('nav.portfolio')}
         title={t('portfolio.title')}
-        lede={t('portfolio.lede', { projects: filtered.length, budget: money(totalBudget), overdue: totalOverdue, due: due30 })}
+        lede={lede}
+        actions={
+          <div className={s.controls}>
+            <FilterSelect label={t('filters.programme')} value={prog} onChange={setProg}>
+              <option value="all">{t('filters.allProgrammes')}</option>
+              {programmes.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </FilterSelect>
+            <span className={s.viewSwitch}>
+              <Segmented<View>
+                label={t('portfolio.view')}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'table', label: t('portfolio.table') },
+                  { value: 'timeline', label: t('portfolio.timeline') },
+                ]}
+              />
+            </span>
+          </div>
+        }
       />
-      <PageGuide page="portfolio" />
 
-      <div className={l.stats}>
-        <Stat label={t('health.on_track')} value={countH('on_track')} tone="ok" onClick={() => toggle('on_track')} active={health === 'on_track'} />
-        <Stat label={t('health.at_risk')} value={countH('at_risk')} tone="warn" onClick={() => toggle('at_risk')} active={health === 'at_risk'} />
-        <Stat label={t('health.off_track')} value={countH('off_track')} tone="risk" onClick={() => toggle('off_track')} active={health === 'off_track'} />
-        <Stat label={t('health.not_started')} value={countH('not_started')} tone="neutral" onClick={() => toggle('not_started')} active={health === 'not_started'} />
-      </div>
-
-      <div className={l.filters}>
-        <FilterSelect label={t('filters.programme')} value={prog} onChange={setProg}>
-          <option value="all">{t('filters.allProgrammes')}</option>
-          {programmes.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </FilterSelect>
-        <FilterSelect label={t('filters.funder')} value={fund} onChange={setFund}>
-          <option value="all">{t('filters.allFunders')}</option>
-          {funders.map((f) => (
-            <option key={f.id} value={f.id}>{f.short}</option>
-          ))}
-        </FilterSelect>
-        <FilterSelect label={t('filters.country')} value={country} onChange={setCountry}>
-          <option value="all">{t('filters.allCountries')}</option>
-          {usedCountries.map((c) => (
-            <option key={c} value={c}>{countries[c][prefs.language]}</option>
-          ))}
-        </FilterSelect>
-        <span className={l.grow} />
-        <Segmented
-          label={t('portfolio.window')}
-          value={win}
-          onChange={setWin}
-          options={[
-            { value: '30', label: '30d' },
-            { value: '60', label: '60d' },
-            { value: '90', label: '90d' },
-          ]}
-        />
-      </div>
-
-      <Card title={t('portfolio.strip')} meta={t('portfolio.stripMeta', { days: win })} flush className={s.stripCard}>
-        {isLoading ? <SkeletonRows rows={6} /> : <DeadlineStrip projects={shown} items={deadlines ?? []} ahead={Number(win)} />}
-      </Card>
-
-      <div className={l.split}>
-        <Card title={t('portfolio.board')} meta={String(shown.length)} flush>
-          {isLoading ? (
-            <SkeletonRows rows={8} />
-          ) : (
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th>{t('portfolio.col.project')}</th>
-                    <th>{t('portfolio.col.health')}</th>
-                    <th>{t('portfolio.col.progress')}</th>
-                    <th className={s.num}>{t('portfolio.col.overdue')}</th>
-                    <th>{t('portfolio.col.next')}</th>
-                    <th>{t('portfolio.col.budget')}</th>
-                    <th>{t('portfolio.col.lead')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((p) => {
-                    const h = projectHealth(p);
-                    const next = nextDeadline(p);
-                    const spent = budgetSpentPct(p);
-                    const elapsed = timeElapsedPct(p);
-                    const late = overdueCount(p);
-                    return (
-                      <tr key={p.id}>
-                        <td>
-                          <Link to={`/projects/${p.id}`} className={s.pcell}>
-                            <span className="mono">{p.code}</span>
-                            <small>
-                              {programme(p.programmeId)?.short} · {p.funderIds.map((f) => funder(f)?.short).join(', ')}
-                            </small>
-                          </Link>
-                        </td>
-                        <td><HealthBadge health={h} /></td>
-                        <td className={s.bar}>
-                          <ProgressBar value={projectProgress(p)} marker={h === 'not_started' ? undefined : elapsed} />
-                        </td>
-                        <td className={s.num}>
-                          <span className={late ? s.lateNum : 'muted'}>{late}</span>
-                        </td>
-                        <td>{next ? <DueChip due={next.due} /> : <span className="muted">—</span>}</td>
-                        <td className={s.bar}>
-                          {p.can.seeBudget ? (
-                            <ProgressBar
-                              value={spent}
-                              marker={h === 'not_started' ? undefined : elapsed}
-                              tone={spent - elapsed > 15 ? 'warn' : 'ok'}
-                              label={<span className={`mono ${s.money}`}>{money(p.budgetEUR)}</span>}
-                            />
-                          ) : (
-                            <span className="muted">—</span>
-                          )}
-                        </td>
-                        <td><Avatar person={person(p.leadId)} size={26} /></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <p className={s.note}>{t('portfolio.markerNote')}</p>
-            </div>
-          )}
-        </Card>
-
-        <div className={l.stack}>
-          <Card title={t('portfolio.byProgramme')}>
-            <ul className={s.breakdown}>
-              {programmes
-                .map((pg) => ({ pg, list: filtered.filter((p) => p.programmeId === pg.id) }))
-                .filter((x) => x.list.length)
-                .map(({ pg, list }) => (
-                  <li key={pg.id}>
-                    <div className={s.bdHead}>
-                      <span>{pg.short}</span>
-                      <span className="mono">{list.length}</span>
-                    </div>
-                    <div className={s.stack}>
-                      {(['on_track', 'at_risk', 'off_track', 'not_started'] as Health[]).map((h) => {
-                        const n = list.filter((p) => projectHealth(p) === h).length;
-                        return n ? <i key={h} className={s[h]} style={{ flex: n }} title={`${t(`health.${h}`)}: ${n}`} /> : null;
-                      })}
-                    </div>
-                  </li>
-                ))}
-            </ul>
-          </Card>
-
-          <Card title={t('portfolio.byCountry')}>
-            <div className={s.countries}>
-              {usedCountries.map((c) => {
-                const n = filtered.filter((p) => p.countries.includes(c)).length;
-                return (
-                  <button key={c} className={country === c ? s.cOn : undefined} onClick={() => setCountry(country === c ? 'all' : c)}>
-                    <b className="mono">{c}</b>
-                    <span>{countries[c][prefs.language]}</span>
-                    <em className="mono">{n}</em>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
+      {/* Phone only: three numbers */}
+      <div className={s.sum}>
+        <div>
+          <b>{count('on_track')}</b>
+          <small>{t('health.on_track')}</small>
+        </div>
+        <div className={s.sumWarn}>
+          <b>{count('at_risk')}</b>
+          <small>{t('health.at_risk')}</small>
+        </div>
+        <div className={s.sumRisk}>
+          <b>{count('off_track')}</b>
+          <small>{t('health.off_track')}</small>
         </div>
       </div>
+
+      {isLoading ? (
+        <Card flush>
+          <SkeletonRows rows={8} />
+        </Card>
+      ) : (
+        <div className={w.list}>
+          {attention.length > 0 && (
+            <section className={w.group}>
+              <h2 className={`${w.head} ${w.headLate}`}>
+                {t('portfolio.attention')}
+                <span className={w.n}>{attention.length}</span>
+              </h2>
+              <ul className={w.panel}>
+                {attention.map((p) => (
+                  <li key={p.id}>
+                    <Link to={`/projects/${p.id}`} className={s.att}>
+                      <HealthBadge health={projectHealth(p)} />
+                      <span className={s.attWhat}>
+                        <b>
+                          {p.code} · {p.title}
+                        </b>
+                        <small className={s.why}>{reasonOf(p, t)}</small>
+                      </span>
+                      <span className={s.attLead}>
+                        <Avatar person={person(p.leadId)} size={28} />
+                        <span>{person(p.leadId)?.name}</span>
+                      </span>
+                      <CaretRight size={16} className={w.chev} aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className={w.group}>
+            <h2 className={w.head}>
+              {t('portfolio.all')}
+              <span className={w.n}>{list.length}</span>
+              {view === 'table' && <small className={s.sorted}>{t('portfolio.sorted')}</small>}
+            </h2>
+
+            {view === 'timeline' ? (
+              <Card flush>
+                <DeadlineStrip projects={list} items={deadlines ?? []} ahead={90} />
+              </Card>
+            ) : (
+              <div className={w.panel}>
+                {/* Laptop: table */}
+                <div className={s.tableWrap}>
+                  <table className={s.table}>
+                    <thead>
+                      <tr>
+                        <th>{t('portfolio.col.project')}</th>
+                        <th>{t('portfolio.col.lead')}</th>
+                        <th>{t('portfolio.col.health')}</th>
+                        <th>{t('portfolio.col.progress')}</th>
+                        <th>{t('portfolio.col.next')}</th>
+                        <th className={s.num}>{t('portfolio.col.budget')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((p) => {
+                        const h = projectHealth(p);
+                        const next = nextDeadline(p);
+                        const when = next ? whenOf(next.due, t) : null;
+                        const lead = person(p.leadId);
+                        const pct = projectProgress(p);
+                        return (
+                          <tr key={p.id} data-inactive={h === 'inactive' || undefined}>
+                            <td>
+                              <Link to={`/projects/${p.id}`} className={s.pcell}>
+                                <b>{p.title}</b>
+                                <small>
+                                  {p.code} · {programme(p.programmeId)?.short}
+                                </small>
+                              </Link>
+                            </td>
+                            <td>
+                              <span className={s.lead}>
+                                <Avatar person={lead} size={26} />
+                                <span>{lead?.name}</span>
+                              </span>
+                            </td>
+                            <td>
+                              <HealthBadge health={h} />
+                            </td>
+                            <td className={s.bar}>
+                              <ProgressBar
+                                value={pct}
+                                marker={h === 'not_started' || h === 'inactive' ? undefined : timeElapsedPct(p)}
+                                label={<span className={s.pct}>{pct}%</span>}
+                              />
+                            </td>
+                            <td className={s.next}>
+                              {when ? <span className={w[when.tone]}>{when.text}</span> : <span className="muted">—</span>}
+                            </td>
+                            <td className={`${s.num} ${s.money}`}>{p.can.seeBudget ? money(p.budgetEUR) : <span className="muted">—</span>}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Phone: plain list */}
+                <ul className={s.plist}>
+                  {rows.map((p) => {
+                    const next = nextDeadline(p);
+                    const when = next ? whenOf(next.due, t) : null;
+                    return (
+                      <li key={p.id}>
+                        <Link to={`/projects/${p.id}`} className={s.prow}>
+                          <span className={s.attWhat}>
+                            <b>{p.title}</b>
+                            <small>
+                              <HealthBadge health={projectHealth(p)} />
+                              {when && (
+                                <span className={w[when.tone]}>
+                                  · {when.tone === 'late' ? when.text : t('portfolio.nextShort', { when: when.text })}
+                                </span>
+                              )}
+                            </small>
+                          </span>
+                          <CaretRight size={16} className={w.chev} aria-hidden />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {rows.length < list.length ? (
+                  <button className={w.more} onClick={() => setShowAll(true)}>
+                    {t('portfolio.showAll', { count: list.length })}
+                  </button>
+                ) : (
+                  <p className={s.note}>{t('portfolio.markerNote')}</p>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </>
   );
 }

@@ -10,7 +10,8 @@
     "reports": "Rapports",
     "settings": "Paramètres",
     "admin": "Admin",
-    "more": "Plus"
+    "more": "Plus",
+    "lateCount": "{{count}} en retard"
   },
   "roles": {
     "admin": "Administrateur",
@@ -139,40 +140,63 @@
     "scope": "Éléments de qui",
     "mine": "Les miens",
     "myProjects": "Mes projets",
-    "allClear": "Rien à rendre. 🌿",
     "recent": "Dernières mises à jour",
     "seeAll_one": "Voir {{count}} projet",
     "seeAll_other": "Voir les {{count}} projets",
-    "ledeUrgent_one": "{{count}} élément vous attend cette semaine.",
-    "ledeUrgent_other": "{{count}} éléments vous attendent cette semaine.",
-    "ledeClear": "Rien d’urgent cette semaine. Voici ce qui arrive.",
-    "attention": "Demande votre attention",
-    "comingUp": "À venir",
-    "nothingUrgent": "Rien en retard ni à rendre cette semaine",
-    "nothingUrgentHint": "Vos prochaines échéances sont listées ci-dessous.",
-    "reportsDue30": "Rapports bailleurs ≤30 j"
+    "ledeClear": "Rien en retard ni à rendre cette semaine. Voici ce qui arrive.",
+    "ledeLate_one": "1 tâche est en retard",
+    "ledeLate_other": "{{count}} tâches sont en retard",
+    "ledeAndWeek_one": "et 1 est à rendre cette semaine.",
+    "ledeAndWeek_other": "et {{count}} sont à rendre cette semaine.",
+    "ledeStart": "Commencez par celles en retard.",
+    "ledeWeek_one": "1 tâche est à rendre cette semaine.",
+    "ledeWeek_other": "{{count}} tâches sont à rendre cette semaine.",
+    "nothingOpen": "Rien sur votre liste",
+    "nothingOpenHint": "Quand un livrable, un jalon ou un rapport bailleur vous est confié, il apparaît ici.",
+    "allProjects": "Tous les projets",
+    "pctDone": "{{pct}} % fait",
+    "nLate_one": "1 en retard",
+    "nLate_other": "{{count}} en retard",
+    "next": "prochaine échéance {{date}}",
+    "on": "sur"
   },
   "portfolio": {
-    "title": "Vue du portefeuille",
-    "lede": "{{projects}} projets en cours · budget total {{budget}} · {{overdue}} éléments en retard · {{due}} à rendre sous 30 jours.",
-    "window": "Période",
-    "strip": "Radar des échéances",
-    "stripMeta": "−14 j → +{{days}} j",
-    "board": "Tableau de santé",
+    "title": "Tous les projets WASCAL",
     "col": {
       "project": "Projet",
       "health": "Santé",
       "progress": "Avancement",
       "overdue": "Retards",
       "next": "Prochaine échéance",
-      "budget": "Consommation budget",
+      "budget": "Budget",
       "lead": "Responsable"
     },
-    "markerNote": "Le trait foncé sur chaque barre indique le temps écoulé du projet. Un avancement ou une dépense éloigné(e) du trait mérite attention.",
-    "byProgramme": "Par programme",
-    "byCountry": "Par pays",
+    "markerNote": "Le trait foncé sur chaque barre indique où le projet devrait en être, selon le temps écoulé.",
     "grouped": "plusieurs sur les mêmes jours",
-    "noDeadlines": "Aucune échéance sur cette période."
+    "noDeadlines": "Aucune échéance sur cette période.",
+    "ledeCount_one": "{{count}} projet actif",
+    "ledeCount_other": "{{count}} projets actifs",
+    "ledeWorth": "pour un total de {{budget}}.",
+    "ledeOk_one": "{{count}} est en bonne voie et",
+    "ledeOk_other": "{{count}} sont en bonne voie et",
+    "ledeAttention_one": "1 demande de l'attention",
+    "ledeAttention_other": "{{count}} demandent de l'attention",
+    "ledeAllOk": "Aucun ne demande d'attention pour l'instant.",
+    "view": "Affichage",
+    "table": "Tableau",
+    "timeline": "Chronologie",
+    "attention": "À surveiller",
+    "all": "Tous les projets",
+    "sorted": "Projets en difficulté d'abord",
+    "reasonLate_one": "{{title}} a 1 jour de retard",
+    "reasonLate_other": "{{title}} a {{count}} jours de retard",
+    "reasonMore_one": "(et 1 autre élément en retard)",
+    "reasonMore_other": "(et {{count}} autres éléments en retard)",
+    "reasonBurn": "{{spent}} % du budget dépensé, mais seulement {{time}} % du temps écoulé",
+    "reasonBurnHidden": "Les dépenses vont plus vite que le temps",
+    "nextShort": "prochaine : {{when}}",
+    "showAll_one": "Afficher le projet",
+    "showAll_other": "Afficher les {{count}} projets"
   },
   "projects": {
     "title": "Tous les projets",
@@ -199,7 +223,6 @@
     "countries": "Pays",
     "sections": "Sections du projet",
     "tab": {
-      "overview": "Aperçu",
       "timeline": "Calendrier",
       "deliverables": "Livrables",
       "updates": "Mises à jour",
@@ -212,18 +235,12 @@
       "charts": "Graphiques"
     },
     "progress": "Avancement",
-    "avgDeliverables": "moyenne des livrables",
     "timeElapsed": "Temps écoulé",
-    "ofDuration": "de la durée du projet",
     "budgetSpent": "Budget dépensé",
-    "openItems_one": "{{count}} élément ouvert",
-    "openItems_other": "{{count}} éléments ouverts",
-    "whatsNext": "À venir",
     "nothingSoon": "Rien à rendre dans les 30 prochains jours.",
     "workPackages": "Lots de travail",
     "nDeliverables_one": "{{count}} livrable",
     "nDeliverables_other": "{{count}} livrables",
-    "latest": "Dernières mises à jour",
     "funderReports": "Rapports bailleurs",
     "allWps": "Tous les lots",
     "noReports": "Aucun rapport bailleur prévu",
@@ -233,7 +250,6 @@
     "owns_one": "{{count}} élément",
     "owns_other": "{{count}} éléments",
     "partners": "Institutions partenaires",
-    "manage": "Gérer",
     "editDetails": "Modifier les informations",
     "changeStatus": "Changer le statut",
     "changeLead": "Changer de responsable",
@@ -243,7 +259,14 @@
       "closed": "Clôturé le {{date}}"
     },
     "deliverablesDone": "Livrables terminés",
-    "ofN": "sur {{n}}"
+    "top": {
+      "summary": "Résumé",
+      "work": "Travail",
+      "updates": "Mises à jour",
+      "team": "Équipe et rapports"
+    },
+    "more": "Plus",
+    "ledBy": "Dirigé par {{name}}"
   },
   "updates": {
     "post": "Publier une mise à jour",
@@ -815,11 +838,11 @@
       },
       "menu": {
         "title": "Votre menu",
-        "body": "Mon travail : vos tâches et échéances.\nProjets : ouvrez-en un pour voir ses tâches en tableau, liste ou chronologie.\nCalendrier : toutes les échéances par mois.\nNouveautés et Rapports : actualités et rapports aux bailleurs."
+        "body": "Mon travail : vos tâches et échéances, les retards d'abord.\nProjets : ouvrez-en un pour voir son résumé, son travail et ses mises à jour.\nCalendrier : toutes les échéances par mois.\nNouveautés et Rapports : actualités et rapports aux bailleurs."
       },
       "menuLead": {
         "title": "Votre menu",
-        "body": "Mon travail : vos tâches et échéances.\nVue d'ensemble : la santé de chaque projet d'un coup d'œil.\nProjets : tableau, liste ou chronologie de chaque projet.\nCalendrier, Nouveautés et Rapports : échéances, actualités et rapports aux bailleurs.",
+        "body": "Mon travail : vos tâches et échéances, les retards d'abord.\nVue d'ensemble : tous les projets, ceux à surveiller d'abord.\nProjets : ouvrez-en un pour voir son résumé, son travail et ses mises à jour.\nCalendrier, Nouveautés et Rapports : échéances, actualités et rapports aux bailleurs.",
         "tip": "Les nouveaux projets s'ajoutent depuis Projets → Nouveau projet."
       },
       "post": {
@@ -828,17 +851,17 @@
       },
       "bell": {
         "title": "Ne ratez aucune échéance",
-        "body": "La cloche montre ce qui est nouveau pour vous. Quand quelque chose est en retard, elle devient rouge et sonne, et un bandeau reste en haut de chaque page jusqu'à ce que ce soit réglé."
+        "body": "La cloche montre ce qui est nouveau pour vous. Quand quelque chose est en retard, elle devient rouge et sonne, une bande rouge s'affiche en haut des autres pages, et les retards passent en premier dans Mon travail."
       },
       "done": {
         "title": "Tout est prêt, {{name}}",
         "body": "Commencez par Mon travail pour voir ce qui vous attend.",
-        "tip": "Revoir cette visite ? Cliquez sur votre nom → Visite guidée."
+        "tip": "Revoir cette visite, ou de l'aide sur une page ? Cliquez sur le (?) en haut."
       },
       "doneLead": {
         "title": "Tout est prêt, {{name}}",
         "body": "Commencez par la Vue d'ensemble pour voir l'état de chaque projet.",
-        "tip": "Revoir cette visite ? Cliquez sur votre nom → Visite guidée."
+        "tip": "Revoir cette visite, ou de l'aide sur une page ? Cliquez sur le (?) en haut."
       }
     }
   },
@@ -846,44 +869,48 @@
     "howThisWorks": "Comment fonctionne cette page",
     "gotIt": "Compris",
     "myWork": {
-      "title": "Votre liste de tâches pour tous les projets",
+      "title": "Votre liste de tâches pour tous vos projets",
       "points": [
         {
-          "h": "Ce que vous voyez",
-          "p": "Tout ce dont vous êtes responsable : livrables, jalons et rapports aux bailleurs, le plus urgent d'abord. Choisissez « Mes projets » pour voir tout ce qui concerne vos projets."
+          "h": "La phrase en haut",
+          "p": "Vous dit tout de suite combien de choses sont en retard et combien sont à rendre cette semaine."
         },
         {
-          "h": "Les compteurs",
-          "p": "En retard, Cette semaine et 30 prochains jours comptent vos éléments. Le rouge signifie un retard : commencez par là."
+          "h": "Une seule liste, l'urgent d'abord",
+          "p": "En retard, puis Cette semaine, 30 prochains jours et Plus tard. Tout ce dont vous êtes responsable : livrables, jalons et rapports aux bailleurs. Passez à « Mes projets » pour voir tout ce qui concerne vos projets."
         },
         {
           "h": "Ouvrir un élément",
-          "p": "Cliquez sur un élément pour l'ouvrir. Vous pouvez le marquer en cours, bloqué ou terminé, ou demander à déplacer son échéance. La raison est conservée."
+          "p": "Cliquez sur une ligne pour l'ouvrir. Vous pouvez le marquer en cours, bloqué ou terminé, ou demander à déplacer son échéance. La raison est conservée."
         },
         {
-          "h": "Faire le point",
-          "p": "Utilisez Publier une mise à jour en haut pour dire à l'équipe et à la direction où en est votre travail. Quelques lignes suffisent."
+          "h": "Vos projets",
+          "p": "À droite : l'état de chacun de vos projets et leurs dernières mises à jour."
+        },
+        {
+          "h": "Signaler l'avancement",
+          "p": "Utilisez Publier une mise à jour pour dire à l'équipe et à la direction où en est votre travail. Quelques lignes suffisent."
         }
       ]
     },
     "portfolio": {
-      "title": "La santé de chaque projet d'un coup d'œil",
+      "title": "Tous les projets, les problèmes d'abord",
       "points": [
         {
-          "h": "Les tuiles de santé",
-          "p": "Chaque projet actif a une couleur. Vert : dans les temps. Orange : à risque (1 ou 2 éléments en retard, ou dépenses plus rapides que le temps écoulé). Rouge : en difficulté (un rapport aux bailleurs en retard, 3 éléments ou plus en retard, ou un élément bloqué en retard). Gris : pas encore commencé. Cliquez sur une tuile pour filtrer."
+          "h": "La phrase en haut",
+          "p": "Combien de projets sont actifs, leur budget total, et combien demandent de l'attention."
         },
         {
-          "h": "Radar des échéances",
-          "p": "Ce qui arrive à échéance dans WASCAL sur 30, 60 ou 90 jours, pour repérer tôt les semaines chargées."
+          "h": "À surveiller",
+          "p": "Les projets à risque (orange) ou en retard (rouge), avec la raison en clair et le responsable à appeler. Orange : 1 ou 2 éléments en retard, ou dépenses plus rapides que le temps écoulé. Rouge : un rapport aux bailleurs en retard, 3 éléments ou plus en retard, ou un élément bloqué en retard."
         },
         {
-          "h": "Tableau de santé",
-          "p": "Une ligne par projet avec responsable, avancement et prochaine échéance. Cliquez pour ouvrir le projet."
+          "h": "Tous les projets",
+          "p": "Une ligne par projet : responsable, santé, avancement, prochaine échéance et budget. Le trait foncé sur la barre montre où le projet devrait en être. Cliquez sur une ligne pour ouvrir le projet."
         },
         {
-          "h": "Filtres",
-          "p": "Filtrez par programme, bailleur ou pays. Les projets en pause, annulés ou clôturés ne comptent pas dans les totaux."
+          "h": "Programme et Chronologie",
+          "p": "Choisissez un programme pour ne voir que ses projets. « Chronologie » montre les échéances de tous les projets sur les 90 prochains jours, pour repérer tôt les semaines chargées."
         }
       ]
     },
@@ -926,31 +953,31 @@
       ]
     },
     "project": {
-      "title": "Comment se déroule un projet",
+      "title": "Comment fonctionne la page d'un projet",
       "points": [
         {
-          "h": "Mise en place",
-          "p": "La direction crée le projet, souvent à partir d'un modèle. Il commence Prévu et devient Actif tout seul à sa date de début."
+          "h": "Résumé",
+          "p": "Où en est le projet, comparé à où il devrait en être (le trait foncé sur la barre). Puis ce qui arrive, la dernière mise à jour et l'essentiel du projet."
         },
         {
-          "h": "Planifier",
-          "p": "Tableau, Grille, Planification et Graphiques montrent les mêmes tâches de quatre façons, comme Microsoft Planner. Glissez les cartes entre colonnes, et donnez à chaque tâche un responsable et une échéance."
+          "h": "Travail",
+          "p": "Le plan, vu de plusieurs façons. Tableau, Grille, Planification et Graphiques montrent les tâches comme Microsoft Planner : glissez les cartes et donnez à chaque tâche un responsable et une échéance. Calendrier montre les dates sous forme de graphique. Livrables liste les productions, jalons et rapports aux bailleurs."
         },
         {
-          "h": "Livrer",
-          "p": "Livrables liste les produits, jalons et rapports aux bailleurs. Chacun a un responsable qui le marque terminé. Un rapport passe à Soumis, puis Terminé quand le bailleur l'accepte."
+          "h": "Qui clôture quoi",
+          "p": "Chaque élément a un responsable, qui le marque terminé (un gestionnaire du projet aussi). Un rapport aux bailleurs passe à Soumis, puis Terminé une fois accepté."
         },
         {
-          "h": "Informer",
-          "p": "L'équipe publie de courtes mises à jour (onglet Mises à jour). Le responsable ou l'adjoint fixe l'avancement en %. La direction voit tout sans avoir à demander."
+          "h": "Mises à jour",
+          "p": "L'équipe publie ici de courtes mises à jour ; le responsable ou son adjoint fixe le % d'avancement. Historique montre chaque modification, qui l'a faite et quand."
         },
         {
-          "h": "Suspendre ou terminer",
-          "p": "Le responsable peut mettre le projet en pause ou lancer la clôture ; la direction le clôture ou l'annule. Chaque changement demande une raison et reste dans l'Historique."
+          "h": "Équipe et rapports",
+          "p": "Qui travaille sur le projet et son rôle, et le calendrier des rapports aux bailleurs."
         },
         {
-          "h": "Les autres onglets",
-          "p": "Aperçu : résumé, budget et santé. Calendrier : les dates en graphique. Rapports bailleurs : le calendrier des rapports. Équipe : qui participe et son rôle. Historique : chaque changement, qui l'a fait et quand."
+          "h": "Plus",
+          "p": "Le bouton Plus contient le rapport d'état (PDF). Les responsables et la direction y trouvent aussi Modifier, Changer le statut (en pause, en clôture, clôturé, annulé) et Changer de responsable. Chaque changement de statut demande une raison."
         }
       ]
     },
@@ -970,6 +997,39 @@
           "p": "Les rapports sont construits à partir des données en direct au moment où vous les ouvrez : personne n'a à les préparer à la main."
         }
       ]
-    }
+    },
+    "none": "Pas de guide pour cette page. La visite ci-dessous montre les boutons principaux."
+  },
+  "worklist": {
+    "late": "En retard",
+    "showAll_one": "Afficher 1 élément",
+    "showAll_other": "Tout afficher ({{count}})"
+  },
+  "summary": {
+    "done": "fait",
+    "barLabel": "{{pct}} % fait ; environ {{elapsed}} % devrait être fait à ce jour",
+    "stand": {
+      "notStarted": "Pas encore commencé. Début le {{date}}.",
+      "ahead": "En avance : environ {{elapsed}} % devrait être fait à ce jour.",
+      "onPace": "Dans les temps : environ {{elapsed}} % devrait être fait à ce jour.",
+      "littleBehind": "Un peu en retard : environ {{elapsed}} % devrait être fait à ce jour.",
+      "behind": "En retard : environ {{elapsed}} % devrait être fait à ce jour."
+    },
+    "late": "En retard",
+    "dueMonth": "30 prochains jours",
+    "doneCount": "Terminés",
+    "comingUp": "À venir",
+    "allWork": "Tout le travail",
+    "latest": "Dernière mise à jour",
+    "allUpdates": "Toutes les mises à jour",
+    "blocked": "Bloqué :",
+    "next": "Ensuite :",
+    "about": "À propos du projet",
+    "facts": "En bref",
+    "budget": "Budget",
+    "spent": "{{amount}} dépensés ({{pct}} %)",
+    "seeTeam": "Voir l'équipe",
+    "people_one": "1 personne",
+    "people_other": "{{count}} personnes"
   }
 }

@@ -10,7 +10,6 @@
    ========================================================================== */
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageGuide } from '@/features/tour/PageGuide';
 import { DownloadSimple, Printer } from '@phosphor-icons/react';
 import type { Project } from '@/types/domain';
 import { useLookup, useProjects, useUpdates } from '@/api/hooks';
@@ -64,7 +63,6 @@ export function ReportsPage() {
           </>
         }
       />
-      <PageGuide page="reports" />
 
       <div className={l.filters}>
         <Segmented<Kind>

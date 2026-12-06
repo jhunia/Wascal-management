@@ -1,110 +1,53 @@
-/* "How this page works" card (PageGuide.tsx) */
-.guide {
-  margin-bottom: var(--s-5);
-  padding: var(--s-4) var(--s-5) var(--s-5);
-  border: 1px solid var(--c-line);
-  border-left: 3px solid var(--c-brand);
-  border-radius: var(--r-lg);
-  background: var(--c-card);
-  animation: in 0.25s var(--ease);
-}
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-}
-.icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--c-brand-soft);
-  color: var(--c-brand-deep);
-}
-.headText {
-  flex: 1;
-  min-width: 0;
-}
-.eyebrow {
-  font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-brand-deep);
-}
-.head h2 {
-  font-size: var(--t-xl);
-}
+/* "How this page works" panel, opened from the (?) in the top bar. */
 .points {
   list-style: none;
-  counter-reset: pt;
-  margin: var(--s-4) 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: var(--s-3) var(--s-5);
+  gap: var(--s-4);
+  counter-reset: pt;
 }
 .points li {
-  counter-increment: pt;
+  position: relative;
   display: grid;
-  grid-template-columns: 26px 1fr;
-  column-gap: var(--s-2);
-  row-gap: 2px;
-  align-content: start;
-  line-height: 1.5;
+  gap: 2px;
+  padding-left: 40px;
+  counter-increment: pt;
 }
 .points li::before {
   content: counter(pt);
-  grid-row: span 2;
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--c-brand-soft);
-  color: var(--c-brand);
-  font-size: var(--t-xs);
-  font-weight: 700;
+  color: var(--c-brand-deep);
+  font-size: var(--t-sm);
+  font-weight: 600;
 }
 .points b {
-  color: var(--c-ink);
+  font-weight: 600;
+  line-height: 1.6;
 }
 .points span {
   color: var(--c-ink-2);
-  font-size: var(--t-md);
+  line-height: 1.55;
 }
-
-.closedRow {
-  display: flex;
-  justify-content: flex-end;
-  margin: calc(var(--s-2) * -1) 0 var(--s-3);
-}
-.reopen {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--c-line);
-  border-radius: 99px;
-  background: var(--c-card);
+.none {
   color: var(--c-ink-2);
-  font-size: var(--t-sm);
-  font-weight: 600;
-  cursor: pointer;
 }
-.reopen:hover {
-  border-color: var(--c-brand);
-  color: var(--c-brand-deep);
-}
-
-@keyframes in {
-  from { opacity: 0; transform: translateY(-4px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .guide { animation: none; }
-}
-@media print {
-  .guide, .closedRow { display: none; }
+/* blue dot on the (?) until this page's help has been opened once */
+.newDot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  box-shadow: 0 0 0 2px var(--c-card);
 }

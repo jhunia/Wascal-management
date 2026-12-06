@@ -1,25 +1,25 @@
 /* ==========================================================================
-   MY WORK  (/my-work): each person's home screen.
-   Leads with action, not numbers:
-     Banner : greeting + "N things need you this week" + a small summary row
-     Left   : 1. Needs your attention (overdue + due this week)
-              2. Coming up (next 30 days + later)
-     Right  : my projects + latest updates on them
+   MY WORK  (/my-work): each person's home screen. One question: what do I
+   need to do, and what first?
+     Header : today's date · greeting · one plain sentence
+              ("2 things are late and 3 are due this week")
+     Left   : one list in order of urgency: Late · This week · Next 30 days ·
+              Later (features/shared/WorkList.tsx). The Late group IS the
+              deadline alert on this page (no strip on top).
+     Right  : my projects (health + progress) and latest updates on them
    "Mine" = items I own; "My projects" = everything in projects I'm on.
    ========================================================================== */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageGuide } from '@/features/tour/PageGuide';
 import { CheckCircle } from '@phosphor-icons/react';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeadlines, useLookup, useProjects, useUpdates } from '@/api/hooks';
-import { daysUntil, formatShort } from '@/lib/dates';
-import { isItemOpen } from '@/lib/health';
-import { Avatar, Card, EmptyState, PageHeader, Segmented, SkeletonRows } from '@/ui';
-import { DeadlineLedger, bucketOf, type Bucket } from '@/features/shared/DeadlineLedger';
-import { ProjectCard } from '@/features/shared/ProjectCard';
-import { cx } from '@/lib/cx';
+import { formatLongDay, formatShort, today } from '@/lib/dates';
+import { isItemOpen, overdueCount, projectHealth, projectProgress } from '@/lib/health';
+import { Avatar, Card, EmptyState, HealthBadge, PageHeader, Segmented, SkeletonRows } from '@/ui';
+import { bucketOf } from '@/features/shared/DeadlineLedger';
+import { WorkList } from '@/features/shared/WorkList';
 import l from '@/features/shared/layout.module.css';
 import s from './MyWorkPage.module.css';
 
@@ -41,116 +41,133 @@ export function MyWorkPage() {
 
   const myProjects = useMemo(
     () => (projects ?? []).filter((p) => !!p.myRole), // projects I'm on (lead / deputy / member)
-    [projects, user],
+    [projects],
   );
   const myProjectIds = new Set(myProjects.map((p) => p.id));
 
-  const items = useMemo(() => {
-    const all = (deadlines ?? []).filter((i) => !i.limited); // only items from projects I can see in full
+  const open = useMemo(() => {
+    const all = (deadlines ?? []).filter((i) => !i.limited && isItemOpen(i.status)); // only projects I can see in full
     const ids = new Set(myProjects.map((p) => p.id));
     return scope === 'mine' ? all.filter((i) => i.ownerId === user!.id) : all.filter((i) => ids.has(i.projectId));
   }, [deadlines, scope, user, myProjects]);
 
-  const open = items.filter((i) => isItemOpen(i.status));
-  const count = (b: Bucket) => open.filter((i) => bucketOf(i) === b).length;
-  const urgent = count('overdue') + count('week');
-  const reportsDue = open.filter((i) => i.kind === 'report' && daysUntil(i.due) <= 30).length;
+  const late = open.filter((i) => bucketOf(i) === 'overdue').length;
+  const week = open.filter((i) => bucketOf(i) === 'week').length;
   const firstName = user!.name.replace(/^(Dr\.?|Prof\.?)\s+/i, '').split(' ')[0];
 
-  const summary = [
-    { key: 'overdue', label: t('bucket.overdue'), n: count('overdue'), tone: 'risk' },
-    { key: 'week', label: t('bucket.week'), n: count('week'), tone: 'ochre' },
-    { key: 'month', label: t('bucket.month'), n: count('month'), tone: 'plain' },
-    { key: 'reports', label: t('mywork.reportsDue30'), n: reportsDue, tone: 'plain' },
-  ];
+  // "2 things are late and 3 are due this week. Start with the late ones."
+  const lede = late ? (
+    <>
+      <span className={s.lateText}>{t('mywork.ledeLate', { count: late })}</span>
+      {week ? ` ${t('mywork.ledeAndWeek', { count: week })}` : '.'} {t('mywork.ledeStart')}
+    </>
+  ) : week ? (
+    t('mywork.ledeWeek', { count: week })
+  ) : (
+    t('mywork.ledeClear')
+  );
 
   return (
     <>
       <PageHeader
-        eyebrow={t('nav.myWork')}
+        eyebrow={formatLongDay(today())}
         title={`${greeting(t)}, ${firstName}`}
-        lede={urgent ? t('mywork.ledeUrgent', { count: urgent }) : t('mywork.ledeClear')}
+        lede={lede}
         actions={
-          <Segmented<Scope>
-            label={t('mywork.scope')}
-            value={scope}
-            onChange={setScope}
-            options={[
-              { value: 'mine', label: t('mywork.mine') },
-              { value: 'projects', label: t('mywork.myProjects') },
-            ]}
-          />
+          myProjects.length > 0 && (
+            <Segmented<Scope>
+              label={t('mywork.scope')}
+              value={scope}
+              onChange={setScope}
+              options={[
+                { value: 'mine', label: t('mywork.mine') },
+                { value: 'projects', label: t('mywork.myProjects') },
+              ]}
+            />
+          )
         }
-      >
-        <ul className={s.summary}>
-          {summary.map((x) => (
-            <li key={x.key} className={cx(s.sum, x.n > 0 && s[`sum_${x.tone}`])}>
-              <b>{x.n}</b>
-              <span>{x.label}</span>
-            </li>
-          ))}
-        </ul>
-      </PageHeader>
-      <PageGuide page="myWork" />
+      />
 
       <div className={l.split}>
         <div className={l.stack}>
-          <Card title={t('mywork.attention')} meta={urgent ? String(urgent) : undefined} flush>
-            {isLoading ? (
-              <SkeletonRows rows={4} />
-            ) : urgent ? (
-              <DeadlineLedger items={open} groups={['overdue', 'week']} />
-            ) : (
-              <EmptyState icon={<CheckCircle size={40} weight="duotone" />} title={t('mywork.nothingUrgent')}>
-                {t('mywork.nothingUrgentHint')}
-              </EmptyState>
-            )}
-          </Card>
-
-          <Card title={t('mywork.comingUp')} meta={String(count('month') + count('later'))} flush>
-            {isLoading ? (
+          {isLoading ? (
+            <Card flush>
               <SkeletonRows rows={5} />
-            ) : (
-              <DeadlineLedger
-                items={open}
-                groups={['month', 'later']}
-                emptyText={t('mywork.allClear')}
-              />
-            )}
-          </Card>
+            </Card>
+          ) : open.length ? (
+            <WorkList items={open} />
+          ) : (
+            <Card>
+              <EmptyState icon={<CheckCircle size={40} weight="duotone" />} title={t('mywork.nothingOpen')}>
+                {t('mywork.nothingOpenHint')}
+              </EmptyState>
+            </Card>
+          )}
         </div>
 
-        <div className={l.stack}>
-          <Card title={t('mywork.myProjects')} meta={String(myProjects.length)}>
-            <div className={s.projects}>
-              {myProjects.slice(0, 4).map((p) => (
-                <ProjectCard key={p.id} project={p} compact />
-              ))}
-              {myProjects.length > 4 && (
+        <div className={`${l.stack} ${s.side}`}>
+          {myProjects.length > 0 && (
+            <Card
+              title={t('mywork.myProjects')}
+              actions={
+                <Link to="/projects" className={s.cardLink}>
+                  {t('mywork.allProjects')}
+                </Link>
+              }
+              flush
+            >
+              <ul className={s.mini}>
+                {myProjects.slice(0, 5).map((p) => {
+                  const pct = projectProgress(p);
+                  const lateN = overdueCount(p);
+                  const next = p.deliverables
+                    .filter((d) => isItemOpen(d.status))
+                    .map((d) => d.due)
+                    .concat(p.reports.filter((r) => isItemOpen(r.status)).map((r) => r.due))
+                    .sort()[0];
+                  return (
+                    <li key={p.id}>
+                      <Link to={`/projects/${p.id}`} className={s.miniRow}>
+                        <span className={s.miniTop}>
+                          <b>{p.title}</b>
+                          <HealthBadge health={projectHealth(p)} />
+                        </span>
+                        <span className={s.miniBar}>
+                          <i style={{ width: `${pct}%` }} />
+                        </span>
+                        <small>
+                          {t('mywork.pctDone', { pct })}
+                          {lateN > 0 ? ` · ${t('mywork.nLate', { count: lateN })}` : next ? ` · ${t('mywork.next', { date: formatShort(next) })}` : ''}
+                        </small>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              {myProjects.length > 5 && (
                 <Link to="/projects" className={s.more}>
                   {t('mywork.seeAll', { count: myProjects.length })}
                 </Link>
               )}
-            </div>
-          </Card>
+            </Card>
+          )}
 
-          <Card title={t('mywork.recent')}>
+          <Card title={t('mywork.recent')} flush>
             <ol className={s.feed}>
               {(updates ?? [])
                 .filter((u) => myProjectIds.has(u.projectId))
-                .slice(0, 5)
+                .slice(0, 4)
                 .map((u) => {
                   const p = myProjects.find((x) => x.id === u.projectId);
                   return (
                     <li key={u.id}>
                       <Avatar person={person(u.authorId)} size={30} />
                       <div>
-                        <div className={s.feedHead}>
-                          <b>{person(u.authorId)?.name}</b>
-                          <Link to={`/projects/${u.projectId}/updates`}>{p?.code}</Link>
-                          <span className="muted">{formatShort(u.date)}</span>
-                        </div>
-                        <p>{u.summary}</p>
+                        <p>
+                          <b>{person(u.authorId)?.name}</b> {t('mywork.on')}{' '}
+                          <Link to={`/projects/${u.projectId}/updates`}>{p?.code}</Link>: {u.summary}
+                        </p>
+                        <small>{formatShort(u.date)}</small>
                       </div>
                     </li>
                   );

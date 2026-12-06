@@ -1,6 +1,6 @@
 /* ==========================================================================
    ITEM SHEET: everything about one deliverable / milestone / funder report.
-     • Status flow  : Start → Finish (goes to the lead for sign-off) → Approve / Return
+     • Status flow  : Start → Mark done (no sign-off step: whoever is responsible closes it)
                       Funder reports: … → Mark as submitted to funder
                       Mark blocked / unblock · Cancel item / restore
      • Due date     : "Change due date" keeps the original date + reason + who approved
@@ -10,8 +10,9 @@
      • History      : every change to this item
    Also used to ADD a new item (target has `itemType` instead of `itemId`).
    Who sees which buttons: src/lib/permissions.ts (answers from the server).
-   Nobody signs off their own work: a lead's own deliverable goes to review
-   and is approved by the deputy, the programme head or an executive.
+   There are no approval chains (see server/src/access.ts): the owner or a
+   project manager marks work done. Funder reports: the owner marks them
+   "submitted", a manager marks them done once the funder accepts.
    ========================================================================== */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

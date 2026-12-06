@@ -1,6 +1,6 @@
 /* ==========================================================================
    DEADLINE LEDGER: the list of dated items, grouped into
-   "Overdue / This week / Next 30 days / Later / Awaiting sign-off / Done /
+   "Overdue / This week / Next 30 days / Later / Done /
    Cancelled". Used by My Work, the calendar's agenda view and the project
    Deliverables tab. Clicking a row opens the item panel
    (src/features/projects/sheets/ItemSheet.tsx).

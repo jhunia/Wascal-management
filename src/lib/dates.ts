@@ -30,6 +30,21 @@ export function formatDay(date: Date): string {
   return format(date, 'EEE d', { locale: locale() });
 }
 
+/** "Wed 9 Dec", for lists where the day of the week helps */
+export function formatWeekday(date: ISODate): string {
+  return format(parseISO(date), 'EEE d MMM', { locale: locale() });
+}
+
+/** "Sunday 6 December", today's date above a page title */
+export function formatLongDay(date: Date): string {
+  return format(date, 'EEEE d MMMM', { locale: locale() });
+}
+
+/** "Aug 2026" (project start/end on the project page). */
+export function formatMonthYear(date: ISODate): string {
+  return format(parseISO(date), 'MMM yyyy', { locale: locale() });
+}
+
 /** "December 2026" */
 export function formatMonth(date: Date): string {
   return format(date, 'MMMM yyyy', { locale: locale() });
