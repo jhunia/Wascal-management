@@ -7,7 +7,8 @@
               Later (features/shared/WorkList.tsx). The Late group IS the
               deadline alert on this page (no strip on top).
      Right  : my projects (health + progress) and latest updates on them
-   "Mine" = items I own; "My projects" = everything in projects I'm on.
+   Toggle: "My tasks" = items I own (the default);
+           "Whole team" = every open item on the projects I'm on, whoever owns it.
    ========================================================================== */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -56,7 +57,9 @@ export function MyWorkPage() {
   const firstName = user!.name.replace(/^(Dr\.?|Prof\.?)\s+/i, '').split(' ')[0];
 
   // "2 things are late and 3 are due this week. Start with the late ones."
-  const lede = late ? (
+  // On "Whole team" it starts with "Across your projects:" so it is clear the
+  // numbers are everyone's, not just yours.
+  const sentence = late ? (
     <>
       <span className={s.lateText}>{t('mywork.ledeLate', { count: late })}</span>
       {week ? ` ${t('mywork.ledeAndWeek', { count: week })}` : '.'} {t('mywork.ledeStart')}
@@ -66,6 +69,14 @@ export function MyWorkPage() {
   ) : (
     t('mywork.ledeClear')
   );
+  const lede =
+    scope === 'projects' ? (
+      <>
+        {t('mywork.teamPrefix')} {sentence}
+      </>
+    ) : (
+      sentence
+    );
 
   return (
     <>
@@ -80,8 +91,8 @@ export function MyWorkPage() {
               value={scope}
               onChange={setScope}
               options={[
-                { value: 'mine', label: t('mywork.mine') },
-                { value: 'projects', label: t('mywork.myProjects') },
+                { value: 'mine', label: t('mywork.justMe') },
+                { value: 'projects', label: t('mywork.wholeTeam') },
               ]}
             />
           )

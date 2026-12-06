@@ -137,8 +137,7 @@
     "morning": "Good morning",
     "afternoon": "Good afternoon",
     "evening": "Good evening",
-    "scope": "Whose items",
-    "mine": "Mine",
+    "scope": "Show tasks for",
     "myProjects": "My projects",
     "recent": "Latest updates",
     "seeAll_one": "See {{count}} project",
@@ -158,7 +157,10 @@
     "nLate_one": "1 late",
     "nLate_other": "{{count}} late",
     "next": "next {{date}}",
-    "on": "on"
+    "on": "on",
+    "justMe": "My tasks",
+    "wholeTeam": "Whole team",
+    "teamPrefix": "Across your projects:"
   },
   "portfolio": {
     "title": "All WASCAL projects",
@@ -877,7 +879,7 @@
         },
         {
           "h": "One list, most urgent first",
-          "p": "Late, then This week, Next 30 days and Later. Everything you are responsible for: deliverables, milestones and funder reports. Switch to \"My projects\" to see everything on the projects you are part of."
+          "p": "Late, then This week, Next 30 days and Later. Everything you are responsible for: deliverables, milestones and funder reports. Switch from \"My tasks\" to \"Whole team\" to see every task on your projects, whoever it belongs to."
         },
         {
           "h": "Open an item",

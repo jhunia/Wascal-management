@@ -137,8 +137,7 @@
     "morning": "Bonjour",
     "afternoon": "Bon après-midi",
     "evening": "Bonsoir",
-    "scope": "Éléments de qui",
-    "mine": "Les miens",
+    "scope": "Afficher les tâches de",
     "myProjects": "Mes projets",
     "recent": "Dernières mises à jour",
     "seeAll_one": "Voir {{count}} projet",
@@ -158,7 +157,10 @@
     "nLate_one": "1 en retard",
     "nLate_other": "{{count}} en retard",
     "next": "prochaine échéance {{date}}",
-    "on": "sur"
+    "on": "sur",
+    "justMe": "Mes tâches",
+    "wholeTeam": "Toute l'équipe",
+    "teamPrefix": "Sur vos projets :"
   },
   "portfolio": {
     "title": "Tous les projets WASCAL",
@@ -877,7 +879,7 @@
         },
         {
           "h": "Une seule liste, l'urgent d'abord",
-          "p": "En retard, puis Cette semaine, 30 prochains jours et Plus tard. Tout ce dont vous êtes responsable : livrables, jalons et rapports aux bailleurs. Passez à « Mes projets » pour voir tout ce qui concerne vos projets."
+          "p": "En retard, puis Cette semaine, 30 prochains jours et Plus tard. Tout ce dont vous êtes responsable : livrables, jalons et rapports aux bailleurs. Passez de « Mes tâches » à « Toute l'équipe » pour voir toutes les tâches de vos projets, quel que soit leur responsable."
         },
         {
           "h": "Ouvrir un élément",
