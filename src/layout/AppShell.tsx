@@ -142,8 +142,17 @@ function Frame() {
             <HelpButton className={s.iconBtn} onTour={tour.startTour} />
             {bell}
             {canPost && (
-              <Button variant="accent" data-tour="post-update" className={s.postBtn} icon={<NotePencil size={18} weight="bold" />} onClick={() => openComposer()}>
-                {t('updates.post')}
+              <Button
+                variant="accent"
+                data-tour="post-update"
+                className={s.postBtn}
+                icon={<NotePencil size={18} weight="bold" />}
+                onClick={() => openComposer()}
+                aria-label={t('updates.post')}
+                title={t('updates.post')}
+              >
+                {/* phones: the label hides and it becomes a small pencil button next to the bell */}
+                <span className={s.postLabel}>{t('updates.post')}</span>
               </Button>
             )}
             <span className={s.phoneMe}>
@@ -171,14 +180,6 @@ function Frame() {
           <Outlet />
         </main>
       </div>
-
-      {/* ---------- Phone: large "Post update" button above the tab bar ---------- */}
-      {canPost && (
-        <button className={s.fab} data-tour="post-update" onClick={() => openComposer()}>
-          <NotePencil size={20} weight="bold" />
-          {t('updates.post')}
-        </button>
-      )}
 
       {/* ---------- Bottom tab bar (phone) ---------- */}
       <nav className={s.tabbar} aria-label={t('nav.main')} data-tour="menu">

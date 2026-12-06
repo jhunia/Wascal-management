@@ -23,6 +23,25 @@
   font-size: var(--t-sm);
   font-weight: 500;
 }
+.headLinks {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+}
+.postLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-brand);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.postLink:hover {
+  text-decoration: underline;
+}
 .empty {
   margin: 0;
   padding: var(--s-5);

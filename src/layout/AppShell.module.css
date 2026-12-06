@@ -287,8 +287,7 @@
 }
 
 /* ---------- Phone ----------------------------------------------------------- */
-.tabbar,
-.fab {
+.tabbar {
   display: none;
 }
 .moreList {
@@ -380,33 +379,17 @@
     color: var(--c-brand);
     font-weight: 600;
   }
-  /* "Post update" moves from the top bar to a large button above the tab bar */
+  /* "Post update" shrinks to a pencil button in the top bar, next to the bell.
+     (A floating button used to sit above the tab bar, but it covered lists and buttons.) */
   .postBtn {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .postLabel {
     display: none;
-  }
-  .fab {
-    position: fixed;
-    right: var(--gutter);
-    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 16px);
-    z-index: var(--z-topbar);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 52px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--c-brand);
-    color: #fff;
-    font-size: var(--t-md);
-    font-weight: 600;
-    box-shadow: 0 6px 18px rgba(29, 82, 150, 0.3);
-  }
-  .fab:hover {
-    background: var(--c-brand-deep);
-  }
-  .content {
-    padding-bottom: calc(var(--tabbar-height) + 96px);
   }
 }
 @media (max-width: 600px) {

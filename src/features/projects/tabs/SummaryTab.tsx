@@ -18,6 +18,10 @@ import { countries } from '@/lib/countries';
 import { money } from '@/lib/cx';
 import { usePrefs } from '@/settings/PrefsContext';
 import { useLookup, useUpdates } from '@/api/hooks';
+import { useAuth } from '@/auth/AuthContext';
+import { canPostUpdate } from '@/lib/permissions';
+import { useComposer } from '@/layout/Composer';
+import { NotePencil } from '@phosphor-icons/react';
 import { Avatar, AvatarStack, Card } from '@/ui';
 import { WorkList } from '@/features/shared/WorkList';
 import l from '@/features/shared/layout.module.css';
@@ -30,6 +34,10 @@ export function SummaryTab({ project: p }: { project: Project }) {
   const { prefs } = usePrefs();
   const { person, programme, funder } = useLookup();
   const { data: updates } = useUpdates(p.id);
+  const { user } = useAuth();
+  const { openComposer } = useComposer();
+  const paused = p.status === 'on_hold' || p.status === 'cancelled' || p.status === 'closed';
+  const canPost = canPostUpdate(user!, p) && !paused;
 
   const pct = projectProgress(p);
   const elapsed = timeElapsedPct(p);
@@ -106,7 +114,14 @@ export function SummaryTab({ project: p }: { project: Project }) {
         <section>
           <div className={s.head}>
             <h2>{t('summary.latest')}</h2>
-            <Link to={`/projects/${p.id}/updates`}>{t('summary.allUpdates')}</Link>
+            <span className={s.headLinks}>
+              {canPost && (
+                <button className={s.postLink} onClick={() => openComposer({ projectId: p.id })}>
+                  <NotePencil size={15} weight="bold" /> {t('updates.post')}
+                </button>
+              )}
+              <Link to={`/projects/${p.id}/updates`}>{t('summary.allUpdates')}</Link>
+            </span>
           </div>
           <div className={s.panel}>
             {latest ? (
