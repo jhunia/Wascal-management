@@ -428,6 +428,14 @@ planned → active → closing → closed
 - These projects are **inactive**: grey health, no alerts, left out of My Work, the calendar and the portfolio totals. Nothing is deleted.
 - The **Projects** page hides cancelled and closed projects under "All current". Their own chips show them.
 
+### Budget and spending
+- **Budget** (the total grant) is set when the project is created; leads, deputies and leadership can change it in **Edit details**.
+- **Spent so far** is kept up to date by **finance staff on the project's team** (and executives) with **More → Update spending** (also a link under *Budget* in the Summary's Key facts). Code: `features/projects/sheets/SpendingSheet.tsx`, server route `POST /api/projects/:id/spending`.
+- The real accounts stay in WASCAL's finance system. After the month-end close, finance copies one number into the tracker: the total spent, the **"as of"** date it is valid for, and (optional) **where it comes from** (e.g. "Ledger report PV2H, November close" or a SharePoint link).
+- Every update is kept in the `spending_updates` table and shows in the project's **History** ("Kwame Asante updated the spending · €210,000 → €245,000 (as of 30 Nov 2026)"). The project page shows "€245k spent (20%) · as of 30 Nov 2026".
+- Who can **see** budgets: leads/deputies, finance on the team and leadership. Other team members see "—".
+- Spending faster than time passes (more than 15 points ahead) turns the project amber: see *Project health* above.
+
 ### Item statuses (deliverables, milestones, funder reports)
 ```
 not_started → in_progress → done      (the owner or a manager marks it done)

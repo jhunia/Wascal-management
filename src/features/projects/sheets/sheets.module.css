@@ -265,3 +265,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Update spending: space between the intro and the figures */
+.introGap {
+  margin-bottom: var(--s-4);
+}

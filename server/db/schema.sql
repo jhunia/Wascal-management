@@ -156,6 +156,21 @@ CREATE TABLE IF NOT EXISTS activity (
   targetId  TEXT
 );
 
+-- "Spent so far" updates from finance (Update spending): one row per update,
+-- newest = the figure shown. The project's spentEUR holds the latest amount.
+-- asOf = the month-end (or other date) the figure comes from, e.g. the books
+-- closed on 30 Nov; note = where it came from (ledger report, SharePoint link).
+CREATE TABLE IF NOT EXISTS spending_updates (
+  id        TEXT PRIMARY KEY,
+  projectId TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  amountEUR INTEGER NOT NULL,
+  asOf      TEXT NOT NULL,
+  note      TEXT,
+  byId      TEXT NOT NULL,
+  at        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_spending_project ON spending_updates(projectId);
+
 -- Which alerts a person has marked as read.
 CREATE TABLE IF NOT EXISTS alert_reads (
   userId  TEXT NOT NULL,

@@ -51,6 +51,8 @@ export interface ProjectDetails {
   spentEUR: number;
 }
 export const updateProject = (id: string, patch: Partial<ProjectDetails>) => http<void>(`/projects/${id}`, { method: 'PATCH', body: patch });
+export const updateSpending = (id: string, s: { amountEUR: number; asOf: string; note?: string }) =>
+  http<void>(`/projects/${id}/spending`, { method: 'POST', body: s });
 export const setConfidential = (id: string, confidential: boolean) => http<void>(`/projects/${id}/confidential`, { method: 'POST', body: { confidential } });
 export const setProjectStatus = (id: string, status: ProjectStatus, reason: string) => http<void>(`/projects/${id}/status`, { method: 'POST', body: { status, reason } });
 

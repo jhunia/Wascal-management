@@ -468,7 +468,9 @@
     "notSelf": "You can't change your own role.",
     "invalidRole": "Unknown role.",
     "badRequest": "Something in the form isn't valid.",
-    "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved)."
+    "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved).",
+    "amountInvalid": "Enter the amount spent as a number (0 or more).",
+    "asOfInvalid": "Pick the date the figure is valid for (not in the future)."
   },
   "newProject": {
     "title": "New project",
@@ -551,7 +553,7 @@
     "outside_one": "{{count}} deadline falls outside the new dates. Check it on the Deliverables tab.",
     "outside_other": "{{count}} deadlines fall outside the new dates. Check them on the Deliverables tab.",
     "note": "The project code can't be changed. The lead and team are changed on the Team tab.",
-    "spentFinance": "Updated by Finance"
+    "spentFinance": "Finance staff on the team update this with Update spending (in the More menu)."
   },
   "statusSheet": {
     "sheetTitle": "Change status: {{code}}",
@@ -696,7 +698,8 @@
     "evidence_added": "linked evidence",
     "evidence_removed": "removed evidence",
     "confidential_changed": "changed confidentiality",
-    "progress_changed": "changed progress"
+    "progress_changed": "changed progress",
+    "spending_updated": "updated the spending"
   },
   "projectRole": {
     "lead": "Lead",
@@ -1035,5 +1038,22 @@
     "seeTeam": "See team",
     "people_one": "1 person",
     "people_other": "{{count}} people"
+  },
+  "spending": {
+    "menu": "Update spending",
+    "title": "Update spending · {{code}}",
+    "intro": "Copy the total spent so far from the books (usually after the month-end close). The accounts themselves stay in the finance system; this keeps the project page and the Overview up to date.",
+    "budget": "Total budget",
+    "current": "Shown now",
+    "amount": "Spent so far (€)",
+    "ofBudget": "{{amount}}, {{pct}}% of the budget",
+    "asOf": "As of",
+    "asOfHint": "The date this figure is valid for, e.g. the last month-end the books were closed.",
+    "asOfShort": "as of {{date}}",
+    "source": "Where it comes from (optional)",
+    "sourceHint": "A short note or a link, so others can find the figures behind it.",
+    "sourcePlaceholder": "e.g. Ledger report PV2H, November close",
+    "save": "Save spending",
+    "overBudget": "This is more than the total budget. Check the figure, or ask the lead whether the budget needs revising."
   }
 }

@@ -9,7 +9,8 @@
                         Timeline (Gantt) · Deliverables (outputs + reports)
      Updates          the progress diary · History (every change)
      Team & reports   who is on it · the funder reporting calendar
-   "More" menu: Status report (PDF), and for leads, programme heads,
+   "More" menu: Status report (PDF), Update spending (finance on the team,
+   executives), and for leads, programme heads,
    executives and admins: Edit details · Change status · Change lead ·
    Confidential on/off.
    The view is part of the URL so it can be linked or bookmarked, and old
@@ -19,7 +20,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CaretDown, CaretRight, Crown, FilePdf, LockKey, LockKeyOpen, PencilSimple, Swap } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, Crown, CurrencyEur, FilePdf, LockKey, LockKeyOpen, PencilSimple, Swap } from '@phosphor-icons/react';
 import { useBusy, useLifecycle, useLookup, useProject } from '@/api/hooks';
 import { LimitedProjectView } from './LimitedProjectView';
 import { projectHealth } from '@/lib/health';
@@ -28,6 +29,7 @@ import { formatDate, formatMonthYear } from '@/lib/dates';
 import { EditProjectSheet } from './sheets/EditProjectSheet';
 import { StatusSheet } from './sheets/StatusSheet';
 import { ChangeLeadSheet } from './sheets/TeamSheets';
+import { SpendingSheet } from './sheets/SpendingSheet';
 import { HistoryTab } from './tabs/HistoryTab';
 import { SummaryTab } from './tabs/SummaryTab';
 import { TimelineTab } from './tabs/TimelineTab';
@@ -65,7 +67,7 @@ export function ProjectDetailPage() {
   const { projectId = '', tab = 'summary' } = useParams();
   const { data: p, isLoading } = useProject(projectId);
   const { person, programme } = useLookup();
-  const [sheet, setSheet] = useState<null | 'edit' | 'status' | 'lead'>(null);
+  const [sheet, setSheet] = useState<null | 'edit' | 'status' | 'lead' | 'spending'>(null);
   const life = useLifecycle();
   const conf = useBusy();
 
@@ -136,6 +138,7 @@ export function ProjectDetailPage() {
             trigger={<Button icon={<CaretDown size={14} weight="bold" />}>{t('project.more')}</Button>}
             items={[
               { label: t('project.statusReport'), icon: <FilePdf size={18} />, onSelect: () => navigate(`/reports?project=${p.id}`) },
+              { label: t('spending.menu'), icon: <CurrencyEur size={18} />, hidden: !p.can.editSpent, onSelect: () => setSheet('spending') },
               { label: t('project.editDetails'), icon: <PencilSimple size={18} />, hidden: !manage, onSelect: () => setSheet('edit') },
               { label: t('project.changeStatus'), icon: <Swap size={18} />, hidden: !manage, onSelect: () => setSheet('status') },
               { label: t('project.changeLead'), icon: <Crown size={18} />, hidden: !manage, onSelect: () => setSheet('lead') },
@@ -214,6 +217,7 @@ export function ProjectDetailPage() {
       {sheet === 'edit' && <EditProjectSheet project={p} onClose={() => setSheet(null)} />}
       {sheet === 'status' && <StatusSheet project={p} onClose={() => setSheet(null)} />}
       {sheet === 'lead' && <ChangeLeadSheet project={p} onClose={() => setSheet(null)} />}
+      {sheet === 'spending' && <SpendingSheet project={p} onClose={() => setSheet(null)} />}
     </>
   );
 }

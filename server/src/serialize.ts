@@ -25,6 +25,8 @@ export interface DbProject {
   end: string;
   budgetEUR: number;
   spentEUR: number;
+  /** latest "Update spending" entry, if any */
+  spending: { asOf: string; note: string | null; byId: string } | null;
   countries: string;
   partners: string;
   members: { userId: string; role: string }[];
@@ -51,6 +53,10 @@ export async function loadProjects(id?: string): Promise<DbProject[]> {
     ...args,
   );
   const items = await all<ItemRow>(`SELECT * FROM items ${where2} ORDER BY due`, ...args);
+  const spends = await all<{ projectId: string; asOf: string; note: string | null; byId: string }>(
+    `SELECT projectId, asOf, note, byId FROM spending_updates ${where2} ORDER BY at, id`,
+    ...args,
+  );
   const itemIds = new Set(items.map((i) => i.id));
   const exts = (await all<{ id: string; itemId: string; fromDate: string; toDate: string; reason: string; funderRef: string | null; approvedBy: string; date: string }>(
     'SELECT * FROM extensions ORDER BY date, id',
@@ -73,6 +79,7 @@ export async function loadProjects(id?: string): Promise<DbProject[]> {
     end: p.endDate,
     budgetEUR: p.budgetEUR,
     spentEUR: p.spentEUR,
+    spending: spends.filter((x) => x.projectId === p.id).pop() ?? null, // newest last
     countries: p.countries,
     partners: p.partners,
     members: members.filter((m) => m.projectId === p.id).map(({ userId, role }) => ({ userId, role })),
@@ -154,6 +161,9 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
     partners: list(db.partners),
     budgetEUR: can.seeBudget ? db.budgetEUR : 0,
     spentEUR: can.seeBudget ? db.spentEUR : 0,
+    spentAsOf: can.seeBudget ? db.spending?.asOf : undefined,
+    spentNote: can.seeBudget ? (db.spending?.note ?? undefined) : undefined,
+    spentBy: can.seeBudget ? db.spending?.byId : undefined,
     workPackages: db.workPackages.map((w) => ({ id: w.id, code: w.code, title: w.title, leadId: w.leadId, start: w.start, end: w.end })),
     deliverables: db.items
       .filter((i) => i.itemType === 'deliverable')

@@ -468,7 +468,9 @@
     "notSelf": "Vous ne pouvez pas changer votre propre rôle.",
     "invalidRole": "Rôle inconnu.",
     "badRequest": "Un élément du formulaire n’est pas valide.",
-    "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré)."
+    "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré).",
+    "amountInvalid": "Saisissez le montant dépensé (0 ou plus).",
+    "asOfInvalid": "Choisissez la date à laquelle le chiffre est valable (pas dans le futur)."
   },
   "newProject": {
     "title": "Nouveau projet",
@@ -551,7 +553,7 @@
     "outside_one": "{{count}} échéance est hors des nouvelles dates. Vérifiez-la dans l’onglet Livrables.",
     "outside_other": "{{count}} échéances sont hors des nouvelles dates. Vérifiez-les dans l’onglet Livrables.",
     "note": "Le code du projet n’est pas modifiable. Le responsable et l’équipe se changent dans l’onglet Équipe.",
-    "spentFinance": "Mis à jour par les finances"
+    "spentFinance": "Le personnel financier de l'équipe le met à jour avec « Mettre à jour les dépenses » (menu Plus)."
   },
   "statusSheet": {
     "sheetTitle": "Changer le statut : {{code}}",
@@ -696,7 +698,8 @@
     "evidence_added": "a lié une preuve",
     "evidence_removed": "a retiré une preuve",
     "confidential_changed": "a changé la confidentialité",
-    "progress_changed": "a changé l’avancement"
+    "progress_changed": "a changé l’avancement",
+    "spending_updated": "a mis à jour les dépenses"
   },
   "projectRole": {
     "lead": "Responsable",
@@ -1035,5 +1038,22 @@
     "seeTeam": "Voir l'équipe",
     "people_one": "1 personne",
     "people_other": "{{count}} personnes"
+  },
+  "spending": {
+    "menu": "Mettre à jour les dépenses",
+    "title": "Mettre à jour les dépenses · {{code}}",
+    "intro": "Reportez le total dépensé à ce jour depuis la comptabilité (en général après la clôture mensuelle). Les comptes restent dans le système financier ; ceci tient à jour la page du projet et la vue d'ensemble.",
+    "budget": "Budget total",
+    "current": "Affiché actuellement",
+    "amount": "Dépensé à ce jour (€)",
+    "ofBudget": "{{amount}}, {{pct}} % du budget",
+    "asOf": "Arrêté au",
+    "asOfHint": "La date à laquelle ce chiffre est valable, par ex. la dernière clôture mensuelle.",
+    "asOfShort": "au {{date}}",
+    "source": "Source (facultatif)",
+    "sourceHint": "Une courte note ou un lien, pour retrouver les chiffres derrière ce total.",
+    "sourcePlaceholder": "ex. Grand livre PV2H, clôture de novembre",
+    "save": "Enregistrer",
+    "overBudget": "C'est plus que le budget total. Vérifiez le chiffre, ou demandez au responsable si le budget doit être révisé."
   }
 }

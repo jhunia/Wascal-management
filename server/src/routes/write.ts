@@ -164,6 +164,28 @@ export async function writeRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  // Update spending: finance on the team (and executives) record "spent so far"
+  // from the books, with the date it is valid for and where it came from.
+  app.post<{ Params: { id: string }; Body: { amountEUR: number; asOf: string; note?: string } }>('/api/projects/:id/spending', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'editSpent');
+    const amount = Math.round(Number(req.body?.amountEUR));
+    const asOf = str(req.body?.asOf, 10);
+    const note = str(req.body?.note, 300);
+    need(Number.isFinite(amount) && amount >= 0, 'amountInvalid');
+    need(isISODate(asOf) && asOf <= todayISO(), 'asOfInvalid');
+    await tx(async () => {
+      await run('UPDATE projects SET spentEUR = ? WHERE id = ?', amount, db.id);
+      await run(
+        'INSERT INTO spending_updates (id, projectId, amountEUR, asOf, note, byId, at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        newId('sp'), db.id, amount, asOf, note || null, v.id, new Date().toISOString(),
+      );
+    });
+    const before = db.spentEUR;
+    await log(db.id, v.id, 'spending_updated', `€${before.toLocaleString('en')} → €${amount.toLocaleString('en')} (as of ${asOf})${note ? `: ${note}` : ''}`);
+    return { ok: true };
+  });
+
   app.post<{ Params: { id: string }; Body: { confidential: boolean } }>('/api/projects/:id/confidential', async (req) => {
     const v = await identify(req);
     const { db } = await projectFor(v, req.params.id, 'setConfidential');

@@ -80,6 +80,7 @@ export function useLifecycle() {
   return {
     createProject: (input: api.NewProjectInput) => run(api.createProject(input)),
     updateProject: (id: string, patch: Partial<api.ProjectDetails>) => run(api.updateProject(id, patch)),
+    updateSpending: (id: string, s: { amountEUR: number; asOf: string; note?: string }) => run(api.updateSpending(id, s)),
     setConfidential: (id: string, on: boolean) => run(api.setConfidential(id, on)),
     setProjectStatus: (id: string, status: ProjectStatus, reason: string) => run(api.setProjectStatus(id, status, reason)),
     addMember: (projectId: string, personId: string, role?: 'member' | 'deputy') => run(api.addMember(projectId, personId, role)),

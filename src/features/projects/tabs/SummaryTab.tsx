@@ -9,6 +9,7 @@
    "Where it should be" = how much of the project's time has passed
    (timeElapsedPct in src/lib/health.ts).
    ========================================================================== */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DeadlineItem, Project } from '@/types/domain';
@@ -24,6 +25,7 @@ import { useComposer } from '@/layout/Composer';
 import { NotePencil } from '@phosphor-icons/react';
 import { Avatar, AvatarStack, Card } from '@/ui';
 import { WorkList } from '@/features/shared/WorkList';
+import { SpendingSheet } from '../sheets/SpendingSheet';
 import l from '@/features/shared/layout.module.css';
 import s from './SummaryTab.module.css';
 
@@ -38,6 +40,7 @@ export function SummaryTab({ project: p }: { project: Project }) {
   const { openComposer } = useComposer();
   const paused = p.status === 'on_hold' || p.status === 'cancelled' || p.status === 'closed';
   const canPost = canPostUpdate(user!, p) && !paused;
+  const [spendingOpen, setSpendingOpen] = useState(false);
 
   const pct = projectProgress(p);
   const elapsed = timeElapsedPct(p);
@@ -179,6 +182,12 @@ export function SummaryTab({ project: p }: { project: Project }) {
                 <dd>
                   {money(p.budgetEUR)}
                   <small>{t('summary.spent', { amount: money(p.spentEUR), pct: budgetSpentPct(p) })}</small>
+                  {p.spentAsOf && <small>{t('spending.asOfShort', { date: formatDate(p.spentAsOf) })}</small>}
+                  {p.can.editSpent && (
+                    <button className={s.postLink} onClick={() => setSpendingOpen(true)}>
+                      {t('spending.menu')}
+                    </button>
+                  )}
                 </dd>
               </div>
             )}
@@ -209,6 +218,7 @@ export function SummaryTab({ project: p }: { project: Project }) {
           </div>
         </Card>
       </div>
+      {spendingOpen && <SpendingSheet project={p} onClose={() => setSpendingOpen(false)} />}
     </div>
   );
 }

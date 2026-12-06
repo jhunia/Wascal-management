@@ -32,7 +32,6 @@ export function EditProjectSheet({ project: p, onClose }: { project: Project; on
   const [start, setStart] = useState(p.start);
   const [end, setEnd] = useState(p.end);
   const [budget, setBudget] = useState(String(p.budgetEUR));
-  const [spent, setSpent] = useState(String(p.spentEUR));
 
   const valid = title.trim().length > 1 && funderNames.length > 0 && end > start;
   const outside = [...p.deliverables, ...p.reports].filter((i) => i.status !== 'cancelled' && (i.due < start || i.due > end)).length;
@@ -50,7 +49,6 @@ export function EditProjectSheet({ project: p, onClose }: { project: Project; on
           start,
           end,
           ...(p.can.seeBudget ? { budgetEUR: Number(budget) || 0 } : {}),
-          ...(p.can.editSpent ? { spentEUR: Number(spent) || 0 } : {}),
         }),
       onClose,
     );
@@ -99,8 +97,8 @@ export function EditProjectSheet({ project: p, onClose }: { project: Project; on
           <Field label={t('newProject.budget')} hint={money(Number(budget) || 0)}>
             <TextInput type="number" min={0} step={1000} value={budget} onChange={(e) => setBudget(e.target.value)} />
           </Field>
-          <Field label={t('editProject.spent')} hint={p.can.editSpent ? money(Number(spent) || 0) : t('editProject.spentFinance')}>
-            <TextInput type="number" min={0} step={1000} value={spent} onChange={(e) => setSpent(e.target.value)} disabled={!p.can.editSpent} />
+          <Field label={t('editProject.spent')} hint={t('editProject.spentFinance')}>
+            <TextInput value={money(p.spentEUR)} disabled />
           </Field>
         </div>
       )}

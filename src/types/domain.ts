@@ -202,6 +202,10 @@ export interface Project {
   deputyIds: string[];
   budgetEUR: number; // 0 when the viewer may not see budgets
   spentEUR: number;
+  /** from the latest "Update spending": the date the figure comes from, where from, and who entered it */
+  spentAsOf?: ISODate;
+  spentNote?: string;
+  spentBy?: string;
   workPackages: WorkPackage[]; // empty in a limited view
   deliverables: Deliverable[]; // empty in a limited view
   reports: ReportObligation[]; // empty in a limited view
