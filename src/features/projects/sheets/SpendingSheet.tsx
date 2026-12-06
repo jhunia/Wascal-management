@@ -6,7 +6,7 @@
      • Spent so far (€)   the total from the books
      • As of              the date that figure is valid for (e.g. 30 Nov)
      • Where from         a short note or link (ledger report, SharePoint)
-   Who: finance staff on the project's team, and executives
+   Who: finance staff (every project they see in full) and executives
    (permissions.editSpent, decided in server/src/access.ts).
    Every update is kept (table spending_updates) and shows in History.
    ========================================================================== */

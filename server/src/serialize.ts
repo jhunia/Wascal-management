@@ -36,8 +36,13 @@ export interface DbProject {
     isMilestone: boolean;
     extensions: { id: string; from: string; to: string; reason: string; funderRef: string | null; approvedBy: string; date: string }[];
     evidence: { id: string; label: string; url: string; addedBy: string; date: string }[];
+    /** open "Ask to move due date" request, if any */
+    dueRequest: { id: string; to: string; reason: string; byId: string; at: string } | null;
   })[];
 }
+
+const dueRequestOf = (r?: { id: string; toDate: string; reason: string; byId: string; at: string }) =>
+  r ? { id: r.id, to: r.toDate, reason: r.reason, byId: r.byId, at: r.at } : null;
 
 /** Loads projects (all, or one id) with their members, funders, plan, extensions and evidence. */
 export async function loadProjects(id?: string): Promise<DbProject[]> {
@@ -60,6 +65,9 @@ export async function loadProjects(id?: string): Promise<DbProject[]> {
   const itemIds = new Set(items.map((i) => i.id));
   const exts = (await all<{ id: string; itemId: string; fromDate: string; toDate: string; reason: string; funderRef: string | null; approvedBy: string; date: string }>(
     'SELECT * FROM extensions ORDER BY date, id',
+  )).filter((x) => itemIds.has(x.itemId));
+  const reqs = (await all<{ id: string; itemId: string; toDate: string; reason: string; byId: string; at: string }>(
+    `SELECT id, itemId, toDate, reason, byId, at FROM due_requests WHERE status = 'pending'`,
   )).filter((x) => itemIds.has(x.itemId));
   const evs = (await all<{ id: string; itemId: string; label: string; url: string; addedBy: string; date: string }>('SELECT * FROM evidence ORDER BY date, id')).filter((x) =>
     itemIds.has(x.itemId),
@@ -96,6 +104,7 @@ export async function loadProjects(id?: string): Promise<DbProject[]> {
           .filter((x) => x.itemId === i.id)
           .map((x) => ({ id: x.id, from: x.fromDate, to: x.toDate, reason: x.reason, funderRef: x.funderRef, approvedBy: x.approvedBy, date: x.date })),
         evidence: evs.filter((e) => e.itemId === i.id).map(({ id, label, url, addedBy, date }) => ({ id, label, url, addedBy, date })),
+        dueRequest: dueRequestOf(reqs.find((x) => x.itemId === i.id)),
       })),
   }));
 }
@@ -152,6 +161,9 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
     i.extensions
       .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
       .map((x) => ({ from: x.from, to: x.to, reason: x.reason, approvedBy: x.approvedBy, date: x.date, funderRef: x.funderRef ?? undefined }));
+  // open due-date request: shown when the item is still open
+  const dreq = (i: DbProject['items'][number]) =>
+    i.dueRequest && ['not_started', 'in_progress', 'blocked'].includes(i.status) ? i.dueRequest : undefined;
   const evid = (i: DbProject['items'][number]) => i.evidence.map((e) => ({ id: e.id, label: e.label, url: e.url, addedBy: e.addedBy, date: e.date }));
 
   return {
@@ -182,6 +194,7 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
         completedOn: i.completedOn ?? undefined,
         extensions: ext(i),
         evidence: evid(i),
+        dueRequest: dreq(i),
       })),
     reports: db.items
       .filter((i) => i.itemType === 'report')
@@ -196,6 +209,7 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
         submittedOn: i.submittedOn ?? undefined,
         extensions: ext(i),
         evidence: evid(i),
+        dueRequest: dreq(i),
       })),
   };
 }

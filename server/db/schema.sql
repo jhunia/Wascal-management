@@ -171,6 +171,25 @@ CREATE TABLE IF NOT EXISTS spending_updates (
 );
 CREATE INDEX IF NOT EXISTS idx_spending_project ON spending_updates(projectId);
 
+-- "Ask to move due date": an owner who isn't a manager asks; the lead or
+-- deputy approves (the date then changes and an extension is recorded) or
+-- declines. status: pending | approved | declined
+CREATE TABLE IF NOT EXISTS due_requests (
+  id          TEXT PRIMARY KEY,
+  projectId   TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  itemId      TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  fromDate    TEXT NOT NULL,
+  toDate      TEXT NOT NULL,
+  reason      TEXT NOT NULL,
+  byId        TEXT NOT NULL,
+  at          TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pending',
+  decidedBy   TEXT,
+  decidedAt   TEXT,
+  decisionNote TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_due_requests_item ON due_requests(itemId);
+
 -- Which alerts a person has marked as read.
 CREATE TABLE IF NOT EXISTS alert_reads (
   userId  TEXT NOT NULL,

@@ -320,7 +320,9 @@
       "due_soon": "Due soon",
       "stale": "No recent update",
       "assigned": "Assigned to you",
-      "due_changed": "Due date changed"
+      "due_changed": "Due date changed",
+      "due_request": "Due date request",
+      "due_declined": "Request declined"
     },
     "detail": {
       "escalation": "{{detail}} overdue: escalated to you",
@@ -330,7 +332,9 @@
       "due_soon": "{{detail}}: due within 7 days",
       "stale": "No progress update for over 30 days",
       "assigned": "{{detail}}",
-      "due_changed": "{{detail}}"
+      "due_changed": "{{detail}}",
+      "due_request": "{{code}} · asks to move {{from}} → {{to}}",
+      "due_declined": "{{detail}}"
     },
     "rules": "Rules: reminders at 30/14/7/1 days · overdue items notify the owner daily · after 3 days the programme head is alerted, after 7 days management · projects with no update for 30 days are flagged."
   },
@@ -473,7 +477,11 @@
     "badRequest": "Something in the form isn't valid.",
     "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved).",
     "amountInvalid": "Enter the amount spent as a number (0 or more).",
-    "asOfInvalid": "Pick the date the figure is valid for (not in the future)."
+    "asOfInvalid": "Pick the date the figure is valid for (not in the future).",
+    "requestPending": "There is already a request waiting for this item.",
+    "requestNotFound": "That request no longer exists.",
+    "requestAnswered": "That request has already been answered.",
+    "itemNotOpen": "This item is finished or cancelled."
   },
   "newProject": {
     "title": "New project",
@@ -556,7 +564,7 @@
     "outside_one": "{{count}} deadline falls outside the new dates. Check it on the Deliverables tab.",
     "outside_other": "{{count}} deadlines fall outside the new dates. Check them on the Deliverables tab.",
     "note": "The project code can't be changed. The lead and team are changed on the Team tab.",
-    "spentFinance": "Finance staff on the team update this with Update spending (in the More menu)."
+    "spentFinance": "Finance staff update this with Update spending (in the More menu)."
   },
   "statusSheet": {
     "sheetTitle": "Change status: {{code}}",
@@ -702,7 +710,9 @@
     "evidence_removed": "removed evidence",
     "confidential_changed": "changed confidentiality",
     "progress_changed": "changed progress",
-    "spending_updated": "updated the spending"
+    "spending_updated": "updated the spending",
+    "due_requested": "asked to move a due date",
+    "due_request_declined": "declined a due-date request"
   },
   "projectRole": {
     "lead": "Lead",
@@ -1072,5 +1082,19 @@
     "endDate": "end date",
     "budgetEUR": "budget",
     "spentEUR": "spending"
+  },
+  "dueRequest": {
+    "ask": "Ask to move due date",
+    "send": "Send request",
+    "hint": "The project lead (or deputy) gets an alert and approves or declines. The date only changes once they approve.",
+    "hintReport": "Funder report dates are agreed with the funder. The project lead decides whether to ask them; the date only changes once the lead approves.",
+    "title": "Asked to move the due date to {{date}}",
+    "body": "{{name}} asked on {{date}}: \"{{reason}}\"",
+    "waiting": "Waiting for the project lead.",
+    "approve": "Approve new date",
+    "decline": "Decline",
+    "declineWhy": "Why not? (optional)",
+    "declineHint": "Sent to the person who asked.",
+    "reasonPh": "e.g. The supplier moved delivery to early January"
   }
 }

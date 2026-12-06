@@ -320,7 +320,9 @@
       "due_soon": "Bientôt dû",
       "stale": "Pas de mise à jour récente",
       "assigned": "Assigné à vous",
-      "due_changed": "Échéance modifiée"
+      "due_changed": "Échéance modifiée",
+      "due_request": "Demande d'échéance",
+      "due_declined": "Demande refusée"
     },
     "detail": {
       "escalation": "{{detail}} de retard : escaladé vers vous",
@@ -330,7 +332,9 @@
       "due_soon": "{{detail}} : à rendre sous 7 jours",
       "stale": "Aucune mise à jour depuis plus de 30 jours",
       "assigned": "{{detail}}",
-      "due_changed": "{{detail}}"
+      "due_changed": "{{detail}}",
+      "due_request": "{{code}} · demande de passer du {{from}} au {{to}}",
+      "due_declined": "{{detail}}"
     },
     "rules": "Règles : rappels à 30/14/7/1 jours · les éléments en retard notifient le responsable chaque jour · après 3 jours le chef de programme est alerté, après 7 jours la direction · les projets sans mise à jour depuis 30 jours sont signalés."
   },
@@ -473,7 +477,11 @@
     "badRequest": "Un élément du formulaire n’est pas valide.",
     "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré).",
     "amountInvalid": "Saisissez le montant dépensé (0 ou plus).",
-    "asOfInvalid": "Choisissez la date à laquelle le chiffre est valable (pas dans le futur)."
+    "asOfInvalid": "Choisissez la date à laquelle le chiffre est valable (pas dans le futur).",
+    "requestPending": "Une demande est déjà en attente pour cet élément.",
+    "requestNotFound": "Cette demande n'existe plus.",
+    "requestAnswered": "Cette demande a déjà reçu une réponse.",
+    "itemNotOpen": "Cet élément est terminé ou annulé."
   },
   "newProject": {
     "title": "Nouveau projet",
@@ -556,7 +564,7 @@
     "outside_one": "{{count}} échéance est hors des nouvelles dates. Vérifiez-la dans l’onglet Livrables.",
     "outside_other": "{{count}} échéances sont hors des nouvelles dates. Vérifiez-les dans l’onglet Livrables.",
     "note": "Le code du projet n’est pas modifiable. Le responsable et l’équipe se changent dans l’onglet Équipe.",
-    "spentFinance": "Le personnel financier de l'équipe le met à jour avec « Mettre à jour les dépenses » (menu Plus)."
+    "spentFinance": "Le personnel financier le met à jour avec « Mettre à jour les dépenses » (menu Plus)."
   },
   "statusSheet": {
     "sheetTitle": "Changer le statut : {{code}}",
@@ -702,7 +710,9 @@
     "evidence_removed": "a retiré une preuve",
     "confidential_changed": "a changé la confidentialité",
     "progress_changed": "a changé l’avancement",
-    "spending_updated": "a mis à jour les dépenses"
+    "spending_updated": "a mis à jour les dépenses",
+    "due_requested": "a demandé à déplacer une échéance",
+    "due_request_declined": "a refusé une demande de nouvelle échéance"
   },
   "projectRole": {
     "lead": "Responsable",
@@ -1072,5 +1082,19 @@
     "endDate": "date de fin",
     "budgetEUR": "budget",
     "spentEUR": "dépenses"
+  },
+  "dueRequest": {
+    "ask": "Demander à déplacer l'échéance",
+    "send": "Envoyer la demande",
+    "hint": "Le responsable du projet (ou son adjoint) reçoit une alerte et accepte ou refuse. La date ne change qu'après son accord.",
+    "hintReport": "Les échéances des rapports sont convenues avec le bailleur. Le responsable décide s'il faut le lui demander ; la date ne change qu'après son accord.",
+    "title": "Demande de déplacer l'échéance au {{date}}",
+    "body": "{{name}} a demandé le {{date}} : « {{reason}} »",
+    "waiting": "En attente du responsable du projet.",
+    "approve": "Accepter la nouvelle date",
+    "decline": "Refuser",
+    "declineWhy": "Pourquoi ? (facultatif)",
+    "declineHint": "Envoyé à la personne qui a demandé.",
+    "reasonPh": "ex. Le fournisseur a repoussé la livraison à début janvier"
   }
 }

@@ -6,10 +6,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Icon } from '@phosphor-icons/react';
-import { ArrowFatLinesUp, BellSimpleSlash, CalendarX, Checks, Clock, FileText, Heartbeat, Hourglass, UserPlus, WarningOctagon } from '@phosphor-icons/react';
+import { ArrowFatLinesUp, BellSimpleSlash, CalendarPlus, CalendarX, Checks, Clock, FileText, Heartbeat, Hourglass, UserPlus, WarningOctagon } from '@phosphor-icons/react';
 import type { Alert } from '@/types/domain';
 import { useAlerts, useMarkAlertsRead } from '@/api/hooks';
-import { formatShort } from '@/lib/dates';
+import { useItemPanel } from '@/layout/ItemPanel';
+import { formatDate, formatShort } from '@/lib/dates';
 import { Button, Card, EmptyState, PageHeader, Segmented, SkeletonRows } from '@/ui';
 import { cx } from '@/lib/cx';
 import s from './AlertsPage.module.css';
@@ -23,12 +24,26 @@ const ICON: Record<Alert['kind'], Icon> = {
   stale: Hourglass,
   assigned: UserPlus,
   due_changed: CalendarX,
+  due_request: CalendarPlus,
+  due_declined: CalendarX,
 };
+
+/** The line under an alert. Due-date requests arrive as "PV2H|from|to". */
+function detailOf(a: Alert, t: (k: string, o?: Record<string, unknown>) => string): string {
+  if (a.kind === 'due_request') {
+    const [code, from, to] = a.detail.split('|');
+    return t('alerts.detail.due_request', { code, from: formatShort(from), to: formatShort(to) });
+  }
+  // "2027-01-15" → "15 Jan 2027" inside free-text details
+  const detail = a.detail.replace(/\d{4}-\d{2}-\d{2}/g, (d) => formatDate(d));
+  return t(`alerts.detail.${a.kind}`, { detail });
+}
 
 export function AlertsPage() {
   const { t } = useTranslation();
   const { data, isLoading } = useAlerts();
   const markRead = useMarkAlertsRead();
+  const { openItem } = useItemPanel();
   const [view, setView] = useState<'unread' | 'all'>('unread');
 
   const all = data ?? [];
@@ -83,12 +98,15 @@ export function AlertsPage() {
                     <Link
                       to={`/projects/${a.projectId}${a.itemId ? '/deliverables' : ''}`}
                       className={s.title}
-                      onClick={() => !a.read && markRead.mutate([a.id])}
+                      onClick={() => {
+                        if (!a.read) markRead.mutate([a.id]);
+                        if (a.itemId) openItem({ projectId: a.projectId, itemId: a.itemId });
+                      }}
                     >
                       {a.title}
                     </Link>
                     <div className={s.detail}>
-                      {t(`alerts.detail.${a.kind}`, { detail: a.detail })}
+                      {detailOf(a, t)}
                     </div>
                   </div>
                   <span className={`mono ${s.when}`}>{formatShort(a.createdAt)}</span>

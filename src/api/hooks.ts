@@ -94,6 +94,8 @@ export function useLifecycle() {
     setItemStatus: (projectId: string, itemId: string, status: ItemStatus, note?: string) => run(api.setItemStatus(projectId, itemId, status, note)),
     extendDeadline: (projectId: string, itemId: string, newDue: string, reason: string, funderRef?: string) =>
       run(api.extendDeadline(projectId, itemId, newDue, reason, funderRef)),
+    requestDue: (projectId: string, itemId: string, newDue: string, reason: string) => run(api.requestDue(projectId, itemId, newDue, reason)),
+    answerDueRequest: (projectId: string, requestId: string, approve: boolean, note?: string) => run(api.answerDueRequest(projectId, requestId, approve, note)),
     addEvidence: (projectId: string, itemId: string, ev: { label: string; url: string }) => run(api.addEvidence(projectId, itemId, ev)),
     removeEvidence: (projectId: string, itemId: string, evidenceId: string) => run(api.removeEvidence(projectId, itemId, evidenceId)),
     updateUser: (id: string, patch: { role?: string; active?: boolean }) => run(api.updateUser(id, patch)),

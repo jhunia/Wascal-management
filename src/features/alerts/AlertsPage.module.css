@@ -106,3 +106,6 @@
     white-space: normal;
   }
 }
+
+.due_request { --tone: var(--c-warn); --soft: var(--c-warn-soft); }
+.due_declined { --tone: var(--c-ink-3); --soft: var(--c-paper-2); }

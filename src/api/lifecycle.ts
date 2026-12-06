@@ -84,6 +84,12 @@ export const setItemStatus = (projectId: string, itemId: string, status: ItemSta
   http<void>(`/projects/${projectId}/items/${itemId}/status`, { method: 'POST', body: { status, note } });
 export const extendDeadline = (projectId: string, itemId: string, newDue: string, reason: string, funderRef = '') =>
   http<void>(`/projects/${projectId}/items/${itemId}/extend`, { method: 'POST', body: { newDue, reason, funderRef } });
+/** Owner (not a manager) asks the lead/deputy to move a due date. */
+export const requestDue = (projectId: string, itemId: string, newDue: string, reason: string) =>
+  http<void>(`/projects/${projectId}/items/${itemId}/due-request`, { method: 'POST', body: { newDue, reason } });
+/** Lead/deputy approves or declines a due-date request. */
+export const answerDueRequest = (projectId: string, requestId: string, approve: boolean, note = '') =>
+  http<void>(`/projects/${projectId}/due-requests/${requestId}`, { method: 'POST', body: { approve, note } });
 export const addEvidence = (projectId: string, itemId: string, ev: { label: string; url: string }) =>
   http<void>(`/projects/${projectId}/items/${itemId}/evidence`, { method: 'POST', body: ev });
 export const removeEvidence = (projectId: string, itemId: string, evidenceId: string) =>

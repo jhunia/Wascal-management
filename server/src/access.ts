@@ -9,12 +9,16 @@
        every non-confidential project in full and get the alerts.
      - PROJECT TEAMS (lead, deputy, members: usually the coordinators) keep
        their own projects up to date.
-     - No approval chains: when the person responsible marks work done,
-       it is done. Decisions are made in meetings; the tracker records them.
+     - No approval chains for finishing work: when the person responsible
+       marks it done, it is done. The one exception is moving a due date:
+       an owner who isn't a manager ASKS, and the lead/deputy approves.
+     - FINANCE (the grants & finance team) keeps "spent so far" up to date on
+       every non-confidential project, so they see those projects in full.
 
    SEEING A PROJECT  (accessTo)
      full     on the team (lead / deputy / member)
               OR leadership (executive / programme head), non-confidential
+              OR finance staff, non-confidential
      limited  everyone else at WASCAL: general information + the project's
               calendar (dates and titles). No progress, health, budget, team,
               updates or history.
@@ -23,20 +27,22 @@
 
    DOING THINGS ON A PROJECT  (projectPermissions)
      manage           lead, deputy, executives, head of THIS project's programme:
-                      edit details & plan, team, due dates, put on hold / resume
+                      edit details & plan, team, due dates, put on hold / resume,
+                      approve or decline due-date requests
      changeLifecycle  executives + head of this programme: cancel, close, reinstate
      deleteItems      same as changeLifecycle (leads cancel items instead)
      setProgress      managers only. Team members write updates; they do not move %
      postUpdate       team members + managers, while the project is live
-     editSpent        finance on the team, executives
-     seeBudget        managers, finance on the team, leadership
+     editSpent        finance staff (any project they see in full), executives
+     seeBudget        managers, finance staff, leadership
      setConfidential  lead + executives + head of this programme
    Finishing work: the item's owner or a manager marks it done (no sign-off step).
 
    GENERAL  (userPermissions)
      createProject   executives + programme heads
      manageUsers     admins (admins don't get project access by role)
-     seePortfolio    leadership + admins (the Overview dashboard)
+     seePortfolio    leadership only (the Overview dashboard). Admins (ICT)
+                     get no project content, so no Overview either
    ========================================================================== */
 import type { Access, ProjectPermissions, ProjectRole, Role, UserPermissions } from '../../src/types/domain';
 
@@ -71,7 +77,7 @@ export function oversees(v: Viewer, p: ProjectCore): boolean {
 export function accessTo(v: Viewer, p: ProjectCore): Access | 'none' {
   if (projectRoleOf(v, p)) return 'full';
   if (p.confidential) return 'none';
-  if (isLeadership(v)) return 'full';
+  if (isLeadership(v) || v.role === 'finance') return 'full';
   return 'limited';
 }
 
@@ -89,7 +95,7 @@ export function projectPermissions(v: Viewer, p: ProjectCore): ProjectPermission
     setProgress: manage,
     changeLifecycle: over,
     deleteItems: over,
-    editSpent: (v.role === 'finance' && !!role) || (v.role === 'executive' && access === 'full'),
+    editSpent: access === 'full' && (v.role === 'finance' || v.role === 'executive'),
     seeBudget: access === 'full' && (manage || v.role === 'finance' || isLeadership(v)),
     setConfidential: over || role === 'lead',
   };
@@ -100,7 +106,7 @@ export function userPermissions(v: Viewer): UserPermissions {
   return {
     createProject: leader,
     manageUsers: v.role === 'admin',
-    seePortfolio: leader || v.role === 'admin',
+    seePortfolio: leader,
   };
 }
 

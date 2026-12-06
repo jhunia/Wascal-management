@@ -419,8 +419,64 @@ export async function writeRoutes(app: FastifyInstance) {
       await run('INSERT INTO extensions (id, itemId, fromDate, toDate, reason, funderRef, approvedBy, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         newId('ex'), it!.id, it!.due, newDue, reason, str(req.body?.funderRef, 200) || null, v.id, todayISO());
       await run('UPDATE items SET due = ? WHERE id = ?', newDue, it!.id);
+      // a manager set the date themselves: any open request for this item is answered by that
+      await run(`UPDATE due_requests SET status = 'replaced', decidedBy = ?, decidedAt = ? WHERE itemId = ? AND status = 'pending'`, v.id, new Date().toISOString(), it!.id);
     });
     await log(db.id, v.id, 'item_extended', `${label(it!)}: ${it!.due} → ${newDue} (${reason})`, it!.id, it!.ownerId);
+    return { ok: true };
+  });
+
+  // ---- Ask to move due date -------------------------------------------------
+  // The owner of an open item who isn't a manager ASKS for a new date. The
+  // lead/deputy get an alert and approve (the date changes, recorded like any
+  // other change of date) or decline (with an optional note). One open request
+  // per item at a time.
+  app.post<{ Params: { id: string; itemId: string }; Body: { newDue: string; reason: string } }>('/api/projects/:id/items/:itemId/due-request', async (req) => {
+    const v = await identify(req);
+    const { db, can } = await projectFor(v, req.params.id, 'full');
+    const it = db.items.find((i) => i.id === req.params.itemId);
+    need(it, 'itemNotFound');
+    if (it!.ownerId !== v.id || can.manage) throw new HttpError(403, 'forbidden');
+    need(['not_started', 'in_progress', 'blocked'].includes(it!.status), 'itemNotOpen');
+    const newDue = req.body?.newDue;
+    const reason = str(req.body?.reason, 500);
+    need(isISODate(newDue), 'dueRequired');
+    need(newDue !== it!.due, 'sameDate');
+    need(reason.length >= 3, 'reasonRequired');
+    const open = await one<{ id: string }>(`SELECT id FROM due_requests WHERE itemId = ? AND status = 'pending'`, it!.id);
+    need(!open, 'requestPending');
+    await run(
+      'INSERT INTO due_requests (id, projectId, itemId, fromDate, toDate, reason, byId, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      newId('dr'), db.id, it!.id, it!.due, newDue, reason, v.id, new Date().toISOString(),
+    );
+    await log(db.id, v.id, 'due_requested', `${label(it!)}: ${it!.due} → ${newDue} (${reason})`, it!.id);
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string; reqId: string }; Body: { approve: boolean; note?: string } }>('/api/projects/:id/due-requests/:reqId', async (req) => {
+    const v = await identify(req);
+    const { db } = await projectFor(v, req.params.id, 'manage');
+    const r = await one<{ id: string; itemId: string; toDate: string; reason: string; byId: string; status: string }>(
+      'SELECT * FROM due_requests WHERE id = ? AND projectId = ?', req.params.reqId, db.id,
+    );
+    need(r, 'requestNotFound');
+    need(r!.status === 'pending', 'requestAnswered');
+    const it = db.items.find((i) => i.id === r!.itemId);
+    need(it, 'itemNotFound');
+    const note = str(req.body?.note, 300);
+    const now = new Date().toISOString();
+    if (req.body?.approve) {
+      await tx(async () => {
+        await run('INSERT INTO extensions (id, itemId, fromDate, toDate, reason, funderRef, approvedBy, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          newId('ex'), it!.id, it!.due, r!.toDate, r!.reason, null, v.id, todayISO());
+        await run('UPDATE items SET due = ? WHERE id = ?', r!.toDate, it!.id);
+        await run(`UPDATE due_requests SET status = 'approved', decidedBy = ?, decidedAt = ?, decisionNote = ? WHERE id = ?`, v.id, now, note || null, r!.id);
+      });
+      await log(db.id, v.id, 'item_extended', `${label(it!)}: ${it!.due} → ${r!.toDate} (${r!.reason})${note ? `: ${note}` : ''}`, it!.id, r!.byId);
+    } else {
+      await run(`UPDATE due_requests SET status = 'declined', decidedBy = ?, decidedAt = ?, decisionNote = ? WHERE id = ?`, v.id, now, note || null, r!.id);
+      await log(db.id, v.id, 'due_request_declined', `${label(it!)}: ${r!.toDate}${note ? ` (${note})` : ''}`, it!.id, r!.byId);
+    }
     return { ok: true };
   });
 

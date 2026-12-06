@@ -18,7 +18,7 @@ export async function seed(): Promise<void> {
   {
     // Order matters: children before parents.
     for (const table of [
-      'alert_reads', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
+      'alert_reads', 'due_requests', 'spending_updates', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
       'project_funders', 'projects', 'programme_heads', 'programmes', 'funders', 'users',
     ]) {
       run(`DELETE FROM ${table}`);

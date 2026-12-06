@@ -319,10 +319,12 @@ Generated from the data (the backend will run the same rules nightly):
 | Funder report due | report due in ≤ 30 days | lead / owner / project team |
 | Due soon | item due in ≤ 7 days | owner or project lead |
 | Overdue | past due date | owner or project lead |
-| Escalation | overdue > 3 days | programme heads, executives, admins (when not their own item) |
+| Escalation | overdue > 3 days | programme heads, executives (when not their own item) |
 | Project off track | health = red | team + bosses |
 | Stale | active project, no update for 30 days | team + bosses |
 | Due date changed / Assigned | your date moved, you were given an item (last 14 days) | the owner |
+| Due date request | an owner asked to move a due date (until answered) | the lead + deputies |
+| Request declined | your request to move a date was declined (last 14 days) | the person who asked |
 
 Only projects you can see in full, and only live ones (active / closing), raise alerts.
 
@@ -385,9 +387,9 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 |---|---|---|
 | **Executive** | Directors (leadership) | Create projects; see and manage **all non-confidential** projects; cancel / close / reinstate |
 | **Programme Head** | Heads of programmes (leadership; linked to their programme on the Admin page) | Create projects; **see all** non-confidential projects; **manage** their own programme's projects |
-| **Finance** | Grants & finance | Edits "spent so far" on projects they're on |
+| **Finance** | Grants & finance | Sees every non-confidential project in full and keeps its "spent so far" up to date (no need to be on each team). Confidential projects: only if on the team |
 | **Staff** | Everyone else (coordinators, researchers, IT, comms…) | Keeps the projects they're on up to date |
-| **Admin** | ICT | Manages users, roles and programme heads. Gets **no** access to project content by being admin |
+| **Admin** | ICT | Manages users, roles and programme heads. Gets **no** access to project content by being admin (so no Overview either) |
 
 ### Roles inside a project (Team tab)
 | Role | Can |
@@ -401,10 +403,11 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 |---|---|
 | On the project's team | **Everything** |
 | Leadership: executive or programme head (not confidential) | **Everything** |
+| Finance staff (not confidential) | **Everything**, so they can keep spending up to date on every grant |
 | Anyone else, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
 | Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) |
 
-Budgets are shown to the lead/deputy, leadership, and Finance on the team.
+Budgets are shown to the lead/deputy, leadership and finance staff.
 
 ### Safeguards
 - **Cancel, close, reinstate** a project and **delete items permanently**: executives and the head of that project's programme only. Leads can put on hold, resume and start closing.
@@ -412,6 +415,7 @@ Budgets are shown to the lead/deputy, leadership, and Finance on the team.
 - **Funder-report date changes** ask for the funder's approval reference.
 - **Owners are always on the team:** giving an item to someone adds them to the team.
 - Every change is written to the project's **History**.
+- **Due dates:** only the lead/deputy (or leadership) change them. Other owners **ask** (see *Due-date changes* below).
 
 ### Creating projects
 Only leadership (executives and programme heads) create projects, with the New project wizard. There is no request/approval step: other staff ask leadership directly, as they would in a meeting.
@@ -430,10 +434,10 @@ planned → active → closing → closed
 
 ### Budget and spending
 - **Budget** (the total grant) is set when the project is created; leads, deputies and leadership can change it in **Edit details**.
-- **Spent so far** is kept up to date by **finance staff on the project's team** (and executives) with **More → Update spending** (also a link under *Budget* in the Summary's Key facts). Code: `features/projects/sheets/SpendingSheet.tsx`, server route `POST /api/projects/:id/spending`.
+- **Spent so far** is kept up to date by **finance staff** (any non-confidential project, or a confidential one they're on) and executives. Leads/deputies see it but don't change it, so the figure always comes from the books with **More → Update spending** (also a link under *Budget* in the Summary's Key facts). Code: `features/projects/sheets/SpendingSheet.tsx`, server route `POST /api/projects/:id/spending`.
 - The real accounts stay in WASCAL's finance system. After the month-end close, finance copies one number into the tracker: the total spent, the **"as of"** date it is valid for, and (optional) **where it comes from** (e.g. "Ledger report PV2H, November close" or a SharePoint link).
 - Every update is kept in the `spending_updates` table and shows in the project's **Updates** and **History** ("Kwame Asante updated the spending · €210,000 → €245,000 (as of 30 Nov 2026)"). The project page shows "€245k spent (20%) · as of 30 Nov 2026".
-- Who can **see** budgets: leads/deputies, finance on the team and leadership. Other team members see "—", and in Updates/History they see "updated the spending" without the amounts (the server leaves them out).
+- Who can **see** budgets: leads/deputies, finance staff and leadership. Other team members see "—", and in Updates/History they see "updated the spending" without the amounts (the server leaves them out).
 - Spending faster than time passes (more than 15 points ahead) turns the project amber: see *Project health* above.
 
 ### Item statuses (deliverables, milestones, funder reports)
@@ -448,7 +452,14 @@ any → cancelled (kept for the record, never "late")
 - If someone else closes your item, it shows in your History.
 
 ### Due-date changes (extensions)
-"Change due date" in the item panel keeps the **original date**, the **reason** and **who approved it**. The item then shows "Originally due … · moved 1×". Editing an item never changes its date silently.
+"Change due date" in the item panel keeps the **original date**, the **reason** and **who approved it**. The item then shows "Originally due … · moved 1×". Editing an item never changes its date silently. Only managers (lead/deputy, leadership) see it.
+
+**Ask to move due date** (owners who aren't managers):
+1. The owner opens the item → *Ask to move due date* → picks a new date and writes why.
+2. The lead and deputies get a **Due date request** alert (click it to open the item). The item panel shows the request to everyone on the team.
+3. The lead/deputy presses **Approve new date** (the date changes and is recorded like any other change, with them as approver) or **Decline** (optional note). A decline sends the owner a *Request declined* alert.
+- One open request per item. If a manager changes the date themselves, the open request is closed.
+- Kept in the `due_requests` table; routes `POST /api/projects/:id/items/:itemId/due-request` and `POST /api/projects/:id/due-requests/:reqId`. Screen: `sheets/ItemSheet.tsx`. Alert rules: `server/src/alerts.ts`.
 
 ### Team changes
 Removing someone lists everything they own (items and work packages they lead) and hands it to a person you choose, so nothing is left without an owner. Their past updates stay under their name. The lead can't be removed; change the lead first.

@@ -38,7 +38,7 @@ import type { Deliverable, DeliverableType, ItemStatus, Project, ReportObligatio
 import { useAuth } from '@/auth/AuthContext';
 import { useActivity, useBusy, useLifecycle, useLookup, useProject } from '@/api/hooks';
 import { canWorkOnItem } from '@/lib/permissions';
-import { formatDate, relativeDue, toISO, today } from '@/lib/dates';
+import { formatDate, formatShort, relativeDue, toISO, today } from '@/lib/dates';
 import { originalDue } from '@/lib/health';
 import { useComposer } from '@/layout/Composer';
 import type { ItemTarget } from '@/layout/ItemPanel';
@@ -49,7 +49,7 @@ import s from './sheets.module.css';
 const TYPES: DeliverableType[] = ['report', 'dataset', 'model', 'policy_brief', 'publication', 'workshop', 'training', 'software', 'other'];
 const REPORT_KINDS: ReportObligation['kind'][] = ['technical', 'financial', 'final'];
 
-type Mode = 'view' | 'edit' | 'extend' | 'delete';
+type Mode = 'view' | 'edit' | 'extend' | 'ask' | 'decline' | 'delete';
 
 export function ItemSheet({ target, onClose }: { target: ItemTarget; onClose: () => void }) {
   const { t } = useTranslation();
@@ -105,6 +105,9 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const [funderRef, setFunderRef] = useState('');
   const [evLabel, setEvLabel] = useState('');
   const [evUrl, setEvUrl] = useState('');
+  const [declineNote, setDeclineNote] = useState('');
+  const ask = item.dueRequest; // open request to move the due date, if any
+  const canAsk = open && work && !manage && item.ownerId === user!.id && !ask;
 
   const status = (st: ItemStatus, n?: string) => go(() => life.setItemStatus(p.id, item.id, st, n));
 
@@ -180,6 +183,37 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
       {item.status === 'cancelled' && <Notice tone="warn" title={t('item.cancelledTitle')}>{t('item.cancelledHint')}</Notice>}
       {!work && <Notice tone="info">{t('item.readOnly')}</Notice>}
 
+      {/* ---- open request to move the due date ---- */}
+      {ask && mode !== 'decline' && (
+        <Notice tone="warn" title={t('dueRequest.title', { date: formatDate(ask.to) })}>
+          {t('dueRequest.body', { name: person(ask.byId)?.name ?? '', date: formatShort(ask.at.slice(0, 10)), reason: ask.reason })}{' '}
+          {!manage && t('dueRequest.waiting')}
+          {manage && (
+            <span className={s.reqActions}>
+              <Button size="sm" variant="primary" disabled={busy} onClick={() => go(() => life.answerDueRequest(p.id, ask.id, true))}>
+                {t('dueRequest.approve')}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setMode('decline')}>
+                {t('dueRequest.decline')}
+              </Button>
+            </span>
+          )}
+        </Notice>
+      )}
+      {ask && mode === 'decline' && (
+        <div className={s.inline}>
+          <Field label={t('dueRequest.declineWhy')} hint={t('dueRequest.declineHint')}>
+            <TextArea rows={2} value={declineNote} onChange={(e) => setDeclineNote(e.target.value)} />
+          </Field>
+          <div className={s.row}>
+            <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
+            <Button variant="primary" disabled={busy} onClick={() => go(() => life.answerDueRequest(p.id, ask.id, false, declineNote.trim()), () => setMode('view'))}>
+              {t('dueRequest.decline')}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* ---- main actions ---- */}
       {mode === 'view' && (work || manage) && (
         <div className={s.actions}>
@@ -211,6 +245,11 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
           {(item.status === 'not_started' || item.status === 'in_progress') && work && (
             <Button variant="ghost" icon={<WarningOctagon size={16} />} disabled={busy} onClick={() => status('blocked')}>
               {t('item.block')}
+            </Button>
+          )}
+          {canAsk && (
+            <Button variant="ghost" icon={<CalendarPlus size={16} />} onClick={() => setMode('ask')}>
+              {t('dueRequest.ask')}
             </Button>
           )}
           {open && work && d && (
@@ -252,6 +291,30 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
             <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
             <Button variant="primary" disabled={busy || newDue === item.due || reason.trim().length < 3} onClick={() => go(() => life.extendDeadline(p.id, item.id, newDue, reason, funderRef), () => setMode('view'))}>
               {t('item.saveDue')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* ---- ask to move the due date (owners who aren't managers) ---- */}
+      {mode === 'ask' && (
+        <div className={s.inline}>
+          <div className={s.grid2}>
+            <Field label={t('item.currentDue')}>
+              <TextInput value={formatDate(item.due)} disabled />
+            </Field>
+            <Field label={t('item.newDue')}>
+              <TextInput type="date" value={newDue} onChange={(e) => setNewDue(e.target.value)} />
+            </Field>
+          </div>
+          <Field label={t('item.extendWhy')}>
+            <TextArea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('dueRequest.reasonPh')} />
+          </Field>
+          <Notice tone="info">{isReport ? t('dueRequest.hintReport') : t('dueRequest.hint')}</Notice>
+          <div className={s.row}>
+            <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
+            <Button variant="primary" disabled={busy || newDue === item.due || reason.trim().length < 3} onClick={() => go(() => life.requestDue(p.id, item.id, newDue, reason.trim()), () => setMode('view'))}>
+              {t('dueRequest.send')}
             </Button>
           </div>
         </div>

@@ -8,6 +8,8 @@
      escalation   overdue > 3 days                          → overseers (exec / programme head)
      assigned     you were given an item                    → new owner  (last 14 days)
      due_changed  the due date of your item moved           → owner      (last 14 days)
+     due_request  an owner asked to move a due date         → lead + deputies (until answered)
+     due_declined your request to move a date was declined  → the person who asked (last 14 days)
      stale        no update for 30 days                     → team + overseers
      health_changed project off track                       → team + overseers
    Only projects the person may see in full, and only live ones (active / closing).
@@ -30,6 +32,16 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
     if (p.status !== 'active' && p.status !== 'closing') continue;
     const onTeam = !!p.myRole;
     const overseer = p.can.changeLifecycle;
+
+    // open "Ask to move due date" requests wait for the lead/deputy
+    if (p.myRole === 'lead' || p.myRole === 'deputy') {
+      for (const it of [...p.deliverables, ...p.reports]) {
+        const r = it.dueRequest;
+        if (!r || r.byId === me.id) continue;
+        const code = 'code' in it ? it.code : 'RPT';
+        push({ id: `dr-${r.id}`, kind: 'due_request', projectId: p.id, itemId: it.id, title: `${code} ${it.title}`, detail: `${p.code}|${it.due}|${r.to}`, createdAt: r.at.slice(0, 10) });
+      }
+    }
 
     for (const item of deadlinesOf(p)) {
       if (!isItemOpen(item.status)) continue;
@@ -62,19 +74,19 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
   const visible = new Map(projects.map((p) => [p.id, p]));
   const events = await all<{ id: string; projectId: string; itemId: string | null; at: string; action: string; detail: string | null }>(
     `SELECT * FROM activity WHERE targetId = ? AND at >= ? AND actorId <> ?
-       AND action IN ('item_reassigned', 'item_extended', 'member_removed')
+       AND action IN ('item_reassigned', 'item_extended', 'member_removed', 'due_request_declined')
      ORDER BY at DESC`,
     me.id, since, me.id,
   );
   for (const e of events) {
     const p = visible.get(e.projectId);
     if (!p) continue;
-    const kind = e.action === 'item_extended' ? 'due_changed' : 'assigned';
+    const kind = e.action === 'item_extended' ? 'due_changed' : e.action === 'due_request_declined' ? 'due_declined' : 'assigned';
     push({ id: `ev-${e.id}`, kind, projectId: p.id, itemId: e.itemId ?? undefined, title: p.code, detail: e.detail ?? '', createdAt: e.at.slice(0, 10) });
   }
 
   const order: Record<Alert['kind'], number> = {
-    escalation: 0, overdue: 1, health_changed: 2, report_due: 3, due_soon: 4, assigned: 5, due_changed: 6, stale: 7,
+    escalation: 0, due_request: 1, overdue: 2, health_changed: 3, report_due: 4, due_soon: 5, assigned: 6, due_changed: 7, due_declined: 8, stale: 9,
   };
   return alerts.sort((a, b) => order[a.kind] - order[b.kind]);
 }

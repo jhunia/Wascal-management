@@ -270,3 +270,11 @@
 .introGap {
   margin-bottom: var(--s-4);
 }
+
+/* Approve / Decline under a due-date request */
+.reqActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--s-3);
+}

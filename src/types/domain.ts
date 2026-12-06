@@ -37,7 +37,7 @@ export interface ProjectPermissions {
   setProgress: boolean; // move deliverable % (managers only; team members just write updates)
   changeLifecycle: boolean; // cancel, close, reinstate (executives + programme head)
   deleteItems: boolean; // delete items permanently (executives + programme head)
-  editSpent: boolean; // edit "spent so far" (finance on the team + executives)
+  editSpent: boolean; // edit "spent so far" (finance staff + executives)
   seeBudget: boolean;
   setConfidential: boolean;
 }
@@ -46,7 +46,7 @@ export interface ProjectPermissions {
 export interface UserPermissions {
   createProject: boolean; // executives + programme heads
   manageUsers: boolean; // change roles: admins
-  seePortfolio: boolean; // executives, programme heads, admins
+  seePortfolio: boolean; // executives and programme heads
 }
 
 export type CountryCode =
@@ -129,6 +129,15 @@ export interface Evidence {
 export type DeliverableType =
   | 'report' | 'dataset' | 'model' | 'policy_brief' | 'publication' | 'workshop' | 'training' | 'software' | 'other';
 
+/** An owner's open request to move an item's due date (the lead/deputy answers it). */
+export interface DueRequest {
+  id: string;
+  to: ISODate;
+  reason: string;
+  byId: string;
+  at: string; // ISO date-time
+}
+
 export interface Deliverable {
   id: string;
   code: string; // e.g. "D2.3"
@@ -143,6 +152,7 @@ export interface Deliverable {
   completedOn?: ISODate;
   extensions?: Extension[];
   evidence?: Evidence[];
+  dueRequest?: DueRequest;
 }
 
 export interface WorkPackage {
@@ -165,6 +175,7 @@ export interface ReportObligation {
   submittedOn?: ISODate;
   extensions?: Extension[];
   evidence?: Evidence[];
+  dueRequest?: DueRequest;
 }
 
 /** A short dated progress note posted by a team member. */
@@ -219,7 +230,7 @@ export interface Project {
 /** One item in the alerts centre. */
 export interface Alert {
   id: string;
-  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'due_changed';
+  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'due_changed' | 'due_request' | 'due_declined';
   projectId: string;
   itemId?: string;
   title: string;
@@ -257,7 +268,8 @@ export interface ActivityEntry {
     | 'wp_added' | 'wp_edited' | 'wp_removed'
     | 'item_added' | 'item_edited' | 'item_removed' | 'item_status' | 'item_extended' | 'item_reassigned'
     | 'evidence_added' | 'evidence_removed'
-    | 'confidential_changed' | 'progress_changed' | 'spending_updated';
+    | 'confidential_changed' | 'progress_changed' | 'spending_updated'
+    | 'due_requested' | 'due_request_declined';
   /** short free text shown after the action, e.g. "D2.1 → 21 Dec (funder approved)" */
   detail?: string;
 }
