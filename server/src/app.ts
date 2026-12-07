@@ -31,6 +31,23 @@ const TYPES: Record<string, string> = {
 };
 
 /**
+ * SECURITY HEADERS, sent with every page and API answer:
+ *   nosniff               the browser never guesses a file's type (a text file can't run as a script)
+ *   frame-ancestors/DENY  no other site can show the tracker inside a frame (stops "clickjacking")
+ *   object-src / base-uri no plugins, and no changing where relative links point
+ *   referrer              other sites only see the site's name, never the page's full address
+ *   permissions           camera, microphone and location are switched off
+ * The hosted pages get the same list from scripts/build-vercel.mjs: keep them in step.
+ */
+export const SECURITY_HEADERS: Record<string, string> = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'content-security-policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+};
+
+/**
  * Builds the server. With `staticDir` (the built web app, `dist/`), it also
  * serves the pages: any address that isn't /api/… and isn't a file gets
  * index.html, so links like /projects/p-pv2h/board work.
@@ -43,9 +60,15 @@ export async function buildApp(opts: { staticDir?: string; onRequest?: () => voi
   // Turn our HttpErrors into { error: "code" } with the right status; anything else is a 500.
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.code });
-    if ((err as { statusCode?: number }).statusCode === 400) return reply.status(400).send({ error: 'badRequest' });
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status === 400) return reply.status(400).send({ error: 'badRequest' });
+    if (status === 413) return reply.status(413).send({ error: 'tooLarge' }); // over 1 MB
     app.log.error(err);
     return reply.status(500).send({ error: 'generic' });
+  });
+
+  app.addHook('onSend', async (_req, reply) => {
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) reply.header(k, v);
   });
 
   app.get('/api/health', async () => ({ ok: true }));

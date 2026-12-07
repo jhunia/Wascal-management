@@ -76,13 +76,21 @@ export function parseCsv(text: string): Record<string, string>[] {
   return body.map((r) => Object.fromEntries(names.map((n, i) => [n, (r[i] ?? '').trim()])));
 }
 
-const cell = (v: unknown) => {
-  const s = String(v ?? '');
-  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
+/**
+ * One CSV cell, safe to open in Excel. Text starting with = + - @ (or a tab /
+ * return) is what Excel runs as a FORMULA, so someone could type
+ * "=HYPERLINK(…)" as a project title and have it run when a manager opens the
+ * export. Such text gets a leading ' so Excel shows it as plain text.
+ * Numbers are left alone (so negative amounts stay numbers).
+ */
+export function csvCell(v: unknown): string {
+  let s = String(v ?? '');
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
 
 export function toCsv(rows: Record<string, unknown>[], columns: string[]): string {
-  return '﻿' + [columns.join(','), ...rows.map((r) => columns.map((c) => cell(r[c])).join(','))].join('\r\n');
+  return '﻿' + [columns.join(','), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(','))].join('\r\n');
 }
 
 export function download(filename: string, text: string) {

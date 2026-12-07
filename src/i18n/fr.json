@@ -496,7 +496,8 @@
     "roleUnknown": "Rôle non reconnu ",
     "kindUnknown": "Type non reconnu ",
     "shareInvalid": "La part du WASCAL n'est pas un nombre",
-    "shareOverBudget": "La part du WASCAL dépasse le budget total"
+    "shareOverBudget": "La part du WASCAL dépasse le budget total",
+    "tooLarge": "Trop de données envoyées en une fois. Essayez avec moins de lignes."
   },
   "newProject": {
     "title": "Nouveau projet",

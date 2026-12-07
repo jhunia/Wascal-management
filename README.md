@@ -603,6 +603,17 @@ Health: `src/lib/health.ts → projectHealth()`. Alerts: `src/api/endpoints.ts �
 4. **Hosting.** The demo is ready for **Vercel + Turso** (§12). Before real use: Microsoft sign-in (point 1), then turn `DEMO_MODE` off.
 5. Still open from the gap list: Excel import, recurring deadlines, leave/delegation beyond deputies, Board/SAC pack, per-funder views, automated tests.
 
+### Security: what is in place, and what isn't yet
+Checked December 2026 by reading the server and attacking a running copy (SQL injection, forged sign-in tokens, opening other people's or confidential projects by address, raising your own role). None of these worked.
+- **Database:** every query uses `?` placeholders, so what people type is only ever data, never part of a command. Keep it that way: never build SQL by gluing in text that came from a request.
+- **Sign-in tokens:** signed with `JWT_SECRET`, valid 12 hours. The hosted version refuses to start without `JWT_SECRET` (`server/src/vercel.ts`). Deactivated people are shut out on their next click.
+- **Access:** every route checks `server/src/access.ts` on the server; the browser only hides buttons. Confidential projects answer "not found" to outsiders. Admins can't change their own role or lock themselves out.
+- **Links** (evidence, past-project reports) must start with `http://` or `https://`, so a link can't run code.
+- **Spreadsheet exports** (`src/features/archive/csv.ts → csvCell`): text starting with `= + - @` gets a leading `'`, so a "formula" typed into a title can't run when someone opens the export in Excel.
+- **Security headers** on every page and answer (`server/src/app.ts → SECURITY_HEADERS`, and the same list plus HSTS in `scripts/build-vercel.mjs`): no showing the app inside another site's frame, no file-type guessing, no camera/microphone/location.
+- **Request size:** more than 1 MB at once is refused (`tooLarge`).
+- **Not yet:** the demo sign-in has **no password**. Anyone with the link and the access code can sign in as any demo person, including an executive. Fine for fake demo data; real data needs Microsoft sign-in first (point 1). `npm audit` also lists a few advisories in browser libraries (zod, i18next, react-router); low risk, update them when convenient.
+
 ---
 
 ## 12. Build, install on phone, deploy

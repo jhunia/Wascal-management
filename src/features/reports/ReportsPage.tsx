@@ -27,6 +27,7 @@ import {
 import { daysUntil, formatDate, toISO, today } from '@/lib/dates';
 import { money } from '@/lib/cx';
 import { Button, FilterSelect, HealthBadge, PageHeader, Segmented, Skeleton, StatusPill } from '@/ui';
+import { csvCell } from '@/features/archive/csv';
 import l from '@/features/shared/layout.module.css';
 import s from './ReportsPage.module.css';
 
@@ -285,7 +286,7 @@ function downloadCsv(projects: Project[]) {
     p.code, p.title, p.status, projectHealth(p), projectProgress(p), timeElapsedPct(p),
     p.budgetEUR, p.spentEUR, overdueCount(p), dueWithin(p, 30), p.start, p.end,
   ]);
-  const csv = [head, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const csv = [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;

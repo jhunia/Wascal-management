@@ -67,6 +67,20 @@ writeFileSync(
     {
       version: 3,
       routes: [
+        // security headers on every page and file: same list as server/src/app.ts
+        // → SECURITY_HEADERS, plus HSTS (browsers always use https for this site)
+        {
+          src: '^/(.*)$',
+          headers: {
+            'x-content-type-options': 'nosniff',
+            'x-frame-options': 'DENY',
+            'content-security-policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+            'referrer-policy': 'strict-origin-when-cross-origin',
+            'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+            'strict-transport-security': 'max-age=31536000; includeSubDomains',
+          },
+          continue: true,
+        },
         // the app's own files: cache the fingerprinted ones for a year
         { src: '^/assets/(.*)$', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },
         { handle: 'filesystem' },

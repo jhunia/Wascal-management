@@ -496,7 +496,8 @@
     "roleUnknown": "Role not recognised",
     "kindUnknown": "Type not recognised",
     "shareInvalid": "WASCAL's share is not a number",
-    "shareOverBudget": "WASCAL's share is more than the total budget"
+    "shareOverBudget": "WASCAL's share is more than the total budget",
+    "tooLarge": "That is too much to send at once. Try fewer rows."
   },
   "newProject": {
     "title": "New project",
