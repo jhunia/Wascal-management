@@ -32,6 +32,7 @@ export type PastInput = {
   id?: string; code: string; title: string; summary: string; programme: string; funders: string[]; start: string; end: string;
   budgetEUR: number | string; countries: string[]; partners: string[]; leadName: string; results: string;
   links: { label: string; url: string }[]; confidential: boolean;
+  role: string; wascalShareEUR: number | string; grantNumber: string; kind: string;
 };
 export const savePastProject = (input: PastInput) => http<{ id: string }>('/past-projects', { method: 'POST', body: input });
 export const deletePastProject = (id: string) => http<void>(`/past-projects/${id}`, { method: 'DELETE' });

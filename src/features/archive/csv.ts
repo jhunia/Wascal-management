@@ -10,6 +10,7 @@
 export const TEMPLATE_COLUMNS = [
   'code', 'title', 'summary', 'programme', 'funders', 'start', 'end', 'budgetEUR',
   'countries', 'partners', 'leadName', 'results', 'finalReportUrl', 'confidential',
+  'role', 'wascalShareEUR', 'grantNumber', 'kind',
 ] as const;
 
 export const TEMPLATE_EXAMPLE: Record<(typeof TEMPLATE_COLUMNS)[number], string> = {
@@ -27,6 +28,10 @@ export const TEMPLATE_EXAMPLE: Record<(typeof TEMPLATE_COLUMNS)[number], string>
   results: 'Main results, in a sentence or two.',
   finalReportUrl: 'https://wascal.sharepoint.com/sites/archive/report.pdf',
   confidential: 'no',
+  role: 'partner',
+  wascalShareEUR: '400000',
+  grantNumber: 'BMBF 01LG1501C',
+  kind: 'research',
 };
 
 export function parseCsv(text: string): Record<string, string>[] {

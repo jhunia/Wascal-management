@@ -72,9 +72,11 @@ export async function seed(): Promise<void> {
     for (const pp of pastProjects) {
       run(
         `INSERT INTO past_projects (id, code, title, summary, programmeId, funderIds, startDate, endDate, budgetEUR, countries, partners, leadName,
-           results, links, confidential, addedBy, addedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           results, links, confidential, role, wascalShareEUR, grantNumber, kind, addedBy, addedAt)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         pp.id, pp.code, pp.title, pp.summary, pp.programmeId, JSON.stringify(pp.funderIds), pp.start, pp.end, pp.budgetEUR,
         JSON.stringify(pp.countries), JSON.stringify(pp.partners), pp.leadName, pp.results, JSON.stringify(pp.links), pp.confidential ? 1 : 0,
+        pp.role, pp.wascalShareEUR, pp.grantNumber, pp.kind,
         'u-kwame', '2026-12-01T09:00:00',
       );
     }

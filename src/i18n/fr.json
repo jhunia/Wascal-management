@@ -492,7 +492,11 @@
     "linkInvalid": "Le lien doit commencer par https://",
     "codeTwice": "Ce code apparaît deux fois dans le fichier",
     "noRows": "Le fichier n'a aucune ligne.",
-    "notFound": "Introuvable."
+    "notFound": "Introuvable.",
+    "roleUnknown": "Rôle non reconnu ",
+    "kindUnknown": "Type non reconnu ",
+    "shareInvalid": "La part du WASCAL n'est pas un nombre",
+    "shareOverBudget": "La part du WASCAL dépasse le budget total"
   },
   "newProject": {
     "title": "Nouveau projet",
@@ -1153,7 +1157,7 @@
     "links": "Rapports et liens",
     "noLinks": "Aucun lien.",
     "addedBy": "Ajouté aux archives par {{name}} le {{date}}.",
-    "note": "Les projets passés sont un historique : pas de tâches, échéances ni alertes. Les budgets sont visibles par la direction et la finance.",
+    "note": "Les projets passés sont un historique : pas de tâches, échéances ni alertes. Les budgets, la part du WASCAL et les n° de contrat sont visibles par la direction et la finance.",
     "edit": "Modifier",
     "editTitle": "Modifier le projet passé",
     "addTitle": "Ajouter un projet passé",
@@ -1178,7 +1182,7 @@
     "step2": "Remplissez une ligne par projet dans Excel, puis « Enregistrer sous → CSV UTF-8 ».",
     "step3": "Choisissez le fichier. Rien n'est enregistré avant d'appuyer sur Importer.",
     "columnsHelp": "Que mettre dans chaque colonne ?",
-    "columnsText": "code (facultatif) · title · summary · programme (ex. « Land Use ») · funders (séparés par ;) · start et end (une année comme 2015, ou une date comme 2015-06-30) · budgetEUR (nombre) · countries (codes comme BF; GH) · partners (séparés par ;) · leadName · results · finalReportUrl (https://…) · confidential (yes/no).",
+    "columnsText": "code (facultatif) · title · summary · programme (ex. « Land Use ») · funders (séparés par ;) · start et end (une année comme 2015, ou une date comme 2015-06-30) · budgetEUR (nombre) · countries (codes comme BF; GH) · partners (séparés par ;) · leadName · results · finalReportUrl (https://…) · confidential (yes/no) · role (lead, partner ou subcontractor) · wascalShareEUR (nombre) · grantNumber · kind (research, capacity, advisory, infrastructure, event ou other).",
     "emptyFile": "Aucune ligne trouvée. Est-ce bien le modèle enregistré en CSV ?",
     "hasErrors_one": "{{count}} ligne a un problème. Corrigez-la dans le tableur et choisissez à nouveau le fichier.",
     "hasErrors_other": "{{count}} lignes ont des problèmes. Corrigez-les dans le tableur et choisissez à nouveau le fichier.",
@@ -1201,7 +1205,35 @@
       "countryUnknown": "Code pays inconnu : {{detail}}",
       "budgetInvalid": "Le budget n'est pas un nombre",
       "linkInvalid": "Le lien doit commencer par https://",
-      "newFunder": "Nouveau bailleur ajouté : {{detail}}"
-    }
+      "newFunder": "Nouveau bailleur ajouté : {{detail}}",
+      "roleUnknown": "Rôle non reconnu : {{detail}} (lead, partner ou subcontractor)",
+      "kindUnknown": "Type non reconnu : {{detail}}",
+      "shareInvalid": "La part du WASCAL n'est pas un nombre",
+      "shareOverBudget": "La part du WASCAL dépasse le budget total"
+    },
+    "roleLabel": "Rôle du WASCAL",
+    "anyRole": "Tout rôle",
+    "role": {
+      "lead": "Chef de file / coordinateur",
+      "partner": "Partenaire",
+      "subcontractor": "Sous-traitant"
+    },
+    "roleHint": "Le WASCAL a-t-il piloté le projet, ou y a-t-il participé ?",
+    "kindLabel": "Type",
+    "anyKind": "Tout type",
+    "kind": {
+      "research": "Recherche",
+      "capacity": "Formation et renforcement des capacités",
+      "advisory": "Conseil / consultance",
+      "infrastructure": "Infrastructure",
+      "event": "Événement",
+      "other": "Autre"
+    },
+    "share": "Part du WASCAL (€)",
+    "shareHint": "La part reçue par le WASCAL. Égale au total si le WASCAL a tout gardé.",
+    "shareShort": "WASCAL {{share}}",
+    "grantNumber": "N° de subvention / contrat",
+    "grantHint": "Comme sur le contrat ; la finance et les auditeurs le recherchent.",
+    "ledeShare": "Part du WASCAL : {{share}}."
   }
 }

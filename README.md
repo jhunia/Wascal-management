@@ -471,11 +471,16 @@ any → cancelled (kept for the record, never "late")
 
 ### Past projects (archive): `features/archive/`, `server/src/routes/archive.ts`
 WASCAL's older projects, from before the tracker, kept as a **record** for funder track-record tables, leadership numbers and memory. They live in their own table (`past_projects`), so they can never show up in health, alerts, the Overview or My work. Projects **closed inside the tracker** are listed on the same page automatically (tagged *Closed in the tracker*).
-- **What is kept:** code, title, summary, programme, funders, start/end, total budget, countries, partners, lead (typed as a name: many have left), key results, links (final report etc.; files stay in SharePoint), confidential yes/no, who added it.
-- **Who sees what:** everyone signed in sees the records; **budgets** and **confidential** records only leadership + finance.
+- **What is kept:** code, title, summary, programme, funders, start/end, total budget, countries, partners, lead (typed as a name: many have left), key results, links (final report etc.; files stay in SharePoint), confidential yes/no, who added it. Plus four fields auditors and proposal writers ask for, all optional:
+  - **WASCAL's role**: lead / coordinator, partner or subcontractor (a €2M consortium where WASCAL was a partner is not a €2M WASCAL project).
+  - **WASCAL's share (€)**: the part WASCAL actually received. Can't be more than the total budget.
+  - **Grant / contract number**: as on the contract, so finance and auditors can find it.
+  - **Type**: research, training & capacity building, advisory / consultancy, infrastructure, event or other.
+  Older databases get these columns added automatically on start (`server/src/db.ts → ADDED_COLUMNS`).
+- **Who sees what:** everyone signed in sees the records, role and type; **budgets, WASCAL's share, grant numbers** and **confidential** records only leadership + finance. Filters include role and type.
 - **Who adds:** leadership + finance (`manageArchive` in `server/src/access.ts`). Suggested owner of the one-time import: the grants / projects office, with finance checking the budget column and each programme head checking their own list.
-- **Import from a spreadsheet:** *Import* → download the template (CSV) → one row per project in Excel → *Save as → CSV UTF-8* → choose the file. The server checks every row first and shows problems per row (missing title, bad dates, unknown programme or country code, code already used, link not starting with https://); nothing is saved until every row is fine. Unknown funders are added as new funders (shown as a warning). Years alone are fine (`2015` → 1 Jan / 31 Dec). Columns: `src/features/archive/csv.ts → TEMPLATE_COLUMNS`.
-- **Export track record:** a CSV of what is on screen (filters applied): project, code, funders, years, programme, countries, lead, budget (if you may see it), results.
+- **Import from a spreadsheet:** *Import* → download the template (CSV) → one row per project in Excel → *Save as → CSV UTF-8* → choose the file. The server checks every row first and shows problems per row (missing title, bad dates, unknown programme or country code, code already used, link not starting with https://, role or type not in the list, share not a number or bigger than the budget); nothing is saved until every row is fine. Unknown funders are added as new funders (shown as a warning). Years alone are fine (`2015` → 1 Jan / 31 Dec). Columns: `src/features/archive/csv.ts → TEMPLATE_COLUMNS` (`role` = lead/partner/subcontractor, `kind` = research/capacity/advisory/infrastructure/event/other; French words work too).
+- **Export track record:** a CSV of what is on screen (filters applied): project, code, funders, years, programme, WASCAL role, type, countries, lead, total budget + WASCAL share + grant number (if you may see money), results. Tracker-closed projects count as WASCAL-led.
 
 ### Team changes
 Removing someone lists everything they own (items and work packages they lead) and hands it to a person you choose, so nothing is left without an owner. Their past updates stay under their name. The lead can't be removed; change the lead first.

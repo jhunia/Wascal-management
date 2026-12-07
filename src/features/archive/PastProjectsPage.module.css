@@ -104,3 +104,8 @@
     text-align: left;
   }
 }
+.share {
+  font-size: var(--t-xs);
+  font-style: normal;
+  color: var(--c-ink-3);
+}

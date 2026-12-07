@@ -9,7 +9,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LinkSimple, PencilSimple, Trash, X } from '@phosphor-icons/react';
-import type { CountryCode, PastProject } from '@/types/domain';
+import type { CountryCode, PastKind, PastProject, PastRole } from '@/types/domain';
+import { KINDS } from './PastProjectsPage';
 import { useAuth } from '@/auth/AuthContext';
 import { useBusy, useLifecycle, useLookup, usePastProjects } from '@/api/hooks';
 import { usePrefs } from '@/settings/PrefsContext';
@@ -71,6 +72,10 @@ function PastView({ p, onEdit, onClose }: { p: PastProject; onEdit: () => void; 
       {p.confidential && <Notice tone="warn">{t('past.confidentialNote')}</Notice>}
       {p.summary && <p>{p.summary}</p>}
       <dl className={s.facts}>
+        <dt>{t('past.roleLabel')}</dt>
+        <dd>{p.role ? t(`past.role.${p.role}`) : '—'}</dd>
+        <dt>{t('past.kindLabel')}</dt>
+        <dd>{p.kind ? t(`past.kind.${p.kind}`) : '—'}</dd>
         <dt>{t('project.programme')}</dt>
         <dd>{p.programmeId ? programme(p.programmeId)?.name : '—'}</dd>
         <dt>{t('project.funders')}</dt>
@@ -81,6 +86,10 @@ function PastView({ p, onEdit, onClose }: { p: PastProject; onEdit: () => void; 
           <>
             <dt>{t('summary.budget')}</dt>
             <dd>{p.budgetEUR ? money(p.budgetEUR) : '—'}</dd>
+            <dt>{t('past.share')}</dt>
+            <dd>{p.wascalShareEUR ? money(p.wascalShareEUR) : '—'}</dd>
+            <dt>{t('past.grantNumber')}</dt>
+            <dd>{p.grantNumber || '—'}</dd>
           </>
         )}
         <dt>{t('project.lead')}</dt>
@@ -138,14 +147,20 @@ function PastForm({ existing: e, onClose }: { existing?: PastProject; onClose: (
   const [results, setResults] = useState(e?.results ?? '');
   const [links, setLinks] = useState<{ label: string; url: string }[]>(e?.links.length ? e.links : [{ label: '', url: '' }]);
   const [conf, setConf] = useState(e?.confidential ?? false);
+  const [role, setRole] = useState<PastRole | ''>(e?.role ?? '');
+  const [kind, setKind] = useState<PastKind | ''>(e?.kind ?? '');
+  const [share, setShare] = useState(e?.wascalShareEUR ? String(e.wascalShareEUR) : '');
+  const [grant, setGrant] = useState(e?.grantNumber ?? '');
+  const shareTooBig = Number(share) > 0 && Number(budget) > 0 && Number(share) > Number(budget);
 
-  const valid = title.trim() && start && end && end >= start;
+  const valid = title.trim() && start && end && end >= start && !shareTooBig;
   const save = () =>
     go(
       () =>
         life.savePastProject({
           id: e?.id, code: code.trim(), title: title.trim(), summary, programme: prog, funders: fund, start, end, budgetEUR: budget,
           countries: ctry, partners, leadName: lead.trim(), results, links: links.filter((l) => l.url.trim()), confidential: conf,
+          role, kind, wascalShareEUR: share, grantNumber: grant.trim(),
         }),
       onClose,
     );
@@ -178,6 +193,24 @@ function PastForm({ existing: e, onClose }: { existing?: PastProject; onClose: (
           </Select>
         </Field>
       </div>
+      <div className={s.grid2}>
+        <Field label={t('past.roleLabel')} hint={t('past.roleHint')}>
+          <Select value={role} onChange={(x) => setRole(x.target.value as PastRole | '')}>
+            <option value="">—</option>
+            {(['lead', 'partner', 'subcontractor'] as const).map((r) => (
+              <option key={r} value={r}>{t(`past.role.${r}`)}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t('past.kindLabel')}>
+          <Select value={kind} onChange={(x) => setKind(x.target.value as PastKind | '')}>
+            <option value="">—</option>
+            {KINDS.map((k) => (
+              <option key={k} value={k}>{t(`past.kind.${k}`)}</option>
+            ))}
+          </Select>
+        </Field>
+      </div>
       <Field label={t('past.titleField')}>
         <TextInput value={title} onChange={(x) => setTitle(x.target.value)} autoFocus />
       </Field>
@@ -198,6 +231,14 @@ function PastForm({ existing: e, onClose }: { existing?: PastProject; onClose: (
       <div className={s.grid2}>
         <Field label={t('past.budget')}>
           <TextInput type="number" min={0} step={1000} value={budget} onChange={(x) => setBudget(x.target.value)} />
+        </Field>
+        <Field label={t('past.share')} hint={t('past.shareHint')} error={shareTooBig ? t('past.problem.shareOverBudget') : undefined}>
+          <TextInput type="number" min={0} step={1000} value={share} onChange={(x) => setShare(x.target.value)} />
+        </Field>
+      </div>
+      <div className={s.grid2}>
+        <Field label={t('past.grantNumber')} hint={t('past.grantHint')}>
+          <TextInput value={grant} onChange={(x) => setGrant(x.target.value)} />
         </Field>
         <Field label={t('project.lead')} hint={t('past.leadHint')}>
           <TextInput value={lead} onChange={(x) => setLead(x.target.value)} />

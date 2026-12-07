@@ -221,6 +221,10 @@ CREATE TABLE IF NOT EXISTS past_projects (
   results      TEXT NOT NULL DEFAULT '',
   links        TEXT NOT NULL DEFAULT '[]',
   confidential INTEGER NOT NULL DEFAULT 0,
+  role         TEXT NOT NULL DEFAULT '',   -- WASCAL's role: lead | partner | subcontractor
+  wascalShareEUR INTEGER NOT NULL DEFAULT 0, -- WASCAL's part of the budget (0 = not known)
+  grantNumber  TEXT NOT NULL DEFAULT '',   -- grant / contract number (finance, audits)
+  kind         TEXT NOT NULL DEFAULT '',   -- research | capacity | advisory | infrastructure | event | other
   addedBy      TEXT NOT NULL,
   addedAt      TEXT NOT NULL
 );

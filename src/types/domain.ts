@@ -249,9 +249,18 @@ export interface PastProject {
   results: string;
   links: { label: string; url: string }[];
   confidential: boolean;
+  /** WASCAL's role in it ('' = not recorded) */
+  role: PastRole | '';
+  /** WASCAL's part of the budget; 0 = not known or not allowed to see */
+  wascalShareEUR: number;
+  /** grant / contract number ('' for people who may not see budgets) */
+  grantNumber: string;
+  kind: PastKind | '';
   addedBy: string;
   addedAt: string;
 }
+export type PastRole = 'lead' | 'partner' | 'subcontractor';
+export type PastKind = 'research' | 'capacity' | 'advisory' | 'infrastructure' | 'event' | 'other';
 
 /** One item in the alerts centre. */
 export interface Alert {

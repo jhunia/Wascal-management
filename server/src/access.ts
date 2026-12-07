@@ -47,7 +47,7 @@
 
    PAST PROJECTS (archive, routes/archive.ts)
      everyone signed in sees them (title, funders, years, lead, results…)
-     budgets: leadership + finance only
+     budgets, WASCAL's share, grant numbers: leadership + finance only
      confidential ones: leadership + finance only
    ========================================================================== */
 import type { Access, ProjectPermissions, ProjectRole, Role, UserPermissions } from '../../src/types/domain';

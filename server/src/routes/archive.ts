@@ -9,13 +9,13 @@
                                          them all, only if no row has an error
    Who sees what (also in src/access.ts):
      everyone signed in: title, funders, years, lead, results, links…
-     budgets: leadership + finance only (others get 0)
+     budgets, WASCAL's share, grant numbers: leadership + finance only (others get 0 / '')
      confidential records: leadership + finance only
    They are a separate table on purpose: past projects can never show up in
    health, alerts, the Overview or My work.
    ========================================================================== */
 import type { FastifyInstance } from 'fastify';
-import type { CountryCode, PastProject } from '../../../src/types/domain';
+import type { CountryCode, PastKind, PastProject, PastRole } from '../../../src/types/domain';
 import { all, newId, one, run, tx } from '../db';
 import { identify, HttpError } from '../auth';
 import { isLeadership, userPermissions, type Viewer } from '../access';
@@ -25,8 +25,23 @@ import { funderIds } from './write';
 interface PastRow {
   id: string; code: string; title: string; summary: string; programmeId: string | null; funderIds: string; startDate: string; endDate: string;
   budgetEUR: number; countries: string; partners: string; leadName: string; results: string; links: string; confidential: number;
-  addedBy: string; addedAt: string;
+  role: string; wascalShareEUR: number; grantNumber: string; kind: string; addedBy: string; addedAt: string;
 }
+
+/** Words accepted for WASCAL's role and the project type (English + French), in the form and the spreadsheet. */
+const ROLES: Record<string, PastRole> = {
+  lead: 'lead', coordinator: 'lead', coordinateur: 'lead', 'chef de file': 'lead', 'lead partner': 'lead', pilote: 'lead',
+  partner: 'partner', partenaire: 'partner', 'co-applicant': 'partner',
+  subcontractor: 'subcontractor', 'sous-traitant': 'subcontractor', contractor: 'subcontractor', prestataire: 'subcontractor',
+};
+const KINDS: Record<string, PastKind> = {
+  research: 'research', recherche: 'research',
+  capacity: 'capacity', 'capacity building': 'capacity', training: 'capacity', formation: 'capacity', education: 'capacity',
+  advisory: 'advisory', consultancy: 'advisory', conseil: 'advisory', consultance: 'advisory',
+  infrastructure: 'infrastructure',
+  event: 'event', 'événement': 'event', evenement: 'event', conference: 'event', 'conférence': 'event',
+  other: 'other', autre: 'other',
+};
 
 /** Country codes the app knows (same list as src/lib/countries.ts). */
 const COUNTRIES = new Set(['BJ','BF','CV','CI','GM','GH','GN','ML','NE','NG','SN','SL','TG','DE']);
@@ -57,6 +72,10 @@ function toPast(r: PastRow, v: Viewer): PastProject {
     results: r.results,
     links: json<{ label: string; url: string }[]>(r.links, []),
     confidential: !!r.confidential,
+    role: (r.role as PastRole) || '',
+    wascalShareEUR: seesMoney(v) ? r.wascalShareEUR : 0,
+    grantNumber: seesMoney(v) ? r.grantNumber : '',
+    kind: (r.kind as PastKind) || '',
     addedBy: r.addedBy,
     addedAt: r.addedAt,
   };
@@ -122,6 +141,17 @@ async function check(
       : [];
   if (links.some((l) => !safeUrl(l.url))) errors.push('linkInvalid');
 
+  const roleRaw = str(b.role, 40).toLowerCase();
+  const role: PastRole | '' = roleRaw ? (ROLES[roleRaw] ?? (Object.values(ROLES).includes(roleRaw as PastRole) ? (roleRaw as PastRole) : '')) : '';
+  if (roleRaw && !role) errors.push(`roleUnknown:${roleRaw}`);
+  const kindRaw = str(b.kind ?? b.type, 40).toLowerCase();
+  const kind: PastKind | '' = kindRaw ? (KINDS[kindRaw] ?? '') : '';
+  if (kindRaw && !kind) errors.push(`kindUnknown:${kindRaw}`);
+  const shareRaw = String(b.wascalShareEUR ?? '').replace(/[\s,€]/g, '');
+  const share = shareRaw === '' ? 0 : Number(shareRaw);
+  if (!Number.isFinite(share) || share < 0) errors.push('shareInvalid');
+  else if (budget > 0 && share > budget) errors.push('shareOverBudget');
+
   const conf = b.confidential;
   const confidential = conf === true || /^(yes|oui|true|1)$/i.test(String(conf ?? ''));
 
@@ -143,6 +173,10 @@ async function check(
       results: str(b.results, 4000),
       links,
       confidential,
+      role,
+      wascalShareEUR: Math.round(share || 0),
+      grantNumber: str(b.grantNumber, 120),
+      kind,
     },
   };
 }
@@ -168,11 +202,13 @@ async function save(v: Viewer, c: Clean, id?: string) {
   const cols = [
     c.code, c.title, c.summary, c.programmeId, JSON.stringify(fids), c.start, c.end, c.budgetEUR, JSON.stringify(c.countries),
     JSON.stringify(c.partners), c.leadName, c.results, JSON.stringify(c.links), c.confidential ? 1 : 0,
+    c.role, c.wascalShareEUR, c.grantNumber, c.kind,
   ];
   if (id) {
     await run(
       `UPDATE past_projects SET code = ?, title = ?, summary = ?, programmeId = ?, funderIds = ?, startDate = ?, endDate = ?, budgetEUR = ?,
-         countries = ?, partners = ?, leadName = ?, results = ?, links = ?, confidential = ? WHERE id = ?`,
+         countries = ?, partners = ?, leadName = ?, results = ?, links = ?, confidential = ?, role = ?, wascalShareEUR = ?,
+         grantNumber = ?, kind = ? WHERE id = ?`,
       ...cols, id,
     );
     return id;
@@ -180,7 +216,8 @@ async function save(v: Viewer, c: Clean, id?: string) {
   const nid = newId('pp');
   await run(
     `INSERT INTO past_projects (code, title, summary, programmeId, funderIds, startDate, endDate, budgetEUR, countries, partners, leadName,
-       results, links, confidential, id, addedBy, addedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       results, links, confidential, role, wascalShareEUR, grantNumber, kind, id, addedBy, addedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ...cols, nid, v.id, new Date().toISOString(),
   );
   return nid;

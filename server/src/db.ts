@@ -129,10 +129,29 @@ async function cloudDriver(url: string): Promise<Driver> {
   };
 }
 
+/**
+ * COLUMNS ADDED AFTER A TABLE ALREADY EXISTED. schema.sql only creates
+ * missing tables, so a column added later to an existing table is added here
+ * (on every start; skipped when it is already there). Keep schema.sql in step.
+ */
+const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
+  ['past_projects', 'role', "TEXT NOT NULL DEFAULT ''"],
+  ['past_projects', 'wascalShareEUR', 'INTEGER NOT NULL DEFAULT 0'],
+  ['past_projects', 'grantNumber', "TEXT NOT NULL DEFAULT ''"],
+  ['past_projects', 'kind', "TEXT NOT NULL DEFAULT ''"],
+];
+async function upgrade(d: Driver): Promise<Driver> {
+  for (const [table, column, definition] of ADDED_COLUMNS) {
+    const cols = await d.query(`PRAGMA table_info(${table})`, []);
+    if (!cols.some((c) => c.name === column)) await d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`, []);
+  }
+  return d;
+}
+
 let driver: Promise<Driver> | undefined;
 /** Opens the database the first time it's needed. */
 function ready(): Promise<Driver> {
-  driver ??= (process.env.TURSO_DATABASE_URL ? cloudDriver(process.env.TURSO_DATABASE_URL) : localDriver()).catch((e) => {
+  driver ??= (process.env.TURSO_DATABASE_URL ? cloudDriver(process.env.TURSO_DATABASE_URL) : localDriver()).then(upgrade).catch((e) => {
     driver = undefined; // try again on the next request
     throw e;
   });
