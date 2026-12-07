@@ -25,6 +25,7 @@ import { useComposer } from '@/layout/Composer';
 import { NotePencil } from '@phosphor-icons/react';
 import { Avatar, AvatarStack, Card } from '@/ui';
 import { WorkList } from '@/features/shared/WorkList';
+import { DecisionList } from '@/features/shared/DecisionList';
 import { SpendingSheet } from '../sheets/SpendingSheet';
 import l from '@/features/shared/layout.module.css';
 import s from './SummaryTab.module.css';
@@ -69,6 +70,9 @@ export function SummaryTab({ project: p }: { project: Project }) {
   return (
     <div className={l.split}>
       <div className={l.stack}>
+        {/* Due-date requests waiting for the lead/deputy (or leadership) */}
+        {p.can.manage && <DecisionList items={items.filter((i) => i.asked && isItemOpen(i.status))} title={t('dueRequest.waitingTitle')} />}
+
         {/* Where it stands */}
         <section className={s.panel}>
           <div className={s.stand}>

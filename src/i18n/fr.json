@@ -11,7 +11,8 @@
     "settings": "Paramètres",
     "admin": "Admin",
     "more": "Plus",
-    "lateCount": "{{count}} en retard"
+    "lateCount": "{{count}} en retard",
+    "past": "Projets passés"
   },
   "roles": {
     "admin": "Administrateur",
@@ -322,7 +323,8 @@
       "assigned": "Assigné à vous",
       "due_changed": "Échéance modifiée",
       "due_request": "Demande d'échéance",
-      "due_declined": "Demande refusée"
+      "due_declined": "Demande refusée",
+      "reopened": "Élément rouvert"
     },
     "detail": {
       "escalation": "{{detail}} de retard : escaladé vers vous",
@@ -334,7 +336,8 @@
       "assigned": "{{detail}}",
       "due_changed": "{{detail}}",
       "due_request": "{{code}} · demande de passer du {{from}} au {{to}}",
-      "due_declined": "{{detail}}"
+      "due_declined": "{{detail}}",
+      "reopened": "{{detail}}"
     },
     "rules": "Règles : rappels à 30/14/7/1 jours · les éléments en retard notifient le responsable chaque jour · après 3 jours le chef de programme est alerté, après 7 jours la direction · les projets sans mise à jour depuis 30 jours sont signalés."
   },
@@ -481,7 +484,15 @@
     "requestPending": "Une demande est déjà en attente pour cet élément.",
     "requestNotFound": "Cette demande n'existe plus.",
     "requestAnswered": "Cette demande a déjà reçu une réponse.",
-    "itemNotOpen": "Cet élément est terminé ou annulé."
+    "itemNotOpen": "Cet élément est terminé ou annulé.",
+    "datesInvalid": "Début ou fin manquant ou pas une année/date",
+    "programmeUnknown": "Programme non reconnu",
+    "countryUnknown": "Code pays inconnu ",
+    "budgetInvalid": "Le budget n'est pas un nombre",
+    "linkInvalid": "Le lien doit commencer par https://",
+    "codeTwice": "Ce code apparaît deux fois dans le fichier",
+    "noRows": "Le fichier n'a aucune ligne.",
+    "notFound": "Introuvable."
   },
   "newProject": {
     "title": "Nouveau projet",
@@ -712,7 +723,8 @@
     "progress_changed": "a changé l’avancement",
     "spending_updated": "a mis à jour les dépenses",
     "due_requested": "a demandé à déplacer une échéance",
-    "due_request_declined": "a refusé une demande de nouvelle échéance"
+    "due_request_declined": "a refusé une demande de nouvelle échéance",
+    "item_reopened": "a rouvert un élément terminé"
   },
   "projectRole": {
     "lead": "Responsable",
@@ -775,7 +787,8 @@
       "milestone": "Jalon",
       "report": "Rapport bailleur",
       "blocked": "Bloquée",
-      "cancelled": "Annulée"
+      "cancelled": "Annulée",
+      "dateAsked": "Nouvelle date demandée"
     },
     "col": {
       "task": "Nom de la tâche",
@@ -1095,6 +1108,100 @@
     "decline": "Refuser",
     "declineWhy": "Pourquoi ? (facultatif)",
     "declineHint": "Envoyé à la personne qui a demandé.",
-    "reasonPh": "ex. Le fournisseur a repoussé la livraison à début janvier"
+    "reasonPh": "ex. Le fournisseur a repoussé la livraison à début janvier",
+    "tag": "Nouvelle date demandée → {{date}}",
+    "tagHint": "Le responsable de l'élément a demandé à déplacer l'échéance. Le responsable du projet accepte ou refuse.",
+    "byLine": "{{name}} : « {{reason}} »",
+    "approveShort": "Accepter",
+    "open": "Ouvrir",
+    "waitingTitle": "En attente de votre décision",
+    "myWorkTitle": "Attend votre décision"
+  },
+  "reopen": {
+    "button": "Rouvrir",
+    "undoSubmitted": "Annuler « soumis »",
+    "explain": "Remet cet élément en cours, par exemple s'il a été marqué terminé par erreur. C'est enregistré dans l'Historique et les Mises à jour du projet.",
+    "why": "Pourquoi ? (facultatif)",
+    "whyPh": "ex. Marqué terminé par erreur",
+    "confirmButton": "Rouvrir",
+    "confirm": "Rouvrir « {{title}} » ? Il repasse en cours."
+  },
+  "past": {
+    "title": "Projets passés",
+    "lede_one": "{{count}} projet, {{from}}–{{to}}.",
+    "lede_other": "{{count}} projets, {{from}}–{{to}}.",
+    "ledeWorth": "{{total}} au total.",
+    "ledeEmpty": "L'historique des projets du WASCAL : projets antérieurs au suivi et projets clôturés dans l'outil.",
+    "export": "Exporter les références",
+    "import": "Importer",
+    "add": "Ajouter un projet passé",
+    "search": "Chercher titre, code, responsable ou résultats",
+    "allFunders": "Tous les bailleurs",
+    "allCountries": "Tous les pays",
+    "from": "De",
+    "to": "À",
+    "anyYear": "Toute année",
+    "fromYear": "Depuis {{year}}",
+    "toYear": "Jusqu'à {{year}}",
+    "none": "Aucun projet passé pour le moment",
+    "noneHint": "La finance ou la direction les ajoutent.",
+    "noneHintManage": "Ajoutez-en un, ou importez votre liste depuis un tableur.",
+    "inTracker": "Clôturé dans l'outil",
+    "years": "Années",
+    "partners": "Partenaires",
+    "results": "Principaux résultats",
+    "links": "Rapports et liens",
+    "noLinks": "Aucun lien.",
+    "addedBy": "Ajouté aux archives par {{name}} le {{date}}.",
+    "note": "Les projets passés sont un historique : pas de tâches, échéances ni alertes. Les budgets sont visibles par la direction et la finance.",
+    "edit": "Modifier",
+    "editTitle": "Modifier le projet passé",
+    "addTitle": "Ajouter un projet passé",
+    "deleteConfirm": "Supprimer cette fiche ?",
+    "confidentialNote": "Confidentiel : seules la direction et la finance voient cette fiche.",
+    "formIntro": "Seulement ce qu'on recherche plus tard. Pas de tâches ni d'échéances : c'est une fiche d'historique.",
+    "code": "Code",
+    "codeHint": "Nom court, ex. WRAP-GSP1 (facultatif)",
+    "titleField": "Titre",
+    "summary": "De quoi il s’agissait",
+    "budget": "Budget total (€)",
+    "leadHint": "Tapez le nom : la personne a peut-être quitté le WASCAL",
+    "partnersPh": "Tapez un partenaire, puis Entrée",
+    "resultsPh": "ex. 172 diplômés ; atlas publié",
+    "linksHint": "Rapport final, produits. Les fichiers restent sur SharePoint ; collez le lien.",
+    "linkLabel": "ex. Rapport final",
+    "addLink": "Ajouter un lien",
+    "confidential": "Confidentiel (seules la direction et la finance le voient)",
+    "importTitle": "Importer des projets passés",
+    "step1": "Téléchargez le modèle :",
+    "template": "Modèle (CSV)",
+    "step2": "Remplissez une ligne par projet dans Excel, puis « Enregistrer sous → CSV UTF-8 ».",
+    "step3": "Choisissez le fichier. Rien n'est enregistré avant d'appuyer sur Importer.",
+    "columnsHelp": "Que mettre dans chaque colonne ?",
+    "columnsText": "code (facultatif) · title · summary · programme (ex. « Land Use ») · funders (séparés par ;) · start et end (une année comme 2015, ou une date comme 2015-06-30) · budgetEUR (nombre) · countries (codes comme BF; GH) · partners (séparés par ;) · leadName · results · finalReportUrl (https://…) · confidential (yes/no).",
+    "emptyFile": "Aucune ligne trouvée. Est-ce bien le modèle enregistré en CSV ?",
+    "hasErrors_one": "{{count}} ligne a un problème. Corrigez-la dans le tableur et choisissez à nouveau le fichier.",
+    "hasErrors_other": "{{count}} lignes ont des problèmes. Corrigez-les dans le tableur et choisissez à nouveau le fichier.",
+    "allGood_one": "{{count}} ligne est correcte.",
+    "allGood_other": "Les {{count}} lignes sont correctes.",
+    "importN_one": "Importer {{count}} projet",
+    "importN_other": "Importer {{count}} projets",
+    "importedTitle_one": "{{count}} projet ajouté",
+    "importedTitle_other": "{{count}} projets ajoutés",
+    "importedBody": "Ils sont maintenant sur la page Projets passés.",
+    "noTitle": "(sans titre)",
+    "checking": "Vérification…",
+    "problem": {
+      "titleRequired": "Titre manquant",
+      "codeTaken": "Ce code est déjà utilisé",
+      "codeTwice": "Ce code apparaît deux fois dans le fichier",
+      "datesInvalid": "Début ou fin manquant ou pas une année/date",
+      "endBeforeStart": "La fin est avant le début",
+      "programmeUnknown": "Programme non reconnu",
+      "countryUnknown": "Code pays inconnu : {{detail}}",
+      "budgetInvalid": "Le budget n'est pas un nombre",
+      "linkInvalid": "Le lien doit commencer par https://",
+      "newFunder": "Nouveau bailleur ajouté : {{detail}}"
+    }
   }
 }

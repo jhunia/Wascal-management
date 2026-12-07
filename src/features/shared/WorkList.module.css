@@ -169,3 +169,9 @@
     display: none;
   }
 }
+
+/* "Date change asked" tag: its own line, visible on phones too */
+.asked {
+  display: flex;
+  margin-top: 2px;
+}

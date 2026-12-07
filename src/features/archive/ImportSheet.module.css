@@ -1,0 +1,63 @@
+/* Import past projects */
+.steps {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+  padding-left: 1.3em;
+}
+.file {
+  display: block;
+  margin-top: var(--s-2);
+}
+.help {
+  margin-bottom: var(--s-4);
+  font-size: var(--t-sm);
+  color: var(--c-ink-2);
+}
+.help summary {
+  cursor: pointer;
+  color: var(--c-brand);
+  font-weight: 500;
+}
+.preview {
+  display: grid;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+.preview li {
+  display: grid;
+  grid-template-columns: 28px 20px 1fr;
+  align-items: start;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--t-sm);
+}
+.preview li + li {
+  border-top: 1px solid var(--c-line-2);
+}
+.preview li[data-bad] {
+  background: var(--c-risk-soft);
+}
+.preview span {
+  display: grid;
+  gap: 2px;
+}
+.n {
+  color: var(--c-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.ok {
+  color: var(--c-ok);
+}
+.bad {
+  color: var(--c-risk);
+}
+.err {
+  color: var(--c-risk);
+}
+.warn {
+  color: var(--c-warn);
+}

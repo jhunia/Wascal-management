@@ -14,6 +14,7 @@ import { useLookup } from '@/api/hooks';
 import { useComposer } from '@/layout/Composer';
 import { useItemPanel } from '@/layout/ItemPanel';
 import { Avatar, DueChip, StatusPill, Tag } from '@/ui';
+import { AskedTag } from './AskedTag';
 import s from './DeadlineLedger.module.css';
 
 export type Bucket = 'overdue' | 'week' | 'month' | 'later' | 'done' | 'cancelled';
@@ -73,6 +74,7 @@ export function DeadlineRow({ item, showProject = true }: { item: DeadlineItem; 
             {t(`kind.${item.kind}`)}
           </span>
           <span>· {formatShort(item.due)}</span>
+          <AskedTag to={item.asked?.to} />
         </div>
       </div>
       <StatusPill status={item.status} />

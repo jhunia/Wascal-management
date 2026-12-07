@@ -201,3 +201,26 @@ CREATE INDEX IF NOT EXISTS idx_items_project ON items(projectId);
 CREATE INDEX IF NOT EXISTS idx_members_user ON memberships(userId);
 CREATE INDEX IF NOT EXISTS idx_activity_project ON activity(projectId);
 CREATE INDEX IF NOT EXISTS idx_updates_project ON updates(projectId);
+
+-- PAST PROJECTS (archive): WASCAL projects from before the tracker, kept as a
+-- record (no tasks, deadlines, health or alerts). Lists are JSON arrays.
+-- leadName is free text because many leads have left WASCAL.
+CREATE TABLE IF NOT EXISTS past_projects (
+  id           TEXT PRIMARY KEY,
+  code         TEXT NOT NULL DEFAULT '',
+  title        TEXT NOT NULL,
+  summary      TEXT NOT NULL DEFAULT '',
+  programmeId  TEXT REFERENCES programmes(id),
+  funderIds    TEXT NOT NULL DEFAULT '[]',
+  startDate    TEXT NOT NULL,
+  endDate      TEXT NOT NULL,
+  budgetEUR    INTEGER NOT NULL DEFAULT 0,
+  countries    TEXT NOT NULL DEFAULT '[]',
+  partners     TEXT NOT NULL DEFAULT '[]',
+  leadName     TEXT NOT NULL DEFAULT '',
+  results      TEXT NOT NULL DEFAULT '',
+  links        TEXT NOT NULL DEFAULT '[]',
+  confidential INTEGER NOT NULL DEFAULT 0,
+  addedBy      TEXT NOT NULL,
+  addedAt      TEXT NOT NULL
+);

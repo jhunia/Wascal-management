@@ -19,7 +19,7 @@ import { useItemPanel } from '@/layout/ItemPanel';
 import { canWorkOnItem } from '@/lib/permissions';
 import { Notice } from '@/ui';
 import { cx } from '@/lib/cx';
-import { REPORTS_BUCKET, bucketsOf, completeAction, dueGroup, type DueGroup, type ProgressGroup, type Task } from './planModel';
+import { REPORTS_BUCKET, bucketsOf, canReopen, completeAction, dueGroup, type DueGroup, type ProgressGroup, type Task } from './planModel';
 import { TaskCard } from './TaskCard';
 import s from './planner.module.css';
 
@@ -161,7 +161,13 @@ export function PlanBoard({ project: p, tasks, groupBy }: { project: Project; ta
                   owner={person(x.ownerId)}
                   draggable={canDrag(x)}
                   onOpen={() => openItem({ projectId: p.id, itemId: x.id })}
-                  onComplete={next ? () => go(() => life.setItemStatus(p.id, x.id, next)) : undefined}
+                  onComplete={
+                    next
+                      ? () => go(() => life.setItemStatus(p.id, x.id, next))
+                      : canReopen(x, user!, p)
+                        ? () => window.confirm(t('reopen.confirm', { title: x.title })) && go(() => life.setItemStatus(p.id, x.id, 'in_progress'))
+                        : undefined
+                  }
                 />
               );
             }}

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Icon } from '@phosphor-icons/react';
-import { ArrowFatLinesUp, BellSimpleSlash, CalendarPlus, CalendarX, Checks, Clock, FileText, Heartbeat, Hourglass, UserPlus, WarningOctagon } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowFatLinesUp, BellSimpleSlash, CalendarPlus, CalendarX, Checks, Clock, FileText, Heartbeat, Hourglass, UserPlus, WarningOctagon } from '@phosphor-icons/react';
 import type { Alert } from '@/types/domain';
 import { useAlerts, useMarkAlertsRead } from '@/api/hooks';
 import { useItemPanel } from '@/layout/ItemPanel';
@@ -26,6 +26,7 @@ const ICON: Record<Alert['kind'], Icon> = {
   due_changed: CalendarX,
   due_request: CalendarPlus,
   due_declined: CalendarX,
+  reopened: ArrowCounterClockwise,
 };
 
 /** The line under an alert. Due-date requests arrive as "PV2H|from|to". */

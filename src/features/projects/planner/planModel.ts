@@ -13,7 +13,7 @@ import { canWorkOnItem } from '@/lib/permissions';
 export const REPORTS_BUCKET = '__reports';
 
 export type ProgressGroup = 'not_started' | 'in_progress' | 'completed';
-export type Label = 'milestone' | 'report' | 'blocked' | 'cancelled';
+export type Label = 'milestone' | 'report' | 'blocked' | 'cancelled' | 'dateAsked';
 
 export interface Task {
   id: string;
@@ -58,6 +58,7 @@ export function tasksOf(p: Project, includeCancelled = false): Task[] {
         ...(d.isMilestone ? (['milestone'] as const) : []),
         ...(d.status === 'blocked' ? (['blocked'] as const) : []),
         ...(d.status === 'cancelled' ? (['cancelled'] as const) : []),
+        ...(d.dueRequest && group !== 'completed' ? (['dateAsked'] as const) : []),
       ],
       evidenceCount: d.evidence?.length ?? 0,
     });
@@ -77,7 +78,7 @@ export function tasksOf(p: Project, includeCancelled = false): Task[] {
       progress: group === 'completed' ? 100 : 0,
       group,
       late: group !== 'completed' && daysUntil(r.due) < 0,
-      labels: ['report', ...(r.status === 'blocked' ? (['blocked'] as const) : [])],
+      labels: ['report', ...(r.status === 'blocked' ? (['blocked'] as const) : []), ...(r.dueRequest && group !== 'completed' ? (['dateAsked'] as const) : [])],
       evidenceCount: r.evidence?.length ?? 0,
     });
   }
@@ -107,6 +108,14 @@ export function bucketsOf(p: Project): Bucket[] {
 export function completeAction(t: Task, me: Person, p: Project): ItemStatus | null {
   if (t.group === 'completed' || !canWorkOnItem(me, p, t.ownerId)) return null;
   return t.kind === 'report' ? 'submitted' : 'done';
+}
+
+/** May this person reopen a finished item (marked done by mistake)? Same rule as the server:
+ *  deliverables and submitted reports: owner or manager; reports the funder accepted: manager only. */
+export function canReopen(t: Task, me: Person, p: Project): boolean {
+  if (t.status !== 'done' && t.status !== 'submitted') return false;
+  if (t.kind === 'report' && t.status === 'done') return p.can.manage;
+  return canWorkOnItem(me, p, t.ownerId);
 }
 
 /** Planner's "Due date" grouping. */

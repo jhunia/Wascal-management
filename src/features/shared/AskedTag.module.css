@@ -1,0 +1,13 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}

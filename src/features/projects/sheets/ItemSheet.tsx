@@ -49,7 +49,7 @@ import s from './sheets.module.css';
 const TYPES: DeliverableType[] = ['report', 'dataset', 'model', 'policy_brief', 'publication', 'workshop', 'training', 'software', 'other'];
 const REPORT_KINDS: ReportObligation['kind'][] = ['technical', 'financial', 'final'];
 
-type Mode = 'view' | 'edit' | 'extend' | 'ask' | 'decline' | 'delete';
+type Mode = 'view' | 'edit' | 'extend' | 'ask' | 'decline' | 'reopen' | 'delete';
 
 export function ItemSheet({ target, onClose }: { target: ItemTarget; onClose: () => void }) {
   const { t } = useTranslation();
@@ -108,6 +108,10 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const [declineNote, setDeclineNote] = useState('');
   const ask = item.dueRequest; // open request to move the due date, if any
   const canAsk = open && work && !manage && item.ownerId === user!.id && !ask;
+  // Reopen (marked done by mistake): deliverables / submitted reports → owner or manager;
+  // reports the funder accepted → manager only. Same rule as the server.
+  const canReopen = (item.status === 'done' || item.status === 'submitted') && (isReport && item.status === 'done' ? manage : work);
+  const [reopenWhy, setReopenWhy] = useState('');
 
   const status = (st: ItemStatus, n?: string) => go(() => life.setItemStatus(p.id, item.id, st, n));
 
@@ -291,6 +295,29 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
             <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
             <Button variant="primary" disabled={busy || newDue === item.due || reason.trim().length < 3} onClick={() => go(() => life.extendDeadline(p.id, item.id, newDue, reason, funderRef), () => setMode('view'))}>
               {t('item.saveDue')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* ---- reopen a finished item ---- */}
+      {mode === 'view' && canReopen && (
+        <div className={s.actions}>
+          <Button variant="ghost" icon={<ArrowCounterClockwise size={16} />} onClick={() => setMode('reopen')}>
+            {isReport && item.status === 'submitted' ? t('reopen.undoSubmitted') : t('reopen.button')}
+          </Button>
+        </div>
+      )}
+      {mode === 'reopen' && (
+        <div className={s.inline}>
+          <p className={s.note}>{t('reopen.explain')}</p>
+          <Field label={t('reopen.why')}>
+            <TextInput value={reopenWhy} maxLength={300} onChange={(e) => setReopenWhy(e.target.value)} placeholder={t('reopen.whyPh')} />
+          </Field>
+          <div className={s.row}>
+            <Button variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button>
+            <Button variant="primary" disabled={busy} onClick={() => go(() => life.setItemStatus(p.id, item.id, 'in_progress', reopenWhy.trim()), () => setMode('view'))}>
+              {t('reopen.confirmButton')}
             </Button>
           </div>
         </div>

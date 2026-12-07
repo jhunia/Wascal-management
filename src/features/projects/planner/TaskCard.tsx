@@ -67,8 +67,8 @@ export function TaskCard({
       <div className={s.cardTitleRow}>
         <button
           className={cx(s.check, done && s.checkDone, !onComplete && s.checkOff)}
-          aria-label={done ? t('plan.completed') : t('plan.markComplete')}
-          title={onComplete ? t('plan.markComplete') : undefined}
+          aria-label={done ? (onComplete ? t('reopen.button') : t('plan.completed')) : t('plan.markComplete')}
+          title={onComplete ? (done ? t('reopen.button') : t('plan.markComplete')) : undefined}
           disabled={!onComplete}
           onClick={(e) => {
             e.stopPropagation();

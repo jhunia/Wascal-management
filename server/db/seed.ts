@@ -11,6 +11,7 @@ import { people } from './seed/people';
 import { funders, programmes } from './seed/reference';
 import { buildProjects } from './seed/projects';
 import { seedUpdates } from './seed/updates';
+import { pastProjects } from './seed/past';
 
 export async function seed(): Promise<void> {
   const writes: [string, ...unknown[]][] = [];
@@ -18,7 +19,7 @@ export async function seed(): Promise<void> {
   {
     // Order matters: children before parents.
     for (const table of [
-      'alert_reads', 'due_requests', 'spending_updates', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
+      'past_projects', 'alert_reads', 'due_requests', 'spending_updates', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
       'project_funders', 'projects', 'programme_heads', 'programmes', 'funders', 'users',
     ]) {
       run(`DELETE FROM ${table}`);
@@ -65,6 +66,16 @@ export async function seed(): Promise<void> {
       run(
         'INSERT INTO updates (id, projectId, authorId, date, summary, blockers, nextSteps, deliverableId, newProgress) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         u.id, u.projectId, u.authorId, u.date, u.summary, u.blockers, u.nextSteps, u.deliverableId, u.newProgress,
+      );
+    }
+
+    for (const pp of pastProjects) {
+      run(
+        `INSERT INTO past_projects (id, code, title, summary, programmeId, funderIds, startDate, endDate, budgetEUR, countries, partners, leadName,
+           results, links, confidential, addedBy, addedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        pp.id, pp.code, pp.title, pp.summary, pp.programmeId, JSON.stringify(pp.funderIds), pp.start, pp.end, pp.budgetEUR,
+        JSON.stringify(pp.countries), JSON.stringify(pp.partners), pp.leadName, pp.results, JSON.stringify(pp.links), pp.confidential ? 1 : 0,
+        'u-kwame', '2026-12-01T09:00:00',
       );
     }
   }

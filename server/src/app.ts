@@ -10,6 +10,7 @@ import { HttpError } from './auth';
 import { readRoutes } from './routes/read';
 import { writeRoutes } from './routes/write';
 import { adminRoutes } from './routes/admin';
+import { archiveRoutes } from './routes/archive';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -51,6 +52,7 @@ export async function buildApp(opts: { staticDir?: string; onRequest?: () => voi
   await app.register(readRoutes);
   await app.register(writeRoutes);
   await app.register(adminRoutes);
+  await app.register(archiveRoutes);
 
   if (opts.staticDir) {
     const root = resolve(opts.staticDir);

@@ -28,7 +28,7 @@ const NEXT: Record<string, string[]> = {
 const userExists = async (id: string) => !!await one('SELECT id FROM users WHERE id = ?', id);
 
 /** Funder names typed by people → funder ids (new names create a funder). */
-async function funderIds(names: unknown): Promise<string[]> {
+export async function funderIds(names: unknown): Promise<string[]> {
   const ids: string[] = [];
   const existing = await all<{ id: string; name: string; short: string }>('SELECT * FROM funders');
   for (const raw of Array.isArray(names) ? names : []) {
@@ -364,6 +364,10 @@ export async function writeRoutes(app: FastifyInstance) {
    * Status of an item. No sign-off step: whoever is responsible closes it.
    *  owner or manager : start, block, unblock, mark done, report submitted
    *  manager          : funder accepted a report (done), cancel / restore
+   *  REOPEN (done/submitted → in progress, e.g. marked done by mistake):
+   *    deliverables and submitted reports: owner or manager
+   *    reports the funder accepted (done): manager only
+   *    logged as 'item_reopened'; the owner is told if someone else did it
    */
   app.post<{ Params: { id: string; itemId: string }; Body: { status: string; note?: string } }>('/api/projects/:id/items/:itemId/status', async (req) => {
     const v = await identify(req);
@@ -379,7 +383,14 @@ export async function writeRoutes(app: FastifyInstance) {
     let extra = '';
     const vals: unknown[] = [];
 
-    if (to === 'in_progress' || to === 'blocked') {
+    const reopen = to === 'in_progress' && (it!.status === 'done' || it!.status === 'submitted');
+    if (reopen) {
+      if (!work) throw new HttpError(403, 'forbidden');
+      if (it!.itemType === 'report' && it!.status === 'done' && !can.manage) throw new HttpError(403, 'forbidden');
+      action = 'item_reopened';
+      extra = it!.itemType === 'report' ? ', submittedOn = NULL' : ', completedOn = NULL';
+      if (!owner) target = it!.ownerId;
+    } else if (to === 'in_progress' || to === 'blocked') {
       if (!work) throw new HttpError(403, 'forbidden');
     } else if (to === 'submitted') {
       need(it!.itemType === 'report', 'invalidTransition');
@@ -401,7 +412,8 @@ export async function writeRoutes(app: FastifyInstance) {
       throw new HttpError(400, 'invalidTransition');
     }
     await run(`UPDATE items SET status = ?${extra} WHERE id = ?`, to, ...vals, it!.id);
-    await log(db.id, v.id, action, `${label(it!)} → ${to}${note ? `: ${note}` : ''}`, it!.id, target);
+    const detail = action === 'item_reopened' ? `${label(it!)}${note ? `: ${note}` : ''}` : `${label(it!)} → ${to}${note ? `: ${note}` : ''}`;
+    await log(db.id, v.id, action, detail, it!.id, target);
     return { ok: true };
   });
 

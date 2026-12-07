@@ -5,7 +5,7 @@
    Changing functions (create project, status, team, items…) are in
    ./lifecycle.ts and re-exported here.
    ========================================================================== */
-import type { Alert, DeadlineItem, Funder, Me, Person, Programme, ProgressUpdate, Project } from '@/types/domain';
+import type { Alert, DeadlineItem, Funder, Me, PastProject, Person, Programme, ProgressUpdate, Project } from '@/types/domain';
 import { http } from './client';
 
 export * from './lifecycle';
@@ -25,6 +25,24 @@ export const getProgrammes = () => http<Programme[]>('/programmes');
 // ---- projects -----------------------------------------------------------
 export const getProjects = () => http<Project[]>('/projects');
 export const getProject = (id: string) => http<Project>(`/projects/${id}`);
+// ---- past projects (archive) -----------------------------------------------
+export const getPastProjects = () => http<PastProject[]>('/past-projects');
+/** Form / spreadsheet values. funders = names (new names create a funder), dates YYYY or YYYY-MM-DD. */
+export type PastInput = {
+  id?: string; code: string; title: string; summary: string; programme: string; funders: string[]; start: string; end: string;
+  budgetEUR: number | string; countries: string[]; partners: string[]; leadName: string; results: string;
+  links: { label: string; url: string }[]; confidential: boolean;
+};
+export const savePastProject = (input: PastInput) => http<{ id: string }>('/past-projects', { method: 'POST', body: input });
+export const deletePastProject = (id: string) => http<void>(`/past-projects/${id}`, { method: 'DELETE' });
+export interface ImportResult {
+  rows: { n: number; title: string; errors: string[]; warnings: string[] }[];
+  errors: number;
+  imported: number;
+}
+export const importPastProjects = (rows: Record<string, string>[], commit: boolean) =>
+  http<ImportResult>('/past-projects/import', { method: 'POST', body: { rows, commit } });
+
 /** Every dated item: full detail from my projects, date + title from others (limited). */
 export const getDeadlines = () => http<DeadlineItem[]>('/deadlines');
 

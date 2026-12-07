@@ -21,6 +21,7 @@ import { isItemOpen, overdueCount, projectHealth, projectProgress } from '@/lib/
 import { Avatar, Card, EmptyState, HealthBadge, PageHeader, Segmented, SkeletonRows } from '@/ui';
 import { bucketOf } from '@/features/shared/DeadlineLedger';
 import { WorkList } from '@/features/shared/WorkList';
+import { DecisionList } from '@/features/shared/DecisionList';
 import l from '@/features/shared/layout.module.css';
 import s from './MyWorkPage.module.css';
 
@@ -51,6 +52,12 @@ export function MyWorkPage() {
     const ids = new Set(myProjects.map((p) => p.id));
     return scope === 'mine' ? all.filter((i) => i.ownerId === user!.id) : all.filter((i) => ids.has(i.projectId));
   }, [deadlines, scope, user, myProjects]);
+
+  // due-date requests on projects I lead or deputise: always shown, whatever the toggle
+  const decisions = useMemo(() => {
+    const mine = new Set(myProjects.filter((p) => p.myRole === 'lead' || p.myRole === 'deputy').map((p) => p.id));
+    return (deadlines ?? []).filter((i) => i.asked && mine.has(i.projectId) && isItemOpen(i.status));
+  }, [deadlines, myProjects]);
 
   const late = open.filter((i) => bucketOf(i) === 'overdue').length;
   const week = open.filter((i) => bucketOf(i) === 'week').length;
@@ -101,6 +108,7 @@ export function MyWorkPage() {
 
       <div className={l.split}>
         <div className={l.stack}>
+          <DecisionList items={decisions} title={t('dueRequest.myWorkTitle')} showProject />
           {isLoading ? (
             <Card flush>
               <SkeletonRows rows={5} />

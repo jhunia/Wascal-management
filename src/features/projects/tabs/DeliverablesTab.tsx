@@ -15,6 +15,8 @@ import { canManageProject } from '@/lib/permissions';
 import { useItemPanel } from '@/layout/ItemPanel';
 import { Avatar, Button, Card, FilterSelect } from '@/ui';
 import { DeadlineLedger } from '@/features/shared/DeadlineLedger';
+import { useMine } from '../planner/useMine';
+import pl from '../planner/planner.module.css';
 import { WorkPackageSheet } from '../sheets/WorkPackageSheet';
 import s from './tabs.module.css';
 
@@ -25,9 +27,11 @@ export function DeliverablesTab({ project: p }: { project: Project }) {
   const { newItem } = useItemPanel();
   const manage = canManageProject(user!, p);
   const [wp, setWp] = useState('all');
+  const [mine, setMine] = useMine(p); // "Assigned to me": on by default if you own work here
   const [wpSheet, setWpSheet] = useState<null | { wp?: WorkPackage }>(null);
 
   const items = deadlinesOf(p, true).filter((i) => {
+    if (mine && i.ownerId !== user!.id) return false;
     if (wp === 'all') return true;
     if (wp === 'reports') return i.kind === 'report';
     return p.deliverables.find((d) => d.id === i.id)?.workPackageId === wp;
@@ -77,6 +81,9 @@ export function DeliverablesTab({ project: p }: { project: Project }) {
         meta={String(items.length)}
         actions={
           <div className={s.headActions}>
+            <label className={pl.toolCheck}>
+              <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t('plan.onlyMine')}
+            </label>
             <FilterSelect label={t('project.workPackages')} value={wp} onChange={setWp}>
               <option value="all">{t('project.allWps')}</option>
               {p.workPackages.map((w) => (

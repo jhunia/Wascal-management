@@ -1,0 +1,34 @@
+/* Past project sheet: links list and the add/edit form bits */
+.links {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.stack {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.stack > div {
+  width: 100%;
+}
+.linkRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: var(--s-3) 0;
+  font-size: var(--t-sm);
+}

@@ -100,6 +100,7 @@ export function deadlinesOf(p: Project, includeCancelled = false): DeadlineItem[
     ownerId: d.ownerId,
     projectId: p.id,
     projectCode: p.code,
+    asked: d.dueRequest,
   }));
   const fromReports: DeadlineItem[] = p.reports.filter((r) => keep(r.status)).map((r) => ({
     id: r.id,
@@ -111,6 +112,7 @@ export function deadlinesOf(p: Project, includeCancelled = false): DeadlineItem[
     ownerId: r.ownerId,
     projectId: p.id,
     projectCode: p.code,
+    asked: r.dueRequest,
   }));
   return [...fromDeliverables, ...fromReports];
 }

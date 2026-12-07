@@ -11,7 +11,8 @@
     "settings": "Settings",
     "admin": "Admin",
     "more": "More",
-    "lateCount": "{{count}} late"
+    "lateCount": "{{count}} late",
+    "past": "Past projects"
   },
   "roles": {
     "admin": "Administrator",
@@ -322,7 +323,8 @@
       "assigned": "Assigned to you",
       "due_changed": "Due date changed",
       "due_request": "Due date request",
-      "due_declined": "Request declined"
+      "due_declined": "Request declined",
+      "reopened": "Item reopened"
     },
     "detail": {
       "escalation": "{{detail}} overdue: escalated to you",
@@ -334,7 +336,8 @@
       "assigned": "{{detail}}",
       "due_changed": "{{detail}}",
       "due_request": "{{code}} · asks to move {{from}} → {{to}}",
-      "due_declined": "{{detail}}"
+      "due_declined": "{{detail}}",
+      "reopened": "{{detail}}"
     },
     "rules": "Rules: reminders at 30/14/7/1 days · overdue items notify the owner daily · after 3 days the programme head is alerted, after 7 days management · projects with no update for 30 days are flagged."
   },
@@ -481,7 +484,15 @@
     "requestPending": "There is already a request waiting for this item.",
     "requestNotFound": "That request no longer exists.",
     "requestAnswered": "That request has already been answered.",
-    "itemNotOpen": "This item is finished or cancelled."
+    "itemNotOpen": "This item is finished or cancelled.",
+    "datesInvalid": "Start or end is missing or not a year/date",
+    "programmeUnknown": "Programme not recognised",
+    "countryUnknown": "Unknown country code",
+    "budgetInvalid": "Budget is not a number",
+    "linkInvalid": "Link must start with https://",
+    "codeTwice": "This code is in the file twice",
+    "noRows": "The file has no rows.",
+    "notFound": "Not found."
   },
   "newProject": {
     "title": "New project",
@@ -712,7 +723,8 @@
     "progress_changed": "changed progress",
     "spending_updated": "updated the spending",
     "due_requested": "asked to move a due date",
-    "due_request_declined": "declined a due-date request"
+    "due_request_declined": "declined a due-date request",
+    "item_reopened": "reopened a finished item"
   },
   "projectRole": {
     "lead": "Lead",
@@ -775,7 +787,8 @@
       "milestone": "Milestone",
       "report": "Funder report",
       "blocked": "Blocked",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "dateAsked": "Date change asked"
     },
     "col": {
       "task": "Task name",
@@ -1095,6 +1108,100 @@
     "decline": "Decline",
     "declineWhy": "Why not? (optional)",
     "declineHint": "Sent to the person who asked.",
-    "reasonPh": "e.g. The supplier moved delivery to early January"
+    "reasonPh": "e.g. The supplier moved delivery to early January",
+    "tag": "Date change asked → {{date}}",
+    "tagHint": "The owner asked to move the due date. The project lead approves or declines.",
+    "byLine": "{{name}}: \"{{reason}}\"",
+    "approveShort": "Approve",
+    "open": "Open",
+    "waitingTitle": "Waiting for your decision",
+    "myWorkTitle": "Needs your decision"
+  },
+  "reopen": {
+    "button": "Reopen",
+    "undoSubmitted": "Undo \"submitted\"",
+    "explain": "Puts this item back to In progress, for example if it was marked done by mistake. It is recorded in History and the project Updates.",
+    "why": "Why? (optional)",
+    "whyPh": "e.g. Marked done by mistake",
+    "confirmButton": "Reopen",
+    "confirm": "Reopen \"{{title}}\"? It goes back to In progress."
+  },
+  "past": {
+    "title": "Past projects",
+    "lede_one": "{{count}} project, {{from}}–{{to}}.",
+    "lede_other": "{{count}} projects, {{from}}–{{to}}.",
+    "ledeWorth": "Worth {{total}} in total.",
+    "ledeEmpty": "WASCAL's project record: projects from before the tracker and projects closed in it.",
+    "export": "Export track record",
+    "import": "Import",
+    "add": "Add a past project",
+    "search": "Search title, code, lead or results",
+    "allFunders": "All funders",
+    "allCountries": "All countries",
+    "from": "From",
+    "to": "To",
+    "anyYear": "Any year",
+    "fromYear": "From {{year}}",
+    "toYear": "To {{year}}",
+    "none": "No past projects here yet",
+    "noneHint": "Finance or leadership add them.",
+    "noneHintManage": "Add one, or import your list from a spreadsheet.",
+    "inTracker": "Closed in the tracker",
+    "years": "Years",
+    "partners": "Partners",
+    "results": "Key results",
+    "links": "Reports and links",
+    "noLinks": "No links yet.",
+    "addedBy": "Added to the archive by {{name}} on {{date}}.",
+    "note": "Past projects are a record only: no tasks, deadlines or alerts. Budgets are shown to leadership and finance.",
+    "edit": "Edit",
+    "editTitle": "Edit past project",
+    "addTitle": "Add a past project",
+    "deleteConfirm": "Delete this record?",
+    "confidentialNote": "Confidential: only leadership and finance see this record.",
+    "formIntro": "Only what people look up later. No tasks or deadlines: this is a record.",
+    "code": "Code",
+    "codeHint": "Short name, e.g. WRAP-GSP1 (optional)",
+    "titleField": "Title",
+    "summary": "What it was about",
+    "budget": "Total budget (€)",
+    "leadHint": "Type the name: they may have left WASCAL",
+    "partnersPh": "Type a partner, press Enter",
+    "resultsPh": "e.g. 172 graduates; atlas published",
+    "linksHint": "Final report, outputs. Files stay in SharePoint; paste the link.",
+    "linkLabel": "e.g. Final report",
+    "addLink": "Add another link",
+    "confidential": "Confidential (only leadership and finance see it)",
+    "importTitle": "Import past projects",
+    "step1": "Download the template:",
+    "template": "Template (CSV)",
+    "step2": "Fill one row per project in Excel, then \"Save as → CSV UTF-8\".",
+    "step3": "Choose the file. Nothing is saved until you press Import.",
+    "columnsHelp": "What goes in each column?",
+    "columnsText": "code (optional) · title · summary · programme (e.g. \"Land Use\") · funders (separate with ;) · start and end (a year like 2015, or a date like 2015-06-30) · budgetEUR (number) · countries (codes like BF; GH) · partners (separate with ;) · leadName · results · finalReportUrl (https://…) · confidential (yes/no).",
+    "emptyFile": "No rows found in this file. Is it the template saved as CSV?",
+    "hasErrors_one": "{{count}} row has a problem. Fix it in the spreadsheet and choose the file again.",
+    "hasErrors_other": "{{count}} rows have problems. Fix them in the spreadsheet and choose the file again.",
+    "allGood_one": "{{count}} row looks good.",
+    "allGood_other": "All {{count}} rows look good.",
+    "importN_one": "Import {{count}} project",
+    "importN_other": "Import {{count}} projects",
+    "importedTitle_one": "{{count}} project added",
+    "importedTitle_other": "{{count}} projects added",
+    "importedBody": "They are now on the Past projects page.",
+    "noTitle": "(no title)",
+    "checking": "Checking…",
+    "problem": {
+      "titleRequired": "Title is missing",
+      "codeTaken": "This code is already used",
+      "codeTwice": "This code is in the file twice",
+      "datesInvalid": "Start or end is missing or not a year/date",
+      "endBeforeStart": "End is before start",
+      "programmeUnknown": "Programme not recognised",
+      "countryUnknown": "Unknown country code: {{detail}}",
+      "budgetInvalid": "Budget is not a number",
+      "linkInvalid": "Link must start with https://",
+      "newFunder": "New funder will be added: {{detail}}"
+    }
   }
 }

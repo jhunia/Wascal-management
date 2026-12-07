@@ -43,6 +43,12 @@
      manageUsers     admins (admins don't get project access by role)
      seePortfolio    leadership only (the Overview dashboard). Admins (ICT)
                      get no project content, so no Overview either
+     manageArchive   leadership + finance: add / edit / import PAST projects
+
+   PAST PROJECTS (archive, routes/archive.ts)
+     everyone signed in sees them (title, funders, years, lead, results…)
+     budgets: leadership + finance only
+     confidential ones: leadership + finance only
    ========================================================================== */
 import type { Access, ProjectPermissions, ProjectRole, Role, UserPermissions } from '../../src/types/domain';
 
@@ -107,6 +113,7 @@ export function userPermissions(v: Viewer): UserPermissions {
     createProject: leader,
     manageUsers: v.role === 'admin',
     seePortfolio: leader,
+    manageArchive: leader || v.role === 'finance',
   };
 }
 

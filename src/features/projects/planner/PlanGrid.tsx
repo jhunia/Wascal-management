@@ -13,7 +13,7 @@ import { useItemPanel } from '@/layout/ItemPanel';
 import { formatDate } from '@/lib/dates';
 import { Avatar, Notice } from '@/ui';
 import { cx } from '@/lib/cx';
-import { REPORTS_BUCKET, completeAction, type Task } from './planModel';
+import { REPORTS_BUCKET, canReopen, completeAction, type Task } from './planModel';
 import { LabelChips, ProgressIcon } from './TaskCard';
 import s from './planner.module.css';
 
@@ -75,17 +75,20 @@ export function PlanGrid({ project: p, tasks }: { project: Project; tasks: Task[
           <tbody>
             {rows.map((x) => {
               const next = completeAction(x, user!, p);
+              const reopen = !next && canReopen(x, user!, p);
               const done = x.group === 'completed';
               return (
                 <tr key={x.id} onClick={() => openItem({ projectId: p.id, itemId: x.id })} className={done ? s.rowDone : undefined}>
                   <td className={s.gCheck}>
                     <button
-                      className={cx(s.check, done && s.checkDone, !next && s.checkOff)}
-                      disabled={!next}
-                      aria-label={t('plan.markComplete')}
+                      className={cx(s.check, done && s.checkDone, !next && !reopen && s.checkOff)}
+                      disabled={!next && !reopen}
+                      aria-label={reopen ? t('reopen.button') : t('plan.markComplete')}
+                      title={reopen ? t('reopen.button') : undefined}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (next) go(() => life.setItemStatus(p.id, x.id, next));
+                        else if (reopen && window.confirm(t('reopen.confirm', { title: x.title }))) go(() => life.setItemStatus(p.id, x.id, 'in_progress'));
                       }}
                     >
                       <Check size={11} weight="bold" />

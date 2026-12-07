@@ -8,6 +8,7 @@
      escalation   overdue > 3 days                          → overseers (exec / programme head)
      assigned     you were given an item                    → new owner  (last 14 days)
      due_changed  the due date of your item moved           → owner      (last 14 days)
+     reopened     someone else reopened your finished item  → owner      (last 14 days)
      due_request  an owner asked to move a due date         → lead + deputies (until answered)
      due_declined your request to move a date was declined  → the person who asked (last 14 days)
      stale        no update for 30 days                     → team + overseers
@@ -74,19 +75,20 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
   const visible = new Map(projects.map((p) => [p.id, p]));
   const events = await all<{ id: string; projectId: string; itemId: string | null; at: string; action: string; detail: string | null }>(
     `SELECT * FROM activity WHERE targetId = ? AND at >= ? AND actorId <> ?
-       AND action IN ('item_reassigned', 'item_extended', 'member_removed', 'due_request_declined')
+       AND action IN ('item_reassigned', 'item_extended', 'member_removed', 'due_request_declined', 'item_reopened')
      ORDER BY at DESC`,
     me.id, since, me.id,
   );
   for (const e of events) {
     const p = visible.get(e.projectId);
     if (!p) continue;
-    const kind = e.action === 'item_extended' ? 'due_changed' : e.action === 'due_request_declined' ? 'due_declined' : 'assigned';
+    const kind =
+      e.action === 'item_extended' ? 'due_changed' : e.action === 'due_request_declined' ? 'due_declined' : e.action === 'item_reopened' ? 'reopened' : 'assigned';
     push({ id: `ev-${e.id}`, kind, projectId: p.id, itemId: e.itemId ?? undefined, title: p.code, detail: e.detail ?? '', createdAt: e.at.slice(0, 10) });
   }
 
   const order: Record<Alert['kind'], number> = {
-    escalation: 0, due_request: 1, overdue: 2, health_changed: 3, report_due: 4, due_soon: 5, assigned: 6, due_changed: 7, due_declined: 8, stale: 9,
+    escalation: 0, due_request: 1, overdue: 2, health_changed: 3, report_due: 4, due_soon: 5, assigned: 6, due_changed: 7, due_declined: 8, reopened: 9, stale: 10,
   };
   return alerts.sort((a, b) => order[a.kind] - order[b.kind]);
 }

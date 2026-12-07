@@ -520,3 +520,5 @@
   color: var(--c-ink);
   font: inherit;
 }
+
+.l_dateAsked { background: var(--c-warn-soft); color: var(--c-warn); }

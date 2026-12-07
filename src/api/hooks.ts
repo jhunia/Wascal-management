@@ -23,6 +23,7 @@ export const keys = {
   deadlines: ['deadlines'] as const,
   updates: (projectId?: string) => ['updates', projectId ?? 'all'] as const,
   alerts: ['alerts'] as const,
+  past: ['past-projects'] as const,
 };
 
 export const usePeople = () => useQuery({ queryKey: keys.people, queryFn: api.getPeople, staleTime: 60_000 });
@@ -31,6 +32,7 @@ export const useProgrammes = () => useQuery({ queryKey: keys.programmes, queryFn
 export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: api.getProjects });
 export const useProject = (id: string) => useQuery({ queryKey: keys.project(id), queryFn: () => api.getProject(id), retry: false });
 export const useDeadlines = () => useQuery({ queryKey: keys.deadlines, queryFn: api.getDeadlines });
+export const usePastProjects = () => useQuery({ queryKey: keys.past, queryFn: api.getPastProjects });
 export const useUpdates = (projectId?: string) => useQuery({ queryKey: keys.updates(projectId), queryFn: () => api.getUpdates(projectId) });
 
 export function useAlerts() {
@@ -81,6 +83,9 @@ export function useLifecycle() {
     createProject: (input: api.NewProjectInput) => run(api.createProject(input)),
     updateProject: (id: string, patch: Partial<api.ProjectDetails>) => run(api.updateProject(id, patch)),
     updateSpending: (id: string, s: { amountEUR: number; asOf: string; note?: string }) => run(api.updateSpending(id, s)),
+    savePastProject: (input: api.PastInput) => run(api.savePastProject(input)),
+    deletePastProject: (id: string) => run(api.deletePastProject(id)),
+    importPastProjects: (rows: Record<string, string>[], commit: boolean) => (commit ? run(api.importPastProjects(rows, true)) : api.importPastProjects(rows, false)),
     setConfidential: (id: string, on: boolean) => run(api.setConfidential(id, on)),
     setProjectStatus: (id: string, status: ProjectStatus, reason: string) => run(api.setProjectStatus(id, status, reason)),
     addMember: (projectId: string, personId: string, role?: 'member' | 'deputy') => run(api.addMember(projectId, personId, role)),

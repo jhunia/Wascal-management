@@ -8,6 +8,7 @@
    ========================================================================== */
 import type { Icon } from '@phosphor-icons/react';
 import {
+  Archive,
   CalendarDots,
   ChartPieSlice,
   ClipboardText,
@@ -32,6 +33,7 @@ export const NAV: NavItem[] = [
   { to: '/my-work', label: 'nav.myWork', icon: ListChecks, mobile: true, section: 'main' },
   { to: '/portfolio', label: 'nav.portfolio', icon: ChartPieSlice, mobile: true, section: 'main', show: (me) => me.can.seePortfolio },
   { to: '/projects', label: 'nav.projects', icon: FolderSimple, mobile: true, section: 'main' },
+  { to: '/past-projects', label: 'nav.past', icon: Archive, section: 'main' },
   { to: '/calendar', label: 'nav.calendar', icon: CalendarDots, section: 'main' },
   { to: '/alerts', label: 'nav.alerts', icon: Bell, section: 'main' },
   { to: '/reports', label: 'nav.reports', icon: ClipboardText, section: 'main' },

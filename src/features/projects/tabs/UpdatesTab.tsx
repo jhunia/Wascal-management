@@ -24,6 +24,7 @@ import s from './tabs.module.css';
 /** Changes worth telling everyone about (the rest stay in History only). */
 const CHANGE_ACTIONS = new Set<ActivityEntry['action']>([
   'spending_updated',
+  'item_reopened',
   'status_changed',
   'lead_changed',
   'member_added',

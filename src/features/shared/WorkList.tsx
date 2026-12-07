@@ -17,6 +17,7 @@ import { useItemPanel } from '@/layout/ItemPanel';
 import { Avatar } from '@/ui';
 import { cx } from '@/lib/cx';
 import { bucketOf, type Bucket } from './DeadlineLedger';
+import { AskedTag } from './AskedTag';
 import s from './WorkList.module.css';
 
 /** "3 days late" / "Today" / "Tomorrow" / "Wed 9 Dec", plus its colour. */
@@ -52,6 +53,11 @@ export function WorkRow({ item, showProject = true, showOwner = false, sub }: { 
             {item.kind === 'report' && <em className={s.rep}>{t('kind.report')}</em>}
             {sub ?? (showProject ? `${item.projectCode}${project ? ` · ${project.title}` : ''}` : t(`kind.${item.kind}`))}
           </small>
+          {item.asked && (
+            <span className={s.asked}>
+              <AskedTag to={item.asked.to} />
+            </span>
+          )}
         </span>
         {owner && <Avatar person={owner} size={28} />}
         <CaretRight size={16} className={s.chev} aria-hidden />

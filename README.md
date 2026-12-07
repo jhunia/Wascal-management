@@ -135,6 +135,7 @@ WASCAL-tracker/
     │   │                          planner/ (Board, Grid, Schedule, Charts: the Planner-style views),
     │   │                          sheets/ (item, status, edit, team, work package, history),
     │   │                          LimitedProjectView.tsx (what non-members see)
+    │   ├── archive/             Past projects: page, record sheet, spreadsheet import (csv.ts)
     │   ├── calendar/, alerts/, reports/, updates/, settings/ (Settings + Admin)
     │   └── shared/              Deadline list, deadline radar, project card, layout grids
     ├── api/
@@ -203,6 +204,7 @@ WASCAL-tracker/
 | ↳ **Team & reports** | `…/team` (or `…/reports`) | `tabs/TeamTab.tsx` + `tabs/ReportsTab.tsx` | Staff (add, remove with reassignment, make lead), partners, countries; then the funder reports (technical/financial/final), add reports |
 | Item panel | (sheet, any page) | `features/projects/sheets/ItemSheet.tsx` | Opens when you click any deliverable/report row |
 | Project (not on team) | `/projects/:id` | `features/projects/LimitedProjectView.tsx` | General information + key dates only |
+| Past projects | `/past-projects` | `features/archive/PastProjectsPage.tsx` | WASCAL's project record: projects from before the tracker (the archive) plus projects closed in it. Search and filters (funder, programme, country, years), **Export track record** (CSV for proposals), **Import** and **Add** for leadership + finance. See *Past projects (archive)* below |
 | Calendar | `/calendar` | `features/calendar/CalendarPage.tsx` | Month grid (laptop) / agenda list (phone) |
 | Alerts | `/alerts` | `features/alerts/AlertsPage.tsx` | Escalations, overdue, reports due, due soon, stale projects |
 | Reports | `/reports?kind=…&project=…` | `features/reports/ReportsPage.tsx` | Printable status report or portfolio summary; Print/PDF; CSV |
@@ -228,7 +230,7 @@ The **frame** around all screens (sidebar, top bar, phone tab bar) is `layout/Ap
 - **People first:** "Good morning, Ibrahim", one plain sentence under each title ("1 thing needs you this week"), initials next to every task.
 
 **The frame** (`src/layout/AppShell.tsx`):
-- **Sidebar** (left, laptop): WASCAL logo, the menu (My work, Overview, Projects, Calendar, What's new, Reports), Settings / Admin, and **you** at the bottom (name, role; click for Settings or Sign out).
+- **Sidebar** (left, laptop): WASCAL logo, the menu (My work, Overview, Projects, Past projects, Calendar, What's new, Reports), Settings / Admin, and **you** at the bottom (name, role; click for Settings or Sign out).
 - **Top bar** (above every page): search, the **(?)** help button ("How this page works" for the page you are on, plus *Take the tour*; a blue dot shows until you have opened it once on that page), the notifications bell with its count, and **Post update**.
 - **Phone** (≤ 960px): the sidebar hides; a slim top bar and a bottom tab bar (My work · Overview for leadership · Projects · More) appear. **Post update** shrinks to a blue pencil button in the top bar, next to the bell (no floating button, so nothing covers the page). On a project's Summary there is also a *Post update* link next to *Latest update*. On narrow phones (≤ 600px) the top bar keeps only the logo, (?), the bell, the pencil and you: search lives on the Projects page.
 - **Phone sizes:** list rows use 16px text and titles about 24px, the same as a phone's own settings screens. (The phone in `docs/tracker-redesign-mockups.html` looks big only because it is drawn at real size next to a shrunken laptop.)
@@ -242,10 +244,10 @@ Opening a project shows its **Summary** first; the **Work** tab then opens on th
 | Bucket | A work package (plus a **Funder reports** bucket) | `planModel.ts → bucketsOf()` |
 | Task | A deliverable, milestone or funder report | `planModel.ts → tasksOf()` |
 | Progress: Not started / In progress / Completed | Same three. *Blocked* shows as a coloured label on the card | `planModel.ts → progressGroup()` |
-| Round tick to complete | Same as Planner: the task's owner or a manager ticks it and it is *Completed* (no sign-off step); a funder report becomes *Submitted* | `planModel.ts → completeAction()` |
+| Round tick to complete | Same as Planner: the task's owner or a manager ticks it and it is *Completed* (no sign-off step); a funder report becomes *Submitted*. Clicking a filled tick asks "Reopen?" (see *Reopen* below) | `planModel.ts → completeAction()`, `canReopen()` |
 | Board / Grid / Schedule / Charts views | Same four views, in the Work tab | `PlanBoard.tsx`, `PlanGrid.tsx`, `PlanSchedule.tsx`, `PlanCharts.tsx` |
 | Group by Bucket / Progress / Assigned to / Due date | Same, top-right of the Board | `PlanTab.tsx` |
-| Filter | *Assigned to me*, *Show cancelled* | `PlanTab.tsx` |
+| Filter | *Assigned to me* (**on by default** if you own work in the project, so you land on your own items; off if you own nothing there; your choice is kept while you move between the project's tabs), *Show cancelled* | `PlanTab.tsx`, `planner/useMine.ts` |
 | Drag a card to another column | Bucket → moves work package (managers); Progress → changes status (owner or manager); Assigned to → reassigns (managers). Due date is **not** draggable: date changes need a reason, so open the task | `PlanBoard.tsx → drop()` |
 | "+ Add task" in a bucket | Same (managers): creates a deliverable owned by you, due at the work package's end | `PlanBoard.tsx → addTask()` |
 | Task details pane | Click any card/row: the item panel opens on the right | `layout/ItemPanel.tsx` |
@@ -451,6 +453,11 @@ any → cancelled (kept for the record, never "late")
 - Ticking the round check (Board/Grid), pressing **Mark done** in the item panel, or posting an update at 100% all make the item **done**. No sign-off step.
 - If someone else closes your item, it shows in your History.
 
+**Reopen (marked done by mistake):** *Reopen* in the item panel (or click the filled tick on the Board/Grid) puts the item back to *In progress*, with an optional reason.
+- Deliverables/tasks and *submitted* funder reports (*Undo "submitted"*): the owner or a manager.
+- Funder reports the funder **accepted** (done): managers only.
+- Logged as "reopened a finished item" in History and the project's **Updates**; if someone else reopens your item you get an *Item reopened* alert. Server rule: `routes/write.ts` → status route.
+
 ### Due-date changes (extensions)
 "Change due date" in the item panel keeps the **original date**, the **reason** and **who approved it**. The item then shows "Originally due … · moved 1×". Editing an item never changes its date silently. Only managers (lead/deputy, leadership) see it.
 
@@ -459,7 +466,16 @@ any → cancelled (kept for the record, never "late")
 2. The lead and deputies get a **Due date request** alert (click it to open the item). The item panel shows the request to everyone on the team.
 3. The lead/deputy presses **Approve new date** (the date changes and is recorded like any other change, with them as approver) or **Decline** (optional note). A decline sends the owner a *Request declined* alert.
 - One open request per item. If a manager changes the date themselves, the open request is closed.
+- So nobody misses one, an open request also shows: as a **Waiting for your decision** box at the top of the project's Summary (managers, with *Approve*), as **Needs your decision** at the top of My work (leads/deputies, all their projects), and as a *Date change asked → 15 Jan* tag on the item wherever it is listed (Summary, Deliverables, Board/Grid label), for the whole team. Code: `shared/DecisionList.tsx`, `shared/AskedTag.tsx`.
 - Kept in the `due_requests` table; routes `POST /api/projects/:id/items/:itemId/due-request` and `POST /api/projects/:id/due-requests/:reqId`. Screen: `sheets/ItemSheet.tsx`. Alert rules: `server/src/alerts.ts`.
+
+### Past projects (archive): `features/archive/`, `server/src/routes/archive.ts`
+WASCAL's older projects, from before the tracker, kept as a **record** for funder track-record tables, leadership numbers and memory. They live in their own table (`past_projects`), so they can never show up in health, alerts, the Overview or My work. Projects **closed inside the tracker** are listed on the same page automatically (tagged *Closed in the tracker*).
+- **What is kept:** code, title, summary, programme, funders, start/end, total budget, countries, partners, lead (typed as a name: many have left), key results, links (final report etc.; files stay in SharePoint), confidential yes/no, who added it.
+- **Who sees what:** everyone signed in sees the records; **budgets** and **confidential** records only leadership + finance.
+- **Who adds:** leadership + finance (`manageArchive` in `server/src/access.ts`). Suggested owner of the one-time import: the grants / projects office, with finance checking the budget column and each programme head checking their own list.
+- **Import from a spreadsheet:** *Import* → download the template (CSV) → one row per project in Excel → *Save as → CSV UTF-8* → choose the file. The server checks every row first and shows problems per row (missing title, bad dates, unknown programme or country code, code already used, link not starting with https://); nothing is saved until every row is fine. Unknown funders are added as new funders (shown as a warning). Years alone are fine (`2015` → 1 Jan / 31 Dec). Columns: `src/features/archive/csv.ts → TEMPLATE_COLUMNS`.
+- **Export track record:** a CSV of what is on screen (filters applied): project, code, funders, years, programme, countries, lead, budget (if you may see it), results.
 
 ### Team changes
 Removing someone lists everything they own (items and work packages they lead) and hands it to a person you choose, so nothing is left without an owner. Their past updates stay under their name. The lead can't be removed; change the lead first.
@@ -490,6 +506,7 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 - Deadlines are written relative to the day you reset (`D(-10)` = 10 days ago), so the demo always has overdue and upcoming items.
 - **H2-SAHEL is confidential** (team: Dr. Ama Owusu, Dr. Chinedu Okafor). **DAS-CLIM** has a deputy (Moussa Diallo).
 - Good people to try: **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Prof. Ibrahim Sawadogo** (Executive), **Dr. Fatou Ndiaye** (staff, leads DAS-CLIM), **Esi Boateng** (staff, team member), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin).
+- 6 invented **past projects** (2012–2023, one confidential) in `server/db/seed/past.ts`.
 - Unknown @wascal.org addresses get a new, empty Staff account (they see only limited information until someone adds them to a project).
 
 ---

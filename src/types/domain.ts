@@ -47,6 +47,7 @@ export interface UserPermissions {
   createProject: boolean; // executives + programme heads
   manageUsers: boolean; // change roles: admins
   seePortfolio: boolean; // executives and programme heads
+  manageArchive: boolean; // add / edit / import past projects: leadership + finance
 }
 
 export type CountryCode =
@@ -227,10 +228,35 @@ export interface Project {
   can: ProjectPermissions;
 }
 
+/**
+ * A project from before the tracker, kept as a record (Past projects page).
+ * No tasks, deadlines, health or alerts. budgetEUR is 0 for people who may not
+ * see budgets (leadership + finance may).
+ */
+export interface PastProject {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  programmeId?: string;
+  funderIds: string[];
+  start: ISODate;
+  end: ISODate;
+  budgetEUR: number;
+  countries: CountryCode[];
+  partners: string[];
+  leadName: string;
+  results: string;
+  links: { label: string; url: string }[];
+  confidential: boolean;
+  addedBy: string;
+  addedAt: string;
+}
+
 /** One item in the alerts centre. */
 export interface Alert {
   id: string;
-  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'due_changed' | 'due_request' | 'due_declined';
+  kind: 'due_soon' | 'overdue' | 'escalation' | 'stale' | 'assigned' | 'health_changed' | 'report_due' | 'due_changed' | 'due_request' | 'due_declined' | 'reopened';
   projectId: string;
   itemId?: string;
   title: string;
@@ -252,6 +278,8 @@ export interface DeadlineItem {
   projectCode: string;
   /** true = from a project the viewer is not on: show date + title only */
   limited?: boolean;
+  /** open request from the owner to move the due date (waiting for the lead) */
+  asked?: DueRequest;
 }
 
 /** One line in a project's History tab: who changed what, and when. */
@@ -269,7 +297,7 @@ export interface ActivityEntry {
     | 'item_added' | 'item_edited' | 'item_removed' | 'item_status' | 'item_extended' | 'item_reassigned'
     | 'evidence_added' | 'evidence_removed'
     | 'confidential_changed' | 'progress_changed' | 'spending_updated'
-    | 'due_requested' | 'due_request_declined';
+    | 'due_requested' | 'due_request_declined' | 'item_reopened';
   /** short free text shown after the action, e.g. "D2.1 → 21 Dec (funder approved)" */
   detail?: string;
 }
