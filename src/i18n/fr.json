@@ -71,7 +71,9 @@
     },
     "code": "Code d'accès",
     "codeHint": "Cette version de test est privée. Demandez le code à la personne qui vous a envoyé le lien.",
-    "projectLead": "Chef de projet"
+    "projectLead": "Chef de projet",
+    "showCode": "Afficher le code",
+    "hideCode": "Masquer le code"
   },
   "due": {
     "today": "Échéance aujourd’hui",

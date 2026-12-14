@@ -11,7 +11,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BellRinging, DeviceMobile, LockKey, MicrosoftOutlookLogo, SealCheck } from '@phosphor-icons/react';
+import { ArrowRight, BellRinging, DeviceMobile, Eye, EyeSlash, LockKey, MicrosoftOutlookLogo, SealCheck } from '@phosphor-icons/react';
 import type { Person } from '@/types/domain';
 import { useAuth, ALLOWED_DOMAIN } from '@/auth/AuthContext';
 import { getAuthOptions, getDemoUsers } from '@/api/endpoints';
@@ -106,12 +106,10 @@ export function SignInPage() {
 
           {needsCode && (
             <Field label={t('auth.code')} hint={t('auth.codeHint')} error={codeError}>
-              <TextInput
-                type="password"
-                autoComplete="off"
+              <SecretInput
                 value={code}
-                onChange={(e) => {
-                  setCode(e.target.value);
+                onChange={(v) => {
+                  setCode(v);
                   setCodeError(null);
                 }}
               />
@@ -161,6 +159,34 @@ export function SignInPage() {
         </div>
         )}
       </section>
+    </div>
+  );
+}
+
+/** The access code box, with an eye button to show what was typed (so a typo can be spotted and fixed). */
+function SecretInput({ id, value, onChange }: { id?: string; value: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className={s.secret}>
+      <TextInput
+        id={id}
+        type={shown ? 'text' : 'password'}
+        autoComplete="off"
+        spellCheck={false}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <button
+        type="button"
+        className={s.eye}
+        onClick={() => setShown((x) => !x)}
+        aria-label={shown ? t('auth.hideCode') : t('auth.showCode')}
+        aria-pressed={shown}
+        title={shown ? t('auth.hideCode') : t('auth.showCode')}
+      >
+        {shown ? <EyeSlash size={18} /> : <Eye size={18} />}
+      </button>
     </div>
   );
 }

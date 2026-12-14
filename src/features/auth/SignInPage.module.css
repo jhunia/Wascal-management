@@ -248,3 +248,34 @@
     margin-bottom: var(--s-6);
   }
 }
+
+/* access code box with the show/hide eye inside it, on the right */
+.secret {
+  position: relative;
+}
+.secret input {
+  padding-right: 44px;
+}
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-ink-3);
+  cursor: pointer;
+}
+.eye:hover {
+  color: var(--c-ink);
+  background: var(--c-paper-2);
+}
+.eye:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 1px;
+}

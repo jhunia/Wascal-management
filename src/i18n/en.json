@@ -71,7 +71,9 @@
     },
     "code": "Access code",
     "codeHint": "This test version is private. Ask whoever sent you the link for the code.",
-    "projectLead": "Project lead"
+    "projectLead": "Project lead",
+    "showCode": "Show the code",
+    "hideCode": "Hide the code"
   },
   "due": {
     "today": "Due today",
