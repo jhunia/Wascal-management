@@ -414,7 +414,7 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 | Finance staff (not confidential) | **Everything**, so they can keep spending up to date on every grant |
 | A secretary | What their director(s) see (a confidential project only if their director is on its team) |
 | Anyone else signed in, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
-| Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) |
+| Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) | Whoever makes a project confidential joins its team automatically (as a member), so they keep seeing it and can undo it |
 
 Budgets are shown to the lead/deputy, leadership (and their secretaries) and finance staff, but **only Finance changes them**.
 

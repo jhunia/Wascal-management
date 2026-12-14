@@ -212,7 +212,12 @@ export async function writeRoutes(app: FastifyInstance) {
     const v = await identify(req);
     const { db } = await projectFor(v, req.params.id, 'setConfidential');
     const on = !!req.body?.confidential;
-    await run('UPDATE projects SET confidential = ? WHERE id = ?', on, db.id);
+    await tx(async () => {
+      await run('UPDATE projects SET confidential = ? WHERE id = ?', on, db.id);
+      // whoever hides it (an executive or the programme head) joins the team, so they
+      // keep seeing it and can undo it; someone already on the team keeps their role
+      if (on) await run('INSERT INTO memberships (projectId, userId, role) VALUES (?, ?, ?) ON CONFLICT(projectId, userId) DO NOTHING', db.id, v.id, 'member');
+    });
     await log(db.id, v.id, 'confidential_changed', on ? 'on' : 'off');
     return { ok: true };
   });

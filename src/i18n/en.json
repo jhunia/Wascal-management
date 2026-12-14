@@ -771,7 +771,7 @@
     "hint": "Only people on the team can see this project. It is hidden from everyone else, including directors.",
     "make": "Make confidential",
     "makeOpen": "Remove confidential",
-    "confirmOn": "Make this project confidential? Everyone who is not on the team will stop seeing it.",
+    "confirmOn": "Make this project confidential? Everyone who is not on the team will stop seeing it. If you're not on the team yet, you'll be added so you keep seeing it.",
     "confirmOff": "Remove confidential? Other staff will see general information and key dates again.",
     "yes": "Yes: team only",
     "no": "No"

@@ -771,7 +771,7 @@
     "hint": "Seule l’équipe peut voir ce projet. Il est masqué pour tous les autres, y compris la direction.",
     "make": "Rendre confidentiel",
     "makeOpen": "Retirer la confidentialité",
-    "confirmOn": "Rendre ce projet confidentiel ? Les personnes hors de l’équipe ne le verront plus.",
+    "confirmOn": "Rendre ce projet confidentiel ? Toutes les personnes hors de l'équipe ne le verront plus. Si vous n'êtes pas encore dans l'équipe, vous y serez ajouté pour continuer à le voir.",
     "confirmOff": "Retirer la confidentialité ? Le personnel reverra les informations générales et les dates clés.",
     "yes": "Oui : équipe uniquement",
     "no": "Non"

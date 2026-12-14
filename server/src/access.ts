@@ -54,6 +54,7 @@
      editSpent        MONEY (budget amount + spent so far): finance staff only
      seeBudget        managers, finance staff, leadership (+ their secretaries)
      setConfidential  lead + executives + head of this programme
+                      (turning it on adds them to the team if needed, so they keep seeing it)
      Secretaries never get changeLifecycle, deleteItems, editSpent, setConfidential.
 
    GENERAL  (userPermissions)
