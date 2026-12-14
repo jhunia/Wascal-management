@@ -95,6 +95,7 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const code = d ? d.code : t(`reportKind.${r!.kind}`);
   const title = item.title;
   const manage = p.can.manage;
+  const update = p.can.update; // monthly updating (managers + secretaries of the directors)
   const work = canWorkOnItem(user!, p, item.ownerId);
   const open = item.status === 'not_started' || item.status === 'in_progress' || item.status === 'blocked';
   const wp = d ? p.workPackages.find((w) => w.id === d.workPackageId) : undefined;
@@ -110,7 +111,7 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
   const canAsk = open && work && !manage && item.ownerId === user!.id && !ask;
   // Reopen (marked done by mistake): deliverables / submitted reports → owner or manager;
   // reports the funder accepted → manager only. Same rule as the server.
-  const canReopen = (item.status === 'done' || item.status === 'submitted') && (isReport && item.status === 'done' ? manage : work);
+  const canReopen = (item.status === 'done' || item.status === 'submitted') && (isReport && item.status === 'done' ? update : work);
   const [reopenWhy, setReopenWhy] = useState('');
 
   const status = (st: ItemStatus, n?: string) => go(() => life.setItemStatus(p.id, item.id, st, n));
@@ -236,7 +237,7 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
               {t('item.markSubmitted')}
             </Button>
           )}
-          {item.status === 'submitted' && manage && (
+          {item.status === 'submitted' && update && (
             <Button icon={<SealCheck size={18} />} disabled={busy} onClick={() => status('done')}>
               {t('item.acceptedByFunder')}
             </Button>
@@ -396,7 +397,7 @@ function ItemView({ project: p, deliverable: d, report: r, onClose }: { project:
                 <LinkSimple size={16} />
                 <a href={e.url} target="_blank" rel="noreferrer noopener">{e.label}</a>
                 <small className="muted">{person(e.addedBy)?.name} · {formatDate(e.date)}</small>
-                {(e.addedBy === user!.id || manage) && (
+                {(e.addedBy === user!.id || update) && (
                   <button className={s.x} aria-label={t('common.remove')} onClick={() => go(() => life.removeEvidence(p.id, item.id, e.id))}>
                     <X size={14} />
                   </button>

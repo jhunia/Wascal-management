@@ -51,7 +51,7 @@ export async function adminRoutes(app: FastifyInstance) {
   app.get('/api/auth/demo-users', async () => {
     if (!DEV) return [];
     // executive, programme head, a secretary, a project lead, finance, IT admin
-    const ids = ['u-ibrahim', 'u-ama', 'u-grace', 'u-fatou', 'u-kwame', 'u-kossi'];
+    const ids = ['u-ramde', 'u-ama', 'u-grace', 'u-fatou', 'u-kwame', 'u-kossi'];
     const users = await all<UserRow>(`SELECT * FROM users WHERE id IN (${marks(ids.length)})`, ...ids);
     return ids.map((id) => users.find((u) => u.id === id)).filter(Boolean).map((u) => ({ id: u!.id, name: u!.name, email: u!.email, title: u!.title, unit: u!.unit, role: u!.role }));
   });

@@ -34,8 +34,8 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
 
   for (const p of projects) {
     if (p.status !== 'active' && p.status !== 'closing') continue;
-    const onTeam = !!p.myRole || (assistant && p.can.manage);
-    const overseer = p.can.changeLifecycle || (assistant && p.can.manage);
+    const onTeam = !!p.myRole || (assistant && p.can.update);
+    const overseer = p.can.changeLifecycle || (assistant && p.can.update);
 
     // open "Ask to move due date" requests wait for the lead/deputy
     if (p.myRole === 'lead' || p.myRole === 'deputy') {

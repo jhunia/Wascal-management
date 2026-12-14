@@ -1,12 +1,13 @@
 /* ==========================================================================
-   UPDATE SPENDING SHEET: finance records how much a project has spent so far.
+   BUDGET & SPENDING SHEET (Finance only): records how much a project has spent
+   so far and, when the grant changes, corrects the total budget.
    The real records stay in WASCAL's accounting system; this copies ONE number
    from it (usually after the month-end close) so leadership can compare
    spending with time passed (health rules in src/lib/health.ts).
      • Spent so far (€)   the total from the books
      • As of              the date that figure is valid for (e.g. 30 Nov)
      • Where from         a short note or link (ledger report, SharePoint)
-   Who: finance staff (every project they see in full) and executives
+   Who: finance staff only, so money comes from one place
    (permissions.editSpent, decided in server/src/access.ts).
    Every update is kept (table spending_updates) and shows in History.
    ========================================================================== */
@@ -31,12 +32,16 @@ export function SpendingSheet({ project: p, onClose }: { project: Project; onClo
   const { person } = useLookup();
   const { busy, error, go } = useBusy();
   const [amount, setAmount] = useState(String(p.spentEUR || ''));
+  const [budget, setBudget] = useState(String(p.budgetEUR || ''));
+  const budgetValue = Number(budget);
   const [asOf, setAsOf] = useState(lastMonthEnd());
   const [note, setNote] = useState('');
 
   const value = Number(amount);
-  const valid = amount.trim() !== '' && Number.isFinite(value) && value >= 0 && !!asOf && asOf <= toISO(today());
-  const pct = p.budgetEUR ? Math.round((value / p.budgetEUR) * 100) : 0;
+  const valid =
+    amount.trim() !== '' && Number.isFinite(value) && value >= 0 && !!asOf && asOf <= toISO(today()) &&
+    budget.trim() !== '' && Number.isFinite(budgetValue) && budgetValue >= 0;
+  const pct = budgetValue ? Math.round((value / budgetValue) * 100) : 0;
 
   return (
     <Sheet
@@ -48,7 +53,7 @@ export function SpendingSheet({ project: p, onClose }: { project: Project; onClo
           <Button variant="ghost" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button variant="primary" disabled={busy || !valid} onClick={() => go(() => life.updateSpending(p.id, { amountEUR: value, asOf, note: note.trim() }), onClose)}>
+          <Button variant="primary" disabled={busy || !valid} onClick={() => go(() => life.updateSpending(p.id, { amountEUR: value, asOf, note: note.trim(), budgetEUR: budgetValue }), onClose)}>
             {busy ? t('common.saving') : t('spending.save')}
           </Button>
         </>
@@ -72,7 +77,10 @@ export function SpendingSheet({ project: p, onClose }: { project: Project; onClo
         </dd>
       </dl>
 
-      <Field label={t('spending.amount')} hint={valid && p.budgetEUR ? t('spending.ofBudget', { amount: money(value), pct }) : undefined}>
+      <Field label={t('spending.budgetField')} hint={budgetValue !== p.budgetEUR ? t('spending.budgetChanged', { from: money(p.budgetEUR) }) : t('spending.budgetHint')}>
+        <TextInput type="number" min={0} step={1000} inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} />
+      </Field>
+      <Field label={t('spending.amount')} hint={valid && budgetValue ? t('spending.ofBudget', { amount: money(value), pct }) : undefined}>
         <TextInput type="number" min={0} step={1000} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
       </Field>
       <Field label={t('spending.asOf')} hint={t('spending.asOfHint')}>
@@ -82,7 +90,7 @@ export function SpendingSheet({ project: p, onClose }: { project: Project; onClo
         <TextInput value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={t('spending.sourcePlaceholder')} />
       </Field>
 
-      {valid && p.budgetEUR > 0 && value > p.budgetEUR && <Notice tone="warn">{t('spending.overBudget')}</Notice>}
+      {valid && budgetValue > 0 && value > budgetValue && <Notice tone="warn">{t('spending.overBudget')}</Notice>}
       {error && <Notice tone="danger">{error}</Notice>}
     </Sheet>
   );

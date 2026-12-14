@@ -21,9 +21,9 @@ export function isOnProject(user: Person, project: Project): boolean {
   return project.leadId === user.id || project.teamIds.includes(user.id);
 }
 
-/** Work on one item (start, mark done, block, attach evidence): its owner, or a manager. */
+/** Work on one item (start, mark done, block, attach evidence): its owner, or whoever does the monthly updating. */
 export function canWorkOnItem(user: Person, project: Project, ownerId: string): boolean {
-  return project.access === 'full' && (ownerId === user.id || project.can.manage);
+  return project.access === 'full' && (ownerId === user.id || project.can.update);
 }
 
 export function canPostUpdate(_user: Person, project: Project): boolean {

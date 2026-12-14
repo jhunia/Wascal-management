@@ -4,7 +4,8 @@
    (Code, lead and team are changed elsewhere: the code stays fixed so
    reports and links keep working; lead and team live on the Team tab.)
    Funders are typed as names (new names are added automatically).
-   "Spent so far" can only be changed by Finance and Executives (can.editSpent).
+   Money (budget amount, "spent so far") is shown here but only Finance changes
+   it, with Budget & spending in the More menu (can.editSpent).
    ========================================================================== */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +32,6 @@ export function EditProjectSheet({ project: p, onClose }: { project: Project; on
   const [partners, setPartners] = useState(p.partners.join(', '));
   const [start, setStart] = useState(p.start);
   const [end, setEnd] = useState(p.end);
-  const [budget, setBudget] = useState(String(p.budgetEUR));
 
   const valid = title.trim().length > 1 && funderNames.length > 0 && end > start;
   const outside = [...p.deliverables, ...p.reports].filter((i) => i.status !== 'cancelled' && (i.due < start || i.due > end)).length;
@@ -48,7 +48,6 @@ export function EditProjectSheet({ project: p, onClose }: { project: Project; on
           partners: partners.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean),
           start,
           end,
-          ...(p.can.seeBudget ? { budgetEUR: Number(budget) || 0 } : {}),
         }),
       onClose,
     );
@@ -94,8 +93,8 @@ export function EditProjectSheet({ project: p, onClose }: { project: Project; on
       {outside > 0 && <Notice tone="warn">{t('editProject.outside', { count: outside })}</Notice>}
       {p.can.seeBudget && (
         <div className={s.grid2}>
-          <Field label={t('newProject.budget')} hint={money(Number(budget) || 0)}>
-            <TextInput type="number" min={0} step={1000} value={budget} onChange={(e) => setBudget(e.target.value)} />
+          <Field label={t('newProject.budget')} hint={t('editProject.spentFinance')}>
+            <TextInput value={money(p.budgetEUR)} disabled />
           </Field>
           <Field label={t('editProject.spent')} hint={t('editProject.spentFinance')}>
             <TextInput value={money(p.spentEUR)} disabled />

@@ -525,7 +525,8 @@
     "tooLarge": "That is too much to send at once. Try fewer rows.",
     "leaderOnly": "Only the director can change this.",
     "notAssistant": "Only secretaries work for someone. Change the role to Secretary first.",
-    "leaderInvalid": "A secretary can only work for executives, programme heads or finance."
+    "leaderInvalid": "A secretary can only work for executives, programme heads or finance.",
+    "financeOnly": "Only Finance can change the budget or spending."
   },
   "newProject": {
     "title": "New project",
@@ -608,7 +609,7 @@
     "outside_one": "{{count}} deadline falls outside the new dates. Check it on the Deliverables tab.",
     "outside_other": "{{count}} deadlines fall outside the new dates. Check them on the Deliverables tab.",
     "note": "The project code can't be changed. The lead and team are changed on the Team tab.",
-    "spentFinance": "Finance staff update this with Update spending (in the More menu)."
+    "spentFinance": "Only Finance changes money (Budget & spending, in the More menu)."
   },
   "statusSheet": {
     "sheetTitle": "Change status: {{code}}",
@@ -1100,8 +1101,8 @@
     "people_other": "{{count}} people"
   },
   "spending": {
-    "menu": "Update spending",
-    "title": "Update spending · {{code}}",
+    "menu": "Budget & spending",
+    "title": "Budget & spending · {{code}}",
     "intro": "Copy the total spent so far from the books (usually after the month-end close). The accounts themselves stay in the finance system; this keeps the project page and the Overview up to date.",
     "budget": "Total budget",
     "current": "Shown now",
@@ -1113,8 +1114,11 @@
     "source": "Where it comes from (optional)",
     "sourceHint": "A short note or a link, so others can find the figures behind it.",
     "sourcePlaceholder": "e.g. Ledger report PV2H, November close",
-    "save": "Save spending",
-    "overBudget": "This is more than the total budget. Check the figure, or ask the lead whether the budget needs revising."
+    "save": "Save",
+    "overBudget": "This is more than the total budget. Check the figure, or ask the lead whether the budget needs revising.",
+    "budgetField": "Total budget (€)",
+    "budgetHint": "From the grant agreement. Change it only when the funder changes the grant.",
+    "budgetChanged": "Was {{from}}. The change is recorded in History."
   },
   "editedField": {
     "title": "title",

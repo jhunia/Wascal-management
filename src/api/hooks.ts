@@ -82,7 +82,7 @@ export function useLifecycle() {
   return {
     createProject: (input: api.NewProjectInput) => run(api.createProject(input)),
     updateProject: (id: string, patch: Partial<api.ProjectDetails>) => run(api.updateProject(id, patch)),
-    updateSpending: (id: string, s: { amountEUR: number; asOf: string; note?: string }) => run(api.updateSpending(id, s)),
+    updateSpending: (id: string, s: { amountEUR: number; asOf: string; note?: string; budgetEUR?: number }) => run(api.updateSpending(id, s)),
     savePastProject: (input: api.PastInput) => run(api.savePastProject(input)),
     deletePastProject: (id: string) => run(api.deletePastProject(id)),
     importPastProjects: (rows: Record<string, string>[], commit: boolean) => (commit ? run(api.importPastProjects(rows, true)) : api.importPastProjects(rows, false)),

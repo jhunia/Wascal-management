@@ -381,8 +381,10 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 
 **The idea: a tool for WASCAL's top administration, kept up to date by their secretaries.**
 - **Leadership** (executives and programme heads) watch everything: every non-confidential project in full, the Overview dashboard (their home page), and the alerts.
-- **Secretaries** (role *Secretary*) keep the tracker up to date **on behalf of** the director(s) they work for. Once a month they open each project, check its deadlines and status, and post a short update. They see and update what their director can; **decisions stay with the director** (close, cancel, delete, confidential, budget amount). History records it as "Grace Addo **for** Prof. Adjoa Mensah edited…".
-- **Finance** enters budgets and "spent so far" themselves. **Project leads and deputies** may update their own projects themselves too.
+- **Secretaries** (role *Secretary*) keep the tracker up to date **on behalf of** the director(s) they work for. Once a month they open each project, check its deadlines and status, and post a short update. They do the **monthly updating** (deadline statuses, progress %, short updates) on every project their director oversees, and edit project details where their director may; **decisions stay with the director** (status, close, cancel, delete, confidential) and **money stays with Finance**. History records it as "Grace Addo **for** Prof. Adjoa Mensah edited…".
+- **Money comes from one place: only Finance** changes the budget amount and "spent so far" (*Budget & spending*, in a project's More menu). Everyone else who may see money only reads it.
+- **Executives see everything and decide** (change status, close, cancel, reinstate, delete, confidential). They don't edit project details.
+- **Project details** (title, dates, funders, countries, partners, team, plan): the **lead/deputy**, the **head of that programme**, and their **secretaries**. **Project leads and deputies** may also do their own monthly updating.
 - **Everyone else does not sign in.** Researchers and other staff appear only as names: the person responsible for a deadline. (Sign-in for them says: "This tracker is for WASCAL's top administration…")
 - **Freshness:** every project shows when it was last **updated** (any change or progress update by a person). The Overview shows an *Updated* column, and a project nobody has updated for **30 days** goes into *Needs attention* ("figures may be out of date").
 - **No approval chains.** Senior staff don't wait on each other inside the tracker: when the person responsible marks work done, it is done. Decisions happen in meetings; the tracker records them. (This matches how the same system is being set up on Microsoft 365.)
@@ -390,9 +392,9 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 ### Organisation roles (one per person, set by an admin on the Admin page)
 | Role | Who | Main powers |
 |---|---|---|
-| **Executive** | Directors (leadership) | Create projects; see and manage **all non-confidential** projects; cancel / close / reinstate |
-| **Programme Head** | Heads of programmes (leadership; linked to their programme on the Admin page) | Create projects; **see all** non-confidential projects; **manage** their own programme's projects |
-| **Finance** | Grants & finance | Sees every non-confidential project in full and keeps its "spent so far" up to date (no need to be on each team). Confidential projects: only if on the team |
+| **Executive** | The Executive Director and directors (leadership) | Create projects; **see all** non-confidential projects; **decide**: change status, cancel / close / reinstate, delete, confidential. No editing of details or money |
+| **Programme Head** | Heads of programmes (leadership; linked to their programme on the Admin page) | Create projects; **see all** non-confidential projects; **manage** (details + decisions) their own programme's projects. No money |
+| **Finance** | Grants & finance | Sees every non-confidential project in full and is the **only** role that changes money: budget amount and "spent so far". Confidential projects: only if on the team |
 | **Secretary** | Executive assistants / programme secretaries (linked on the Admin page to the people they **work for**) | Updates the tracker for their director(s): same view and updating rights, minus decisions (close, cancel, delete, confidential, budget amount). Home page: *Projects to keep up to date*, longest without an update first |
 | **Staff** | Everyone else (researchers, IT, comms…) | **Can't sign in**, unless they lead or deputise a live project (then they update it). Otherwise just a name next to the deadlines they're responsible for |
 | **Admin** | ICT | Manages users, roles and programme heads. Gets **no** access to project content by being admin (so no Overview either) |
@@ -414,11 +416,11 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 | Anyone else signed in, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
 | Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) |
 
-Budgets are shown to the lead/deputy, leadership and finance staff.
+Budgets are shown to the lead/deputy, leadership (and their secretaries) and finance staff, but **only Finance changes them**.
 
 ### Safeguards
 - **Cancel, close, reinstate** a project and **delete items permanently**: executives and the head of that project's programme only. Leads can put on hold, resume and start closing.
-- **Progress %** is moved by the lead/deputy (or leadership), never by members.
+- **Progress %** is moved by whoever does the monthly updating (lead/deputy, programme head, secretaries), never by ordinary members.
 - **Funder-report date changes** ask for the funder's approval reference.
 - **Owners are always on the team:** giving an item to someone adds them to the team.
 - Every change is written to the project's **History**.
@@ -512,10 +514,10 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 
 ## 9. Demo data (seed)
 
-- Loaded by `npm run db:reset` from `server/db/seed/`: 14 fictional staff, 7 programmes, 5 funders, 11 projects with real WASCAL project names (DAS-Clim, NIGERIA4H2, PV2H, COINS…) but **invented** dates, budgets, people and deliverables, and sample updates.
+- Loaded by `npm run db:reset` from `server/db/seed/`: 15 fictional staff (plus the real Executive Director's name, for the presentation), 7 programmes, 5 funders, 11 projects with real WASCAL project names (DAS-Clim, NIGERIA4H2, PV2H, COINS…) but **invented** dates, budgets, people and deliverables, and sample updates.
 - Deadlines are written relative to the day you reset (`D(-10)` = 10 days ago), so the demo always has overdue and upcoming items.
 - **H2-SAHEL is confidential** (team: Dr. Ama Owusu, Dr. Chinedu Okafor). **DAS-CLIM** has a deputy (Moussa Diallo).
-- Good people to try: **Prof. Ibrahim Sawadogo** (Executive: lands on the Overview), **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Grace Addo** (Secretary to Prof. Sawadogo and Prof. Mensah), **Awa Compaoré** (Secretary to Dr. Owusu and Dr. Kouassi), **Dr. Fatou Ndiaye** (staff who leads DAS-CLIM, so she can sign in), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin). **Esi Boateng** (staff, team member only) can't sign in: try her to see the message.
+- Good people to try: **Prof. Emmanuel Wendsongré Ramdé** (Executive Director: lands on the Overview, decides but doesn't edit), **Prof. Ibrahim Sawadogo** (Executive), **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Grace Addo** (Secretary to the Executive Director, Prof. Sawadogo and Prof. Mensah: does the monthly updating on every project), **Awa Compaoré** (Secretary to Dr. Owusu and Dr. Kouassi), **Dr. Fatou Ndiaye** (staff who leads DAS-CLIM, so she can sign in), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin). **Esi Boateng** (staff, team member only) can't sign in: try her to see the message.
 - 6 invented **past projects** (2012–2023, one confidential) in `server/db/seed/past.ts`.
 - Unknown @wascal.org addresses are **not** given an account: an admin adds people (and sets their role) first. Sign-in answers the same for "unknown" and "not allowed", so nobody can test which addresses exist.
 

@@ -140,12 +140,12 @@ export function ProjectDetailPage() {
               { label: t('project.statusReport'), icon: <FilePdf size={18} />, onSelect: () => navigate(`/reports?project=${p.id}`) },
               { label: t('spending.menu'), icon: <CurrencyEur size={18} />, hidden: !p.can.editSpent, onSelect: () => setSheet('spending') },
               { label: t('project.editDetails'), icon: <PencilSimple size={18} />, hidden: !manage, onSelect: () => setSheet('edit') },
-              { label: t('project.changeStatus'), icon: <Swap size={18} />, hidden: !manage, onSelect: () => setSheet('status') },
+              { label: t('project.changeStatus'), icon: <Swap size={18} />, hidden: !manage && !p.can.changeLifecycle, onSelect: () => setSheet('status') },
               { label: t('project.changeLead'), icon: <Crown size={18} />, hidden: !manage, onSelect: () => setSheet('lead') },
               {
                 label: p.confidential ? t('confidential.makeOpen') : t('confidential.make'),
                 icon: p.confidential ? <LockKeyOpen size={18} /> : <LockKey size={18} />,
-                hidden: !manage || !p.can.setConfidential,
+                hidden: !p.can.setConfidential,
                 onSelect: () => {
                   if (confirm(p.confidential ? t('confidential.confirmOff') : t('confidential.confirmOn'))) conf.go(() => life.setConfidential(p.id, !p.confidential));
                 },

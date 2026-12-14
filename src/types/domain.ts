@@ -37,12 +37,13 @@ export type Access = 'full' | 'limited';
 
 /** What the signed-in person may do on one project. Computed by the server (server/src/access.ts). */
 export interface ProjectPermissions {
-  manage: boolean; // edit details & plan, team, due dates, sign off others' work, on hold / resume
+  manage: boolean; // edit details & plan, team, due dates, on hold / resume (lead, deputy, head of the programme, their secretaries)
+  update: boolean; // monthly updating: item statuses (start, block, submit, done), progress %, evidence links
   postUpdate: boolean; // write progress updates
-  setProgress: boolean; // move deliverable % (managers only; team members just write updates)
+  setProgress: boolean; // move deliverable % (whoever does the monthly updating; team members just write updates)
   changeLifecycle: boolean; // cancel, close, reinstate (executives + programme head)
   deleteItems: boolean; // delete items permanently (executives + programme head)
-  editSpent: boolean; // edit "spent so far" (finance staff + executives)
+  editSpent: boolean; // MONEY: change the budget amount and "spent so far" (finance staff only)
   seeBudget: boolean;
   setConfidential: boolean;
 }

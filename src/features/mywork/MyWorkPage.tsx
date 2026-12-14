@@ -51,7 +51,7 @@ export function MyWorkPage() {
     () =>
       (projects ?? []).filter((p) =>
         secretary
-          ? p.can.manage && !['closed', 'cancelled'].includes(p.status) // my directors' projects
+          ? p.can.update && !['closed', 'cancelled'].includes(p.status) // my directors' projects
           : !!p.myRole, // projects I'm on (lead / deputy / member)
       ),
     [projects, secretary],

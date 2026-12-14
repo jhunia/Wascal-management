@@ -114,7 +114,7 @@ export function completeAction(t: Task, me: Person, p: Project): ItemStatus | nu
  *  deliverables and submitted reports: owner or manager; reports the funder accepted: manager only. */
 export function canReopen(t: Task, me: Person, p: Project): boolean {
   if (t.status !== 'done' && t.status !== 'submitted') return false;
-  if (t.kind === 'report' && t.status === 'done') return p.can.manage;
+  if (t.kind === 'report' && t.status === 'done') return p.can.update;
   return canWorkOnItem(me, p, t.ownerId);
 }
 

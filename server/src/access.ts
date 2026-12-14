@@ -10,10 +10,13 @@
      - SECRETARIES (role 'assistant') keep it up to date ON BEHALF of the
        director(s) they work for (table `assistants`). They see and update
        what their director can; DECISIONS stay with the director (close,
-       cancel, delete, confidential, budget). History records
+       cancel, delete, confidential). History records
        "Grace, for Prof. Sawadogo".
      - PROJECT LEADS and DEPUTIES may update their own projects themselves.
-     - FINANCE enters budgets and "spent so far" themselves.
+     - MONEY comes from one place: only FINANCE changes the budget amount
+       and "spent so far". Everyone else who may see money only reads it.
+     - EXECUTIVES see everything and take the DECISIONS (status, close,
+       cancel, delete, confidential); they don't edit project details.
      - Everyone else does NOT sign in. They appear only as names: the person
        responsible for a deadline (canSignIn below).
      - No approval chains for finishing work: when the responsible person (or
@@ -36,19 +39,22 @@
               sees one only if their director is on its team.
 
    DOING THINGS ON A PROJECT  (projectPermissions)
-     manage           lead, deputy, executives, head of THIS project's programme,
+     manage           DETAILS: lead, deputy, head of THIS project's programme,
                       and their secretaries: edit details & plan, team, due dates,
                       put on hold / resume, approve or decline due-date requests
-     changeLifecycle  executives + head of this programme: cancel, close, reinstate
+     update           MONTHLY UPDATING: managers, plus the secretaries of any
+                      director who oversees the project (an executive: all
+                      projects they see in full). Item statuses, progress %,
+                      evidence links. (Owners always work on their own items.)
+     changeLifecycle  executives + head of this programme: any status change,
+                      including cancel, close, reinstate
      deleteItems      same as changeLifecycle (leads cancel items instead)
-     setProgress      managers only. Team members write updates; they do not move %
-     postUpdate       team members + managers, while the project is live
-     editSpent        finance staff (any project they see in full), executives
-     seeBudget        managers, finance staff, leadership
+     setProgress      = update. Team members write updates; they do not move %
+     postUpdate       team members, managers, overseers and secretaries, while live
+     editSpent        MONEY (budget amount + spent so far): finance staff only
+     seeBudget        managers, finance staff, leadership (+ their secretaries)
      setConfidential  lead + executives + head of this programme
-     Secretaries: manage / postUpdate / setProgress / seeBudget as their
-     director; never changeLifecycle, deleteItems, editSpent, setConfidential,
-     and they can't change the budget amount (routes/write.ts).
+     Secretaries never get changeLifecycle, deleteItems, editSpent, setConfidential.
 
    GENERAL  (userPermissions)
      createProject   executives + programme heads (+ their secretaries)
@@ -116,14 +122,19 @@ export function accessTo(v: Viewer, p: ProjectCore): Access | 'none' {
 const LIVE = new Set(['planned', 'active', 'closing']);
 
 export function projectPermissions(v: Viewer, p: ProjectCore): ProjectPermissions {
+  const live = LIVE.has(p.status);
   if (isAssistant(v)) {
-    // what their directors may do, minus the decisions
-    const all = leadersOf(v).map((l) => projectPermissions(l, p));
+    // details: as their directors; monthly updating: on every project a director of
+    // theirs oversees or works on; never the decisions or the money
+    const leaders = leadersOf(v);
+    const all = leaders.map((l) => projectPermissions(l, p));
     const any = (k: keyof ProjectPermissions) => all.some((c) => c[k]);
+    const update = any('manage') || leaders.some((l) => accessTo(l, p) === 'full' && (oversees(l, p) || !!projectRoleOf(l, p)));
     return {
       manage: any('manage'),
-      postUpdate: any('postUpdate'),
-      setProgress: any('setProgress'),
+      update,
+      postUpdate: live && update,
+      setProgress: update,
       seeBudget: any('seeBudget'),
       changeLifecycle: false,
       deleteItems: false,
@@ -134,15 +145,16 @@ export function projectPermissions(v: Viewer, p: ProjectCore): ProjectPermission
   const access = accessTo(v, p);
   const role = projectRoleOf(v, p);
   const over = access === 'full' && oversees(v, p);
-  const manage = role === 'lead' || role === 'deputy' || over;
-  const live = LIVE.has(p.status);
+  const headHere = over && v.role === 'programme_head';
+  const manage = role === 'lead' || role === 'deputy' || headHere;
   return {
     manage,
+    update: manage,
     postUpdate: live && (!!role || over),
     setProgress: manage,
     changeLifecycle: over,
     deleteItems: over,
-    editSpent: access === 'full' && (v.role === 'finance' || v.role === 'executive'),
+    editSpent: access === 'full' && v.role === 'finance',
     seeBudget: access === 'full' && (manage || v.role === 'finance' || isLeadership(v)),
     setConfidential: over || role === 'lead',
   };

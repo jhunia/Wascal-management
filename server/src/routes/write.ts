@@ -116,11 +116,11 @@ export async function writeRoutes(app: FastifyInstance) {
     const v = await identify(req);
     const { db, can } = await projectFor(v, req.params.id, 'full');
     const b: any = req.body ?? {};
-    const touchesDetails = ['title', 'summary', 'programmeId', 'funders', 'countries', 'partners', 'start', 'end', 'budgetEUR'].some((k) => k in b);
+    const touchesDetails = ['title', 'summary', 'programmeId', 'funders', 'countries', 'partners', 'start', 'end'].some((k) => k in b);
     if (touchesDetails && !can.manage) throw new HttpError(403, 'forbidden');
-    // the budget amount is a decision: secretaries can't change it
-    if ('budgetEUR' in b && v.role === 'assistant' && Number(b.budgetEUR) !== db.budgetEUR) throw new HttpError(403, 'leaderOnly');
-    if ('spentEUR' in b && !can.editSpent) throw new HttpError(403, 'forbidden');
+    // money comes from one place: only Finance changes the budget amount or "spent so far"
+    const moneyChanges = ('budgetEUR' in b && Math.round(Number(b.budgetEUR) || 0) !== db.budgetEUR) || ('spentEUR' in b && Math.round(Number(b.spentEUR) || 0) !== db.spentEUR);
+    if (moneyChanges && !can.editSpent) throw new HttpError(403, 'financeOnly');
     const start = 'start' in b ? b.start : db.start;
     const end = 'end' in b ? b.end : db.end;
     need(isISODate(start) && isISODate(end) && end > start, 'endBeforeStart');
@@ -166,7 +166,9 @@ export async function writeRoutes(app: FastifyInstance) {
 
   app.post<{ Params: { id: string }; Body: { status: string; reason?: string } }>('/api/projects/:id/status', async (req) => {
     const v = await identify(req);
-    const { db, can } = await projectFor(v, req.params.id, 'manage');
+    const { db, can } = await projectFor(v, req.params.id, 'full');
+    // managers put on hold / resume / start closing; overseers (executives, the programme head) decide anything
+    if (!can.manage && !can.changeLifecycle) throw new HttpError(403, 'forbidden');
     const to = str(req.body?.status);
     const reason = str(req.body?.reason, 500);
     need(NEXT[db.status]?.includes(to), 'invalidTransition');
@@ -177,9 +179,9 @@ export async function writeRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
-  // Update spending: finance on the team (and executives) record "spent so far"
-  // from the books, with the date it is valid for and where it came from.
-  app.post<{ Params: { id: string }; Body: { amountEUR: number; asOf: string; note?: string } }>('/api/projects/:id/spending', async (req) => {
+  // Budget & spending: FINANCE ONLY. Records "spent so far" from the books, with the
+  // date it is valid for and where it came from, and (optionally) corrects the budget.
+  app.post<{ Params: { id: string }; Body: { amountEUR: number; asOf: string; note?: string; budgetEUR?: number } }>('/api/projects/:id/spending', async (req) => {
     const v = await identify(req);
     const { db } = await projectFor(v, req.params.id, 'editSpent');
     const amount = Math.round(Number(req.body?.amountEUR));
@@ -187,6 +189,13 @@ export async function writeRoutes(app: FastifyInstance) {
     const note = str(req.body?.note, 300);
     need(Number.isFinite(amount) && amount >= 0, 'amountInvalid');
     need(isISODate(asOf) && asOf <= todayISO(), 'asOfInvalid');
+    const budget = req.body?.budgetEUR === undefined ? db.budgetEUR : Math.round(Number(req.body.budgetEUR));
+    need(Number.isFinite(budget) && budget >= 0, 'amountInvalid');
+    if (budget !== db.budgetEUR) {
+      await run('UPDATE projects SET budgetEUR = ? WHERE id = ?', budget, db.id);
+      await log(db.id, v.id, 'project_edited', 'budgetEUR');
+    }
+    if (amount === db.spentEUR && budget !== db.budgetEUR && !note) return { ok: true }; // only the budget changed
     await tx(async () => {
       await run('UPDATE projects SET spentEUR = ? WHERE id = ?', amount, db.id);
       await run(
@@ -379,7 +388,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const to = str(req.body?.status);
     const note = str(req.body?.note, 500);
     const owner = it!.ownerId === v.id;
-    const work = owner || can.manage;
+    const work = owner || can.update; // the owner, or whoever does the monthly updating
     let action = 'item_status';
     let target: string | undefined;
     let extra = '';
@@ -388,7 +397,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const reopen = to === 'in_progress' && (it!.status === 'done' || it!.status === 'submitted');
     if (reopen) {
       if (!work) throw new HttpError(403, 'forbidden');
-      if (it!.itemType === 'report' && it!.status === 'done' && !can.manage) throw new HttpError(403, 'forbidden');
+      if (it!.itemType === 'report' && it!.status === 'done' && !can.update) throw new HttpError(403, 'forbidden');
       action = 'item_reopened';
       extra = it!.itemType === 'report' ? ', submittedOn = NULL' : ', completedOn = NULL';
       if (!owner) target = it!.ownerId;
@@ -401,7 +410,7 @@ export async function writeRoutes(app: FastifyInstance) {
       vals.push(todayISO());
     } else if (to === 'done') {
       if (it!.itemType === 'report') {
-        if (!can.manage) throw new HttpError(403, 'forbidden'); // the funder accepted it
+        if (!can.update) throw new HttpError(403, 'forbidden'); // the funder accepted it
       } else {
         if (!work) throw new HttpError(403, 'forbidden');
         extra = ', progress = 100, completedOn = ?';
@@ -499,7 +508,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const { db, can } = await projectFor(v, req.params.id, 'full');
     const it = db.items.find((i) => i.id === req.params.itemId);
     need(it, 'itemNotFound');
-    if (it!.ownerId !== v.id && !can.manage) throw new HttpError(403, 'forbidden');
+    if (it!.ownerId !== v.id && !can.update) throw new HttpError(403, 'forbidden');
     const url = str(req.body?.url, 1000);
     need(/^https?:\/\//i.test(url), 'badUrl');
     const name = str(req.body?.label, 200) || url;
@@ -516,7 +525,7 @@ export async function writeRoutes(app: FastifyInstance) {
     const ev = it!.evidence.find((e) => e.id === req.params.evId);
     need(ev, 'itemNotFound');
     // Only the person who added it, or a manager, can remove a link.
-    if (ev!.addedBy !== v.id && !can.manage) throw new HttpError(403, 'forbidden');
+    if (ev!.addedBy !== v.id && !can.update) throw new HttpError(403, 'forbidden');
     await run('DELETE FROM evidence WHERE id = ?', ev!.id);
     await log(db.id, v.id, 'evidence_removed', ev!.label, it!.id);
     return { ok: true };
