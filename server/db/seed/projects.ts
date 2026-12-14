@@ -287,7 +287,7 @@ function wise(): SeedProject {
     programmeId: 'pr-events',
     funderIds: ['f-giz'],
     leadId: 'u-ama',
-    teamIds: ['u-ama', 'u-binta', 'u-esi'],
+    teamIds: ['u-ama', 'u-binta', 'u-esi', 'u-ramde'],
     countries: ['GH', 'BF', 'SN', 'NG', 'TG'],
     partners: [],
     start: D(-40),
@@ -301,6 +301,7 @@ function wise(): SeedProject {
       dl('E2', 'Applications close', 'other', w1, 'u-binta', 1, 'done', 100, true),
       dl('E3', 'Evaluation panel scores', 'report', w1, 'u-ama', 14, 'not_started', 0),
       dl('E4', 'Pitch day in Accra', 'workshop', w1, 'u-esi', 40, 'not_started', 0, true),
+      dl('E5', 'Award ceremony: Executive Director presents the seed grants', 'workshop', w1, 'u-ramde', 42, 'not_started', 0, true),
     ],
     reports: [],
   };
@@ -316,7 +317,7 @@ function ciclesTix(): SeedProject {
     programmeId: 'pr-cicles',
     funderIds: ['f-bmftr', 'f-wb'],
     leadId: 'u-mariama',
-    teamIds: ['u-mariama', 'u-kossi', 'u-moussa'],
+    teamIds: ['u-mariama', 'u-kossi', 'u-moussa', 'u-ramde'],
     countries: ['BF', 'GH', 'ML', 'NE', 'SN'],
     partners: ['ACMAD', 'GMet', 'Météo Burkina'],
     start: D(-500),
@@ -330,7 +331,10 @@ function ciclesTix(): SeedProject {
       dl('S2', 'Heatwave alert threshold review', 'report', w1, 'u-kossi', 8, 'in_progress', 65),
       dl('S3', 'User satisfaction survey', 'report', w1, 'u-moussa', 60, 'not_started', 0),
     ],
-    reports: [rp('Service performance report', 'technical', 'u-mariama', 20, 'not_started')],
+    reports: [
+      rp('Service performance report', 'technical', 'u-mariama', 20, 'not_started'),
+      rp('Annual report to BMFTR: Executive Director sign-off', 'technical', 'u-ramde', 25, 'not_started'),
+    ],
   };
 }
 
@@ -344,7 +348,7 @@ function cop31(): SeedProject {
     programmeId: 'pr-events',
     funderIds: ['f-bmftr'],
     leadId: 'u-binta',
-    teamIds: ['u-binta', 'u-ibrahim', 'u-ama'],
+    teamIds: ['u-binta', 'u-ibrahim', 'u-ama', 'u-ramde'],
     countries: ['GH'],
     partners: [],
     start: D(-60),
@@ -357,6 +361,7 @@ function cop31(): SeedProject {
       dl('E1', 'Side event held', 'workshop', w1, 'u-binta', -8, 'done', 100, true),
       dl('E2', 'Press release & photo set', 'other', w1, 'u-binta', -5, 'done', 100),
       dl('E3', 'Partnership follow-up list', 'report', w1, 'u-ibrahim', 4, 'in_progress', 50),
+      dl('E4', 'Letters to new partners met at COP31', 'other', w1, 'u-ramde', 9, 'in_progress', 40),
     ],
     reports: [rp('Event closure & expense report', 'financial', 'u-kwame', 15, 'not_started')],
   };
