@@ -185,7 +185,7 @@ function SecretInput({ id, value, onChange }: { id?: string; value: string; onCh
         aria-pressed={shown}
         title={shown ? t('auth.hideCode') : t('auth.showCode')}
       >
-        {shown ? <EyeSlash size={18} /> : <Eye size={18} />}
+        {shown ? <EyeSlash size={20} /> : <Eye size={20} />}
       </button>
     </div>
   );

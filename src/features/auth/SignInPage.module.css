@@ -256,6 +256,11 @@
 .secret input {
   padding-right: 44px;
 }
+/* Edge and old IE draw their own "reveal" eye in password boxes: hide it, so there's only ours */
+.secret input::-ms-reveal,
+.secret input::-ms-clear {
+  display: none;
+}
 .eye {
   position: absolute;
   top: 50%;
@@ -268,7 +273,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--c-ink-3);
+  color: var(--c-ink-2, var(--c-ink));
   cursor: pointer;
 }
 .eye:hover {
