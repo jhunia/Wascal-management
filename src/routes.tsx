@@ -3,7 +3,7 @@
    To add a page: create it in src/features/<area>/, then add a line here
    and (optionally) a menu entry in src/layout/nav.ts.
    ========================================================================== */
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { SignInPage } from '@/features/auth/SignInPage';
@@ -19,6 +19,7 @@ import { SettingsPage } from '@/features/settings/SettingsPage';
 import { AdminPage } from '@/features/settings/AdminPage';
 import { NotFoundPage } from '@/features/NotFoundPage';
 import { PastProjectsPage } from '@/features/archive/PastProjectsPage';
+import { HomeRedirect } from '@/features/mywork/HomeRedirect';
 
 export const router = createBrowserRouter([
   { path: '/sign-in', element: <SignInPage /> },
@@ -30,7 +31,7 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Navigate to="/my-work" replace /> },
+      { index: true, element: <HomeRedirect /> },
       { path: 'my-work', element: <MyWorkPage /> },
       { path: 'portfolio', element: <DashboardPage /> },
       { path: 'projects', element: <ProjectsPage /> },

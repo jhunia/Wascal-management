@@ -47,7 +47,8 @@ export function HistoryList({ entries, compact }: { entries: ActivityEntry[]; co
           <Avatar person={person(e.actorId)} size={compact ? 24 : 30} />
           <div>
             <p>
-              <b>{e.actorId === 'system' ? t('history.system') : person(e.actorId)?.name ?? e.actorId}</b> {t(`activity.${e.action}`)}
+              <b>{e.actorId === 'system' ? t('history.system') : person(e.actorId)?.name ?? e.actorId}</b>
+              {e.onBehalfOf && <span className="muted"> {t('history.forWhom', { name: person(e.onBehalfOf)?.name ?? '' })}</span>} {t(`activity.${e.action}`)}
               {e.detail && <span className={s.detail}> · {pretty(e)}</span>}
             </p>
             <time className="muted" dateTime={e.at}>

@@ -139,6 +139,7 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ['past_projects', 'wascalShareEUR', 'INTEGER NOT NULL DEFAULT 0'],
   ['past_projects', 'grantNumber', "TEXT NOT NULL DEFAULT ''"],
   ['past_projects', 'kind', "TEXT NOT NULL DEFAULT ''"],
+  ['activity', 'onBehalfOf', 'TEXT'],
 ];
 async function upgrade(d: Driver): Promise<Driver> {
   for (const [table, column, definition] of ADDED_COLUMNS) {

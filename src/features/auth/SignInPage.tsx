@@ -44,7 +44,7 @@ export function SignInPage() {
     getDemoUsers().then(setDemo).catch(() => setDemo([]));
     getAuthOptions().then((o) => setNeedsCode(o.needsCode)).catch(() => setNeedsCode(false));
   }, []);
-  const from = (location.state as { from?: string } | null)?.from ?? '/my-work';
+  const from = (location.state as { from?: string } | null)?.from ?? '/'; // '/' picks the right home page per role
 
   if (user) return <Navigate to={from} replace />;
 
@@ -149,7 +149,8 @@ export function SignInPage() {
                     <Avatar person={p} size={30} />
                     <span className={s.who}>
                       <b>{p.name}</b>
-                      <small>{t(`roles.${p.role}`)} · {p.unit}</small>
+                      {/* staff only sign in when they lead a project, so say that */}
+                      <small>{p.role === 'staff' ? t('auth.projectLead') : t(`roles.${p.role}`)} · {p.unit}</small>
                     </span>
                     <ArrowRight size={16} />
                   </button>

@@ -67,5 +67,6 @@ export const markAlertsRead = (ids: string[]) => http<void>('/alerts/read', { me
 
 // ---- admin & dev --------------------------------------------------------
 export const updateUser = (id: string, patch: { role?: string; active?: boolean }) => http<void>(`/users/${id}`, { method: 'PATCH', body: patch });
+export const setAssists = (userId: string, leaderIds: string[]) => http<void>(`/users/${userId}/assists`, { method: 'PUT', body: { leaderIds } });
 export const setProgrammeHeads = (programmeId: string, userIds: string[]) => http<void>(`/programmes/${programmeId}/heads`, { method: 'PUT', body: { userIds } });
 export const resetDemoData = () => http<void>('/dev/reset', { method: 'POST' });

@@ -19,7 +19,8 @@
     "executive": "Executive",
     "programme_head": "Programme Head",
     "finance": "Finance Officer",
-    "staff": "Staff"
+    "staff": "Staff",
+    "assistant": "Secretary"
   },
   "common": {
     "close": "Close",
@@ -56,7 +57,7 @@
     "signOut": "Sign out",
     "f1": "Reminders before every deliverable and funder report",
     "f2": "A full history of every change: who, what and when",
-    "f3": "Leadership sees the whole picture; teams keep their own projects current",
+    "f3": "For WASCAL's top administration, kept up to date by secretaries and project leads",
     "f4": "Works on laptops and phones, in English and French",
     "err": {
       "domain": "Only @wascal.org accounts can sign in.",
@@ -65,10 +66,12 @@
       "offline": "Can't reach the server. Is it running?",
       "generic": "Sign-in failed. Please try again.",
       "offlineDesktop": "The tracker engine has stopped. Close this window and open WASCAL Tracker again (your work is saved).",
-      "accessCode": "That access code is not right. Check it and try again."
+      "accessCode": "That access code is not right. Check it and try again.",
+      "notAllowed": "This tracker is for WASCAL's top administration. If you should have access, ask the IT administrator to add you."
     },
     "code": "Access code",
-    "codeHint": "This test version is private. Ask whoever sent you the link for the code."
+    "codeHint": "This test version is private. Ask whoever sent you the link for the code.",
+    "projectLead": "Project lead"
   },
   "due": {
     "today": "Due today",
@@ -161,7 +164,15 @@
     "on": "on",
     "justMe": "My tasks",
     "wholeTeam": "Whole team",
-    "teamPrefix": "Across your projects:"
+    "teamPrefix": "Across your projects:",
+    "secretaryLede_one": "You keep {{count}} project up to date.",
+    "secretaryLede_other": "You keep {{count}} projects up to date.",
+    "needUpdate_one": "{{count}} needs its monthly update.",
+    "needUpdate_other": "{{count}} need their monthly update.",
+    "allUpdated": "All are up to date this month.",
+    "toUpdate": "Projects to keep up to date",
+    "toUpdateHint": "Once a month: open each project, check its deadlines and status, and post a short update. Longest without an update first.",
+    "updated": "Updated"
   },
   "portfolio": {
     "title": "All WASCAL projects",
@@ -172,7 +183,8 @@
       "overdue": "Overdue",
       "next": "Next deadline",
       "budget": "Budget",
-      "lead": "Lead"
+      "lead": "Lead",
+      "updated": "Updated"
     },
     "markerNote": "The dark tick on each progress bar shows where the project should be by now, based on how much of its time has passed.",
     "grouped": "several on the same days",
@@ -199,7 +211,14 @@
     "reasonBurnHidden": "Money is being spent faster than time passes",
     "nextShort": "next: {{when}}",
     "showAll_one": "Show all {{count}} project",
-    "showAll_other": "Show all {{count}} projects"
+    "showAll_other": "Show all {{count}} projects",
+    "never": "Never",
+    "today": "Today",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "reasonStale_one": "Not updated for {{count}} day: figures may be out of date",
+    "reasonStale_other": "Not updated for {{count}} days: figures may be out of date",
+    "reasonNeverUpdated": "Never updated: figures may be out of date"
   },
   "projects": {
     "title": "All projects",
@@ -412,7 +431,8 @@
       "unit": "Unit",
       "country": "Country",
       "role": "Role",
-      "active": "Active"
+      "active": "Active",
+      "access": "Can sign in"
     },
     "rules": "Alert rules",
     "rule": {
@@ -429,7 +449,10 @@
     "ledeView": "People, roles and programme heads (view only; admins make changes).",
     "heads": "Programme heads",
     "headsHint": "Heads see and manage every project in their programme. Only people with the Programme Head role can be chosen.",
-    "noHeads": "Give someone the Programme Head role first."
+    "noHeads": "Give someone the Programme Head role first.",
+    "signsIn": "Yes",
+    "nameOnly": "Name only",
+    "worksFor": "{{name}} works for"
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -497,7 +520,10 @@
     "kindUnknown": "Type not recognised",
     "shareInvalid": "WASCAL's share is not a number",
     "shareOverBudget": "WASCAL's share is more than the total budget",
-    "tooLarge": "That is too much to send at once. Try fewer rows."
+    "tooLarge": "That is too much to send at once. Try fewer rows.",
+    "leaderOnly": "Only the director can change this.",
+    "notAssistant": "Only secretaries work for someone. Change the role to Secretary first.",
+    "leaderInvalid": "A secretary can only work for executives, programme heads or finance."
   },
   "newProject": {
     "title": "New project",
@@ -704,7 +730,8 @@
   "history": {
     "none": "No changes recorded yet.",
     "note": "Every change is recorded with who made it and when. This list can't be edited.",
-    "system": "WASCAL Tracker"
+    "system": "WASCAL Tracker",
+    "forWhom": "for {{name}}"
   },
   "activity": {
     "project_created": "created the project",

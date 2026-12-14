@@ -11,18 +11,21 @@
      reopened     someone else reopened your finished item  → owner      (last 14 days)
      due_request  an owner asked to move a due date         → lead + deputies (until answered)
      due_declined your request to move a date was declined  → the person who asked (last 14 days)
-     stale        no update for 30 days                     → team + overseers
+     stale        nobody updated the project for 30 days    → lead, deputies, overseers + their secretaries
      health_changed project off track                       → team + overseers
    Only projects the person may see in full, and only live ones (active / closing).
    ========================================================================== */
 import type { Alert } from '../../src/types/domain';
-import { all, one } from './db';
+import { all } from './db';
 import type { Viewer } from './access';
 import { visibleProjects } from './serialize';
 import { deadlinesOf, isItemOpen, projectHealth } from '../../src/lib/health';
 import { daysUntil, toISO, today } from '../../src/lib/day';
 
 export async function alertsFor(me: Viewer): Promise<Alert[]> {
+  // a secretary gets the alerts of the people they work for
+  const ids = new Set([me.id, ...(me.for ?? []).map((l) => l.id)]);
+  const assistant = me.role === 'assistant';
   const projects = (await visibleProjects(me)).filter((p) => p.access === 'full');
   const reads = new Set((await all<{ alertId: string }>('SELECT alertId FROM alert_reads WHERE userId = ?', me.id)).map((r) => r.alertId));
   const now = toISO(today());
@@ -31,8 +34,8 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
 
   for (const p of projects) {
     if (p.status !== 'active' && p.status !== 'closing') continue;
-    const onTeam = !!p.myRole;
-    const overseer = p.can.changeLifecycle;
+    const onTeam = !!p.myRole || (assistant && p.can.manage);
+    const overseer = p.can.changeLifecycle || (assistant && p.can.manage);
 
     // open "Ask to move due date" requests wait for the lead/deputy
     if (p.myRole === 'lead' || p.myRole === 'deputy') {
@@ -47,7 +50,7 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
     for (const item of deadlinesOf(p)) {
       if (!isItemOpen(item.status)) continue;
       const d = daysUntil(item.due);
-      const mine = item.ownerId === me.id || p.leadId === me.id;
+      const mine = ids.has(item.ownerId) || ids.has(p.leadId);
       if (item.kind === 'report' && d >= 0 && d <= 30 && (mine || onTeam)) {
         push({ id: `rd-${item.id}`, kind: 'report_due', projectId: p.id, itemId: item.id, title: item.title, detail: `${p.code} · funder report`, createdAt: now });
       } else if (d >= 0 && d <= 7 && mine) {
@@ -61,9 +64,9 @@ export async function alertsFor(me: Viewer): Promise<Alert[]> {
       }
     }
 
-    const last = await one<{ date: string }>('SELECT date FROM updates WHERE projectId = ? ORDER BY date DESC LIMIT 1', p.id);
-    if ((!last || daysUntil(last.date) < -30) && (onTeam || overseer)) {
-      push({ id: `st-${p.id}`, kind: 'stale', projectId: p.id, title: p.code, detail: last?.date ?? '', createdAt: now });
+    const last = p.lastUpdatedOn;
+    if ((!last || daysUntil(last) < -30) && (onTeam || overseer)) {
+      push({ id: `st-${p.id}`, kind: 'stale', projectId: p.id, title: p.code, detail: last ?? '', createdAt: now });
     }
     if (projectHealth(p) === 'off_track' && (onTeam || overseer)) {
       push({ id: `hc-${p.id}`, kind: 'health_changed', projectId: p.id, title: p.code, detail: p.title, createdAt: now });

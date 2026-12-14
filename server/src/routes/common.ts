@@ -1,6 +1,6 @@
 /* Helpers shared by the route files. */
 import type { ProjectPermissions } from '../../../src/types/domain';
-import { newId, run } from '../db';
+import { all, newId, one, run } from '../db';
 import { HttpError } from '../auth';
 import { accessTo, projectPermissions, type Viewer } from '../access';
 import { loadProject } from '../serialize';
@@ -22,6 +22,29 @@ export async function projectFor(v: Viewer, id: string, need?: keyof ProjectPerm
   return { db, can, access };
 }
 
+/**
+ * When a SECRETARY makes a change, which of their directors was it for?
+ * The one on the project's team (lead/deputy first), else the head of its
+ * programme, else an executive. null for everyone else.
+ */
+async function behalfOf(actorId: string, projectId: string): Promise<string | null> {
+  const actor = await one<{ role: string }>('SELECT role FROM users WHERE id = ?', actorId);
+  if (actor?.role !== 'assistant') return null;
+  const leaders = await all<{ id: string; role: string }>(
+    'SELECT u.id, u.role FROM assistants a JOIN users u ON u.id = a.leaderId WHERE a.assistantId = ?',
+    actorId,
+  );
+  const members = await all<{ userId: string; role: string }>('SELECT userId, role FROM memberships WHERE projectId = ?', projectId);
+  const project = await one<{ programmeId: string }>('SELECT programmeId FROM projects WHERE id = ?', projectId);
+  const heads = project
+    ? (await all<{ userId: string }>('SELECT userId FROM programme_heads WHERE programmeId = ?', project.programmeId)).map((h) => h.userId)
+    : [];
+  const onTeam = (roles: string[]) => leaders.find((l) => members.some((m) => m.userId === l.id && roles.includes(m.role)));
+  const pick =
+    onTeam(['lead', 'deputy']) ?? onTeam(['member']) ?? leaders.find((l) => heads.includes(l.id)) ?? leaders.find((l) => l.role === 'executive') ?? leaders[0];
+  return pick?.id ?? null;
+}
+
 /** Writes one line to the project's History (audit trail). */
 export async function log(
   projectId: string,
@@ -32,8 +55,8 @@ export async function log(
   targetId?: string,
 ): Promise<void> {
   await run(
-    'INSERT INTO activity (id, projectId, itemId, actorId, at, action, detail, targetId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    newId('act'), projectId, itemId, actorId, new Date().toISOString(), action, detail, targetId,
+    'INSERT INTO activity (id, projectId, itemId, actorId, at, action, detail, targetId, onBehalfOf) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    newId('act'), projectId, itemId, actorId, new Date().toISOString(), action, detail, targetId, await behalfOf(actorId, projectId),
   );
 }
 

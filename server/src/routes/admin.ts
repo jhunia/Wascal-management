@@ -4,6 +4,7 @@
    - POST /api/auth/dev-login     demo sign-in with an @wascal.org email (+ access code online)
    - GET  /api/auth/demo-users    the demo personas on the sign-in screen (demo only)
    - PATCH /api/users/:id         admins: change someone's role / deactivate
+   - PUT  /api/users/:id/assists  admins: which directors a secretary works for
    - PUT  /api/programmes/:id/heads  admins: who heads a programme
    - POST /api/dev/reset          dev only: wipe and reload the demo data
    ========================================================================== */
@@ -32,7 +33,7 @@ function codeIsRight(given: unknown): boolean {
   const b = Buffer.from(ACCESS_CODE.toLowerCase());
   return a.length === b.length && timingSafeEqual(a, b);
 }
-const ROLES = ['admin', 'executive', 'programme_head', 'finance', 'staff'];
+const ROLES = ['admin', 'executive', 'programme_head', 'finance', 'assistant', 'staff'];
 
 export async function adminRoutes(app: FastifyInstance) {
   app.get('/api/auth/options', async () => ({ demo: DEV, needsCode: DEV && !!ACCESS_CODE }));
@@ -49,7 +50,8 @@ export async function adminRoutes(app: FastifyInstance) {
 
   app.get('/api/auth/demo-users', async () => {
     if (!DEV) return [];
-    const ids = ['u-ama', 'u-ibrahim', 'u-fatou', 'u-esi', 'u-kwame', 'u-kossi'];
+    // executive, programme head, a secretary, a project lead, finance, IT admin
+    const ids = ['u-ibrahim', 'u-ama', 'u-grace', 'u-fatou', 'u-kwame', 'u-kossi'];
     const users = await all<UserRow>(`SELECT * FROM users WHERE id IN (${marks(ids.length)})`, ...ids);
     return ids.map((id) => users.find((u) => u.id === id)).filter(Boolean).map((u) => ({ id: u!.id, name: u!.name, email: u!.email, title: u!.title, unit: u!.unit, role: u!.role }));
   });
@@ -63,6 +65,23 @@ export async function adminRoutes(app: FastifyInstance) {
       await run('UPDATE users SET role = ? WHERE id = ?', req.body.role, req.params.id);
     }
     if (req.body?.active !== undefined) await run('UPDATE users SET active = ? WHERE id = ?', !!req.body.active, req.params.id);
+    return { ok: true };
+  });
+
+  /** Admins: which directors / heads a secretary works for. */
+  app.put<{ Params: { id: string }; Body: { leaderIds: string[] } }>('/api/users/:id/assists', async (req) => {
+    const v = await identify(req);
+    if (!userPermissions(v).manageUsers) throw new HttpError(403, 'forbidden');
+    const target = await all<UserRow>('SELECT * FROM users WHERE id = ?', req.params.id);
+    need(target[0]?.role === 'assistant', 'notAssistant');
+    const ids = [...new Set((req.body?.leaderIds ?? []).map((x) => str(x)).filter((x) => x && x !== req.params.id))];
+    const leaders = ids.length ? await all<UserRow>(`SELECT * FROM users WHERE id IN (${marks(ids.length)})`, ...ids) : [];
+    // a secretary works for people who use the tracker themselves, not for other secretaries
+    need(leaders.length === ids.length && leaders.every((l) => l.role !== 'assistant' && l.role !== 'staff'), 'leaderInvalid');
+    await tx(async () => {
+      await run('DELETE FROM assistants WHERE assistantId = ?', req.params.id);
+      for (const id of ids) await run('INSERT INTO assistants (assistantId, leaderId) VALUES (?, ?)', req.params.id, id);
+    });
     return { ok: true };
   });
 

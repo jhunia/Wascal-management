@@ -38,6 +38,8 @@
   color: var(--c-ink-3);
 }
 .role_admin,
+.role_assistant,
+.role_staff,
 .role_executive,
 .role_programme_head,
 .role_lead,
@@ -103,4 +105,24 @@
   display: block;
   font-size: var(--t-sm);
   margin-bottom: 6px;
+}
+
+.role_assistant { background: var(--c-brand-soft); color: var(--c-brand); }
+.assists {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  /* take the row's width without making the table wider (the chips wrap instead) */
+  width: 0;
+  min-width: 100%;
+}
+.assistsRow td {
+  border-top: 0;
+  padding-top: 0;
+}
+.signsIn {
+  color: var(--c-ok);
+  font-weight: 600;
+  font-size: var(--t-sm);
 }

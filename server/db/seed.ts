@@ -19,7 +19,7 @@ export async function seed(): Promise<void> {
   {
     // Order matters: children before parents.
     for (const table of [
-      'past_projects', 'alert_reads', 'due_requests', 'spending_updates', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
+      'assistants', 'past_projects', 'alert_reads', 'due_requests', 'spending_updates', 'activity', 'updates', 'evidence', 'extensions', 'items', 'work_packages', 'memberships',
       'project_funders', 'projects', 'programme_heads', 'programmes', 'funders', 'users',
     ]) {
       run(`DELETE FROM ${table}`);
@@ -28,6 +28,7 @@ export async function seed(): Promise<void> {
     for (const p of people) {
       run('INSERT INTO users (id, email, name, title, unit, role, country) VALUES (?, ?, ?, ?, ?, ?, ?)', p.id, p.email, p.name, p.title, p.unit, p.role, p.country);
     }
+    for (const p of people) for (const l of p.assists ?? []) run('INSERT INTO assistants (assistantId, leaderId) VALUES (?, ?)', p.id, l);
     for (const f of funders) run('INSERT INTO funders (id, name, short) VALUES (?, ?, ?)', f.id, f.name, f.short);
     for (const pg of programmes) {
       run('INSERT INTO programmes (id, name, short, kind) VALUES (?, ?, ?, ?)', pg.id, pg.name, pg.short, pg.kind);

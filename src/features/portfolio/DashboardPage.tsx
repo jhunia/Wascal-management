@@ -6,8 +6,9 @@
               and 3 need attention") · programme filter · Table / Timeline
      1. Needs attention: at-risk and off-track projects, each with the reason
         in plain words ("Field report is 11 days late") and who leads it
+        + projects nobody has updated for 30 days (the data may be out of date)
      2. All projects: a plain table (Project, Lead, Health, Progress, Next
-        deadline, Budget), problem projects first. "Timeline" swaps the table
+        deadline, Updated, Budget), problem projects first. "Timeline" swaps the table
         for the deadline timeline (features/shared/DeadlineStrip.tsx).
      Phone : three numbers (on track / at risk / off track), then two lists.
    Health colours come from src/lib/health.ts (projectHealth).
@@ -19,7 +20,7 @@ import { CaretRight } from '@phosphor-icons/react';
 import type { Health, Project } from '@/types/domain';
 import { useDeadlines, useLookup, useProjects } from '@/api/hooks';
 import { budgetSpentPct, burnGap, deadlinesOf, isItemOpen, overdueCount, projectHealth, projectProgress, timeElapsedPct } from '@/lib/health';
-import { daysUntil } from '@/lib/dates';
+import { daysUntil, formatShort } from '@/lib/dates';
 import { money } from '@/lib/cx';
 import { Avatar, Card, FilterSelect, HealthBadge, PageHeader, ProgressBar, Segmented, SkeletonRows } from '@/ui';
 import { DeadlineStrip } from '@/features/shared/DeadlineStrip';
@@ -29,6 +30,14 @@ import w from '@/features/shared/WorkList.module.css';
 import s from './DashboardPage.module.css';
 
 const HEALTH_ORDER: Record<Health, number> = { off_track: 0, at_risk: 1, on_track: 2, not_started: 3, inactive: 4 };
+/** A project nobody has updated for this many days needs a look: its figures may be out of date. */
+export const STALE_DAYS = 30;
+/** Days since the project was last updated (null = never). */
+export const daysSinceUpdate = (p: Project): number | null => (p.lastUpdatedOn ? -daysUntil(p.lastUpdatedOn) : null);
+export const isStale = (p: Project) => {
+  const d = daysSinceUpdate(p);
+  return p.status !== 'on_hold' && (d === null || d > STALE_DAYS);
+};
 const FIRST_ROWS = 8; // the table shows this many, then "Show all"
 
 type View = 'table' | 'timeline';
@@ -46,7 +55,20 @@ function reasonOf(p: Project, t: T): string {
   if (burnGap(p) > 15) {
     return p.can.seeBudget ? t('portfolio.reasonBurn', { spent: budgetSpentPct(p), time: timeElapsedPct(p) }) : t('portfolio.reasonBurnHidden');
   }
+  if (isStale(p)) {
+    const d = daysSinceUpdate(p);
+    return d === null ? t('portfolio.reasonNeverUpdated') : t('portfolio.reasonStale', { count: d });
+  }
   return '';
+}
+
+/** "3 Dec" when recent; "45 days ago" in red when nobody has updated it for a month. */
+export function Updated({ p }: { p: Project }) {
+  const { t } = useTranslation();
+  const d = daysSinceUpdate(p);
+  if (d === null) return <span className={s.red}>{t('portfolio.never')}</span>;
+  if (isStale(p)) return <span className={s.red}>{t('portfolio.daysAgo', { count: d })}</span>;
+  return <span>{d === 0 ? t('portfolio.today') : formatShort(p.lastUpdatedOn!)}</span>;
 }
 
 export function DashboardPage() {
@@ -71,7 +93,7 @@ export function DashboardPage() {
 
   const count = (h: Health) => list.filter((p) => projectHealth(p) === h).length;
   const active = list.filter((p) => projectHealth(p) !== 'inactive');
-  const attention = list.filter((p) => ['off_track', 'at_risk'].includes(projectHealth(p)));
+  const attention = list.filter((p) => ['off_track', 'at_risk'].includes(projectHealth(p)) || (projectHealth(p) !== 'inactive' && isStale(p)));
   const budget = active.reduce((sum, p) => sum + p.budgetEUR, 0);
   const rows = showAll || list.length <= FIRST_ROWS + 1 ? list : list.slice(0, FIRST_ROWS);
 
@@ -194,6 +216,7 @@ export function DashboardPage() {
                         <th>{t('portfolio.col.health')}</th>
                         <th>{t('portfolio.col.progress')}</th>
                         <th>{t('portfolio.col.next')}</th>
+                        <th>{t('portfolio.col.updated')}</th>
                         <th className={s.num}>{t('portfolio.col.budget')}</th>
                       </tr>
                     </thead>
@@ -232,6 +255,9 @@ export function DashboardPage() {
                             </td>
                             <td className={s.next}>
                               {when ? <span className={w[when.tone]}>{when.text}</span> : <span className="muted">—</span>}
+                            </td>
+                            <td className={s.next}>
+                              <Updated p={p} />
                             </td>
                             <td className={`${s.num} ${s.money}`}>{p.can.seeBudget ? money(p.budgetEUR) : <span className="muted">—</span>}</td>
                           </tr>

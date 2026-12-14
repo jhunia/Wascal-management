@@ -19,7 +19,8 @@
     "executive": "Direction",
     "programme_head": "Chef de programme",
     "finance": "Chargé des finances",
-    "staff": "Personnel"
+    "staff": "Personnel",
+    "assistant": "Secrétaire"
   },
   "common": {
     "close": "Fermer",
@@ -56,7 +57,7 @@
     "signOut": "Se déconnecter",
     "f1": "Des rappels avant chaque livrable et rapport bailleur",
     "f2": "Un historique complet de chaque changement : qui, quoi, quand",
-    "f3": "La direction voit tout ; chaque équipe tient son projet à jour",
+    "f3": "Pour la haute administration du WASCAL, tenu à jour par les secrétaires et les chefs de projet",
     "f4": "Sur ordinateur et téléphone, en français et en anglais",
     "err": {
       "domain": "Seuls les comptes @wascal.org peuvent se connecter.",
@@ -65,10 +66,12 @@
       "offline": "Impossible de joindre le serveur. Est-il démarré ?",
       "generic": "La connexion a échoué. Veuillez réessayer.",
       "offlineDesktop": "Le moteur du suivi s’est arrêté. Fermez cette fenêtre et rouvrez WASCAL Tracker (votre travail est enregistré).",
-      "accessCode": "Ce code d'accès n'est pas correct. Vérifiez-le et réessayez."
+      "accessCode": "Ce code d'accès n'est pas correct. Vérifiez-le et réessayez.",
+      "notAllowed": "Cet outil est réservé à la haute administration du WASCAL. Si vous devez y avoir accès, demandez à l'administrateur informatique de vous ajouter."
     },
     "code": "Code d'accès",
-    "codeHint": "Cette version de test est privée. Demandez le code à la personne qui vous a envoyé le lien."
+    "codeHint": "Cette version de test est privée. Demandez le code à la personne qui vous a envoyé le lien.",
+    "projectLead": "Chef de projet"
   },
   "due": {
     "today": "Échéance aujourd’hui",
@@ -161,7 +164,15 @@
     "on": "sur",
     "justMe": "Mes tâches",
     "wholeTeam": "Toute l'équipe",
-    "teamPrefix": "Sur vos projets :"
+    "teamPrefix": "Sur vos projets :",
+    "secretaryLede_one": "Vous tenez {{count}} projet à jour.",
+    "secretaryLede_other": "Vous tenez {{count}} projets à jour.",
+    "needUpdate_one": "{{count}} attend sa mise à jour mensuelle.",
+    "needUpdate_other": "{{count}} attendent leur mise à jour mensuelle.",
+    "allUpdated": "Tous sont à jour ce mois-ci.",
+    "toUpdate": "Projets à tenir à jour",
+    "toUpdateHint": "Une fois par mois : ouvrez chaque projet, vérifiez ses échéances et son statut, et publiez une courte mise à jour. Les plus anciens d’abord.",
+    "updated": "Mis à jour"
   },
   "portfolio": {
     "title": "Tous les projets WASCAL",
@@ -172,7 +183,8 @@
       "overdue": "Retards",
       "next": "Prochaine échéance",
       "budget": "Budget",
-      "lead": "Responsable"
+      "lead": "Responsable",
+      "updated": "Mis à jour"
     },
     "markerNote": "Le trait foncé sur chaque barre indique où le projet devrait en être, selon le temps écoulé.",
     "grouped": "plusieurs sur les mêmes jours",
@@ -199,7 +211,14 @@
     "reasonBurnHidden": "Les dépenses vont plus vite que le temps",
     "nextShort": "prochaine : {{when}}",
     "showAll_one": "Afficher le projet",
-    "showAll_other": "Afficher les {{count}} projets"
+    "showAll_other": "Afficher les {{count}} projets",
+    "never": "Jamais",
+    "today": "Aujourd'hui",
+    "daysAgo_one": "il y a {{count}} jour",
+    "daysAgo_other": "il y a {{count}} jours",
+    "reasonStale_one": "Pas mis à jour depuis {{count}} jour : les chiffres sont peut-être dépassés",
+    "reasonStale_other": "Pas mis à jour depuis {{count}} jours : les chiffres sont peut-être dépassés",
+    "reasonNeverUpdated": "Jamais mis à jour : les chiffres sont peut-être dépassés"
   },
   "projects": {
     "title": "Tous les projets",
@@ -412,7 +431,8 @@
       "unit": "Unité",
       "country": "Pays",
       "role": "Rôle",
-      "active": "Actif"
+      "active": "Actif",
+      "access": "Peut se connecter"
     },
     "rules": "Règles d’alerte",
     "rule": {
@@ -429,7 +449,10 @@
     "ledeView": "Personnes, rôles et chefs de programme (consultation ; les administrateurs modifient).",
     "heads": "Chefs de programme",
     "headsHint": "Les chefs voient et gèrent tous les projets de leur programme. Seules les personnes ayant le rôle Chef de programme peuvent être choisies.",
-    "noHeads": "Donnez d’abord le rôle Chef de programme à quelqu’un."
+    "noHeads": "Donnez d’abord le rôle Chef de programme à quelqu’un.",
+    "signsIn": "Oui",
+    "nameOnly": "Nom seulement",
+    "worksFor": "{{name}} travaille pour"
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -497,7 +520,10 @@
     "kindUnknown": "Type non reconnu ",
     "shareInvalid": "La part du WASCAL n'est pas un nombre",
     "shareOverBudget": "La part du WASCAL dépasse le budget total",
-    "tooLarge": "Trop de données envoyées en une fois. Essayez avec moins de lignes."
+    "tooLarge": "Trop de données envoyées en une fois. Essayez avec moins de lignes.",
+    "leaderOnly": "Seul le directeur peut modifier ceci.",
+    "notAssistant": "Seuls les secrétaires travaillent pour quelqu'un. Changez d'abord le rôle en Secrétaire.",
+    "leaderInvalid": "Un secrétaire ne peut travailler que pour des directeurs, des chefs de programme ou la finance."
   },
   "newProject": {
     "title": "Nouveau projet",
@@ -704,7 +730,8 @@
   "history": {
     "none": "Aucun changement enregistré.",
     "note": "Chaque changement est enregistré avec son auteur et sa date. Cette liste n’est pas modifiable.",
-    "system": "WASCAL Tracker"
+    "system": "WASCAL Tracker",
+    "forWhom": "pour {{name}}"
   },
   "activity": {
     "project_created": "a créé le projet",

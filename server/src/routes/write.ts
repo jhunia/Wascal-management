@@ -118,6 +118,8 @@ export async function writeRoutes(app: FastifyInstance) {
     const b: any = req.body ?? {};
     const touchesDetails = ['title', 'summary', 'programmeId', 'funders', 'countries', 'partners', 'start', 'end', 'budgetEUR'].some((k) => k in b);
     if (touchesDetails && !can.manage) throw new HttpError(403, 'forbidden');
+    // the budget amount is a decision: secretaries can't change it
+    if ('budgetEUR' in b && v.role === 'assistant' && Number(b.budgetEUR) !== db.budgetEUR) throw new HttpError(403, 'leaderOnly');
     if ('spentEUR' in b && !can.editSpent) throw new HttpError(403, 'forbidden');
     const start = 'start' in b ? b.start : db.start;
     const end = 'end' in b ? b.end : db.end;

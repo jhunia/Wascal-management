@@ -21,6 +21,9 @@ export const people: Person[] = [
   { id: 'u-kossi', name: 'Kossi Agbeko', email: 'k.agbeko@wascal.org', title: 'Data Manager, WADI', unit: 'ICT', role: 'admin', country: 'TG' },
   { id: 'u-mariama', name: 'Dr. Mariama Sesay', email: 'm.sesay@wascal.org', title: 'Disaster Risk Scientist', unit: 'Competence Centre', role: 'staff', country: 'SL' },
   { id: 'u-joao', name: 'João Tavares', email: 'j.tavares@wascal.org', title: 'Marine Science Associate', unit: 'Graduate Programme', role: 'staff', country: 'CV' },
+  // SECRETARIES: keep the tracker up to date for the directors they work for (`assists`)
+  { id: 'u-grace', name: 'Grace Addo', email: 'g.addo@wascal.org', title: 'Executive Assistant, Directorate', unit: 'HQ Accra', role: 'assistant', country: 'GH', assists: ['u-ibrahim', 'u-adjoa'] },
+  { id: 'u-awa', name: 'Awa Compaoré', email: 'a.compaore@wascal.org', title: 'Programme Secretary, Energy & Graduate Studies', unit: 'Competence Centre', role: 'assistant', country: 'BF', assists: ['u-ama', 'u-yao'] },
 ];
 
 export const personById = (id: string) => people.find((p) => p.id === id);

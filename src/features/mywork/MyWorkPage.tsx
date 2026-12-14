@@ -9,6 +9,10 @@
      Right  : my projects (health + progress) and latest updates on them
    Toggle: "My tasks" = items I own (the default);
            "Whole team" = every open item on the projects I'm on, whoever owns it.
+   UPDATERS (secretaries, project leads and deputies) also get "Projects to
+   keep up to date" first: each project they update, the ones not updated for
+   the longest on top. A SECRETARY owns no deadlines, so they see every open
+   deadline on their directors' projects (no toggle).
    ========================================================================== */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -22,6 +26,7 @@ import { Avatar, Card, EmptyState, HealthBadge, PageHeader, Segmented, SkeletonR
 import { bucketOf } from '@/features/shared/DeadlineLedger';
 import { WorkList } from '@/features/shared/WorkList';
 import { DecisionList } from '@/features/shared/DecisionList';
+import { Updated, daysSinceUpdate, isStale } from '@/features/portfolio/DashboardPage';
 import l from '@/features/shared/layout.module.css';
 import s from './MyWorkPage.module.css';
 
@@ -39,12 +44,27 @@ export function MyWorkPage() {
   const { data: deadlines, isLoading } = useDeadlines();
   const { data: projects } = useProjects();
   const { data: updates } = useUpdates();
-  const [scope, setScope] = useState<Scope>('mine');
+  const secretary = user!.role === 'assistant';
+  const [scope, setScope] = useState<Scope>(secretary ? 'projects' : 'mine');
 
   const myProjects = useMemo(
-    () => (projects ?? []).filter((p) => !!p.myRole), // projects I'm on (lead / deputy / member)
-    [projects],
+    () =>
+      (projects ?? []).filter((p) =>
+        secretary
+          ? p.can.manage && !['closed', 'cancelled'].includes(p.status) // my directors' projects
+          : !!p.myRole, // projects I'm on (lead / deputy / member)
+      ),
+    [projects, secretary],
   );
+  // the projects I keep up to date, the longest without an update first
+  const toUpdate = useMemo(
+    () =>
+      myProjects
+        .filter((p) => (secretary || p.myRole === 'lead' || p.myRole === 'deputy') && !['closed', 'cancelled'].includes(p.status))
+        .sort((a, b) => (daysSinceUpdate(b) ?? 9999) - (daysSinceUpdate(a) ?? 9999)),
+    [myProjects, secretary],
+  );
+  const staleN = toUpdate.filter(isStale).length;
   const myProjectIds = new Set(myProjects.map((p) => p.id));
 
   const open = useMemo(() => {
@@ -76,8 +96,12 @@ export function MyWorkPage() {
   ) : (
     t('mywork.ledeClear')
   );
-  const lede =
-    scope === 'projects' ? (
+  const lede = secretary ? (
+    <>
+      {t('mywork.secretaryLede', { count: toUpdate.length })}{' '}
+      {staleN ? <span className={s.lateText}>{t('mywork.needUpdate', { count: staleN })}</span> : t('mywork.allUpdated')}
+    </>
+  ) : scope === 'projects' ? (
       <>
         {t('mywork.teamPrefix')} {sentence}
       </>
@@ -92,7 +116,7 @@ export function MyWorkPage() {
         title={`${greeting(t)}, ${firstName}`}
         lede={lede}
         actions={
-          myProjects.length > 0 && (
+          myProjects.length > 0 && !secretary && (
             <Segmented<Scope>
               label={t('mywork.scope')}
               value={scope}
@@ -108,6 +132,33 @@ export function MyWorkPage() {
 
       <div className={l.split}>
         <div className={l.stack}>
+          {toUpdate.length > 0 && (
+            <Card title={t('mywork.toUpdate')} meta={String(toUpdate.length)} flush>
+              <p className={s.updHint}>{t('mywork.toUpdateHint')}</p>
+              <ul className={s.upd}>
+                {toUpdate.map((p) => {
+                  const lateN = overdueCount(p);
+                  return (
+                    <li key={p.id}>
+                      <Link to={`/projects/${p.id}`} className={s.updRow}>
+                        <span className={s.updWhat}>
+                          <b>{p.title}</b>
+                          <small>
+                            {p.code} · {person(p.leadId)?.name}
+                            {lateN > 0 && <span className={s.lateText}> · {t('mywork.nLate', { count: lateN })}</span>}
+                          </small>
+                        </span>
+                        <span className={s.updWhen}>
+                          <small className="muted">{t('mywork.updated')}</small>
+                          <Updated p={p} />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
           <DecisionList items={decisions} title={t('dueRequest.myWorkTitle')} showProject />
           {isLoading ? (
             <Card flush>

@@ -187,8 +187,8 @@ WASCAL-tracker/
 | Screen | URL | Main file | What's on it |
 |---|---|---|---|
 | Sign-in | `/sign-in` | `features/auth/SignInPage.tsx` | Email box (only `@wascal.org`), demo personas, EN/FR switch |
-| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Date, greeting and one plain sentence ("1 thing is late. Start with the late ones."); a **My tasks / Whole team** switch (your own items, or every open item on your projects whoever owns it); **one list in order of urgency**: Late · This week · Next 30 days · Later (`shared/WorkList.tsx`; no buttons on rows, the whole row opens the item); right side: my projects (health + progress) and latest updates |
-| Overview | `/portfolio` | `features/portfolio/DashboardPage.tsx` | One sentence ("11 active projects worth €11.77M. 7 are on track and 3 need attention."), a programme filter and a **Table / Timeline** switch; **Needs attention** (at-risk / off-track projects with the reason in plain words and the lead); **All projects** table (lead, health, progress with a tick for where it should be, next deadline, budget), problem projects first. Timeline = the deadline timeline (`shared/DeadlineStrip.tsx`). Phones: three numbers (on track / at risk / off track) and two lists |
+| My Work | `/my-work` | `features/mywork/MyWorkPage.tsx` | Date, greeting and one plain sentence ("1 thing is late. Start with the late ones."); a **My tasks / Whole team** switch (your own items, or every open item on your projects whoever owns it); **one list in order of urgency**: Late · This week · Next 30 days · Later (`shared/WorkList.tsx`; no buttons on rows, the whole row opens the item); right side: my projects (health + progress) and latest updates. **Secretaries, leads and deputies** also get **Projects to keep up to date** first (each project they update, the longest without an update on top). Home page for everyone except leadership (`features/mywork/HomeRedirect.tsx`) |
+| Overview | `/portfolio` | `features/portfolio/DashboardPage.tsx` | One sentence ("11 active projects worth €11.77M. 7 are on track and 3 need attention."), a programme filter and a **Table / Timeline** switch; **Needs attention** (at-risk / off-track projects with the reason in plain words and the lead); **All projects** table (lead, health, progress with a tick for where it should be, next deadline, **updated** (red after 30 days), budget), problem projects first. Projects nobody updated for 30 days also appear in *Needs attention*. **Leadership's home page.** Timeline = the deadline timeline (`shared/DeadlineStrip.tsx`). Phones: three numbers (on track / at risk / off track) and two lists |
 | Projects | `/projects` | `features/projects/ProjectsPage.tsx` | Search, filters, status tabs (cancelled/closed hidden under "All current"), **New project** button |
 | New project | `/projects/new` | `features/projects/new/NewProjectPage.tsx` | 5-step wizard: template → basics → plan → funder reports → review |
 | Project page | `/projects/:id/:view` | `features/projects/ProjectDetailPage.tsx` | Breadcrumb, title, one meta line (health · status · programme · led by · dates), **More** menu (status report; edit details, change status, change lead, confidential for managers), status notice if on hold/cancelled/closed, then **four tabs**: Summary · Work · Updates · Team & reports |
@@ -209,7 +209,7 @@ WASCAL-tracker/
 | Alerts | `/alerts` | `features/alerts/AlertsPage.tsx` | Escalations, overdue, reports due, due soon, stale projects |
 | Reports | `/reports?kind=…&project=…` | `features/reports/ReportsPage.tsx` | Printable status report or portfolio summary; Print/PDF; CSV |
 | Settings | `/settings` | `features/settings/SettingsPage.tsx` | Language, notification channels, reminder days, prototype tools |
-| Admin | `/admin` | `features/settings/AdminPage.tsx` | Users & roles, alert rules (admins/executives only) |
+| Admin | `/admin` | `features/settings/AdminPage.tsx` | Users & roles (incl. **Secretary**, and who each secretary *works for*), **Can sign in** (yes / name only), programme heads, alert rules (admins edit, executives look) |
 | Post update | (sheet, any page) | `features/updates/PostUpdateSheet.tsx` | Project → deliverable → % slider → summary / blockers / next steps |
 
 The **frame** around all screens (sidebar, top bar, phone tab bar) is `layout/AppShell.tsx`.
@@ -379,9 +379,12 @@ To change the wording, edit `guide.<page>` in `src/i18n/en.json` and `fr.json` (
 
 All of this is decided on the server in **`server/src/access.ts`**; change the rules there.
 
-**The idea ("Option B"): built for leadership, fed by project teams.**
-- **Leadership** (executives and programme heads) watch everything: every non-confidential project in full, the Overview dashboard, and the alerts.
-- **Project teams** (lead, deputy, members: usually the coordinators) keep their own projects up to date.
+**The idea: a tool for WASCAL's top administration, kept up to date by their secretaries.**
+- **Leadership** (executives and programme heads) watch everything: every non-confidential project in full, the Overview dashboard (their home page), and the alerts.
+- **Secretaries** (role *Secretary*) keep the tracker up to date **on behalf of** the director(s) they work for. Once a month they open each project, check its deadlines and status, and post a short update. They see and update what their director can; **decisions stay with the director** (close, cancel, delete, confidential, budget amount). History records it as "Grace Addo **for** Prof. Adjoa Mensah edited…".
+- **Finance** enters budgets and "spent so far" themselves. **Project leads and deputies** may update their own projects themselves too.
+- **Everyone else does not sign in.** Researchers and other staff appear only as names: the person responsible for a deadline. (Sign-in for them says: "This tracker is for WASCAL's top administration…")
+- **Freshness:** every project shows when it was last **updated** (any change or progress update by a person). The Overview shows an *Updated* column, and a project nobody has updated for **30 days** goes into *Needs attention* ("figures may be out of date").
 - **No approval chains.** Senior staff don't wait on each other inside the tracker: when the person responsible marks work done, it is done. Decisions happen in meetings; the tracker records them. (This matches how the same system is being set up on Microsoft 365.)
 
 ### Organisation roles (one per person, set by an admin on the Admin page)
@@ -390,7 +393,8 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 | **Executive** | Directors (leadership) | Create projects; see and manage **all non-confidential** projects; cancel / close / reinstate |
 | **Programme Head** | Heads of programmes (leadership; linked to their programme on the Admin page) | Create projects; **see all** non-confidential projects; **manage** their own programme's projects |
 | **Finance** | Grants & finance | Sees every non-confidential project in full and keeps its "spent so far" up to date (no need to be on each team). Confidential projects: only if on the team |
-| **Staff** | Everyone else (coordinators, researchers, IT, comms…) | Keeps the projects they're on up to date |
+| **Secretary** | Executive assistants / programme secretaries (linked on the Admin page to the people they **work for**) | Updates the tracker for their director(s): same view and updating rights, minus decisions (close, cancel, delete, confidential, budget amount). Home page: *Projects to keep up to date*, longest without an update first |
+| **Staff** | Everyone else (researchers, IT, comms…) | **Can't sign in**, unless they lead or deputise a live project (then they update it). Otherwise just a name next to the deadlines they're responsible for |
 | **Admin** | ICT | Manages users, roles and programme heads. Gets **no** access to project content by being admin (so no Overview either) |
 
 ### Roles inside a project (Team tab)
@@ -406,7 +410,8 @@ All of this is decided on the server in **`server/src/access.ts`**; change the r
 | On the project's team | **Everything** |
 | Leadership: executive or programme head (not confidential) | **Everything** |
 | Finance staff (not confidential) | **Everything**, so they can keep spending up to date on every grant |
-| Anyone else, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
+| A secretary | What their director(s) see (a confidential project only if their director is on its team) |
+| Anyone else signed in, project **not** confidential | **Limited**: code, title, summary, lead, programme, funders, dates, countries and its key dates (titles + dates). No progress, health, budget, team, updates, evidence or history. Clicking one of its dates shows this general info only |
 | Anyone not on the team, project **confidential** | **Nothing**: it doesn't appear anywhere, and its address answers "not found" (this includes directors) |
 
 Budgets are shown to the lead/deputy, leadership and finance staff.
@@ -510,9 +515,9 @@ The language can be switched on the sign-in screen and in Settings, and is remem
 - Loaded by `npm run db:reset` from `server/db/seed/`: 14 fictional staff, 7 programmes, 5 funders, 11 projects with real WASCAL project names (DAS-Clim, NIGERIA4H2, PV2H, COINS…) but **invented** dates, budgets, people and deliverables, and sample updates.
 - Deadlines are written relative to the day you reset (`D(-10)` = 10 days ago), so the demo always has overdue and upcoming items.
 - **H2-SAHEL is confidential** (team: Dr. Ama Owusu, Dr. Chinedu Okafor). **DAS-CLIM** has a deputy (Moussa Diallo).
-- Good people to try: **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Prof. Ibrahim Sawadogo** (Executive), **Dr. Fatou Ndiaye** (staff, leads DAS-CLIM), **Esi Boateng** (staff, team member), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin).
+- Good people to try: **Prof. Ibrahim Sawadogo** (Executive: lands on the Overview), **Dr. Ama Owusu** (Programme Head, Energy & H₂), **Grace Addo** (Secretary to Prof. Sawadogo and Prof. Mensah), **Awa Compaoré** (Secretary to Dr. Owusu and Dr. Kouassi), **Dr. Fatou Ndiaye** (staff who leads DAS-CLIM, so she can sign in), **Kwame Asante** (Finance), **Kossi Agbeko** (Admin). **Esi Boateng** (staff, team member only) can't sign in: try her to see the message.
 - 6 invented **past projects** (2012–2023, one confidential) in `server/db/seed/past.ts`.
-- Unknown @wascal.org addresses get a new, empty Staff account (they see only limited information until someone adds them to a project).
+- Unknown @wascal.org addresses are **not** given an account: an admin adds people (and sets their role) first. Sign-in answers the same for "unknown" and "not allowed", so nobody can test which addresses exist.
 
 ---
 

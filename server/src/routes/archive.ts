@@ -18,7 +18,7 @@ import type { FastifyInstance } from 'fastify';
 import type { CountryCode, PastKind, PastProject, PastRole } from '../../../src/types/domain';
 import { all, newId, one, run, tx } from '../db';
 import { identify, HttpError } from '../auth';
-import { isLeadership, userPermissions, type Viewer } from '../access';
+import { seesMoney, userPermissions, type Viewer } from '../access';
 import { need, str } from './common';
 import { funderIds } from './write';
 
@@ -46,7 +46,6 @@ const KINDS: Record<string, PastKind> = {
 /** Country codes the app knows (same list as src/lib/countries.ts). */
 const COUNTRIES = new Set(['BJ','BF','CV','CI','GM','GH','GN','ML','NE','NG','SN','SL','TG','DE']);
 
-const seesMoney = (v: Viewer) => isLeadership(v) || v.role === 'finance';
 const json = <T>(s: string, fallback: T): T => {
   try {
     return JSON.parse(s) as T;

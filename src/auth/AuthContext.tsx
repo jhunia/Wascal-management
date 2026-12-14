@@ -2,8 +2,8 @@
    SIGN-IN
    Today (development): signIn(email) asks the server for a token
    (POST /api/auth/dev-login). Only @wascal.org addresses are accepted.
-   An unknown @wascal.org address gets a NEW, empty "staff" account. It does
-   not borrow anyone else's work.
+   Only people who may use the tracker get in (top administration, their
+   secretaries, project leads); everyone else sees "notAllowed".
 
    Later: replace signIn() with Microsoft sign-in (MSAL, @azure/msal-react)
    and send Microsoft's token instead; the server verifies it (server/src/auth.ts).

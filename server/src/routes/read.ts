@@ -6,7 +6,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ActivityEntry, DeadlineItem, Me, ProgressUpdate, Role } from '../../../src/types/domain';
 import { all, marks, one, run, type UserRow } from '../db';
-import { identify, HttpError } from '../auth';
+import { canSignIn, identify, HttpError } from '../auth';
 import { userPermissions } from '../access';
 import { visibleProjects } from '../serialize';
 import { alertsFor } from '../alerts';
@@ -22,10 +22,19 @@ export async function readRoutes(app: FastifyInstance) {
     return me;
   });
 
-  /** Staff directory (names and titles are visible to all staff). */
+  /** Staff directory (names and titles), who may sign in, and who each secretary works for. */
   app.get('/api/people', async (req) => {
     await identify(req);
-    return (await all<UserRow>('SELECT * FROM users ORDER BY name')).map((u) => ({ ...u, active: !!u.active }));
+    const links = await all<{ assistantId: string; leaderId: string }>('SELECT * FROM assistants');
+    const users = await all<UserRow>('SELECT * FROM users ORDER BY name');
+    return Promise.all(
+      users.map(async (u) => ({
+        ...u,
+        active: !!u.active,
+        canSignIn: await canSignIn(u),
+        ...(u.role === 'assistant' ? { assists: links.filter((l) => l.assistantId === u.id).map((l) => l.leaderId) } : {}),
+      })),
+    );
   });
 
   app.get('/api/funders', async (req) => {
@@ -95,6 +104,7 @@ export async function readRoutes(app: FastifyInstance) {
       ({ targetId: _t, ...a }) => ({
         ...a,
         itemId: a.itemId ?? undefined,
+        onBehalfOf: a.onBehalfOf ?? undefined,
         // amounts are only for people who may see the budget
         detail: a.action === 'spending_updated' && !can.seeBudget ? undefined : (a.detail ?? undefined),
       }),

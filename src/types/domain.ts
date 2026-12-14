@@ -9,15 +9,20 @@
 export type ISODate = string;
 
 /**
- * ORGANISATION role (one per person, set by an admin):
+ * ORGANISATION role (one per person, set by an admin). The tracker is for
+ * WASCAL's TOP ADMINISTRATION, kept up to date by secretaries and project leads:
  *   admin          runs the system (users, roles); no automatic access to projects
  *   executive      directors (leadership): create projects, see and manage all (non-confidential) projects
  *   programme_head heads a programme (leadership): create projects, see all (non-confidential) projects,
  *                  manage their own programme's projects
- *   finance        grants & finance: edits spending on projects they're on
- *   staff          everyone else (researchers, IT, comms…): works on the projects they're added to
+ *   finance        grants & finance: budgets and "spent so far" on every non-confidential project
+ *   assistant      a SECRETARY: updates the tracker on behalf of the director(s) they work for.
+ *                  Same view and updating rights as them; decisions (close, cancel, delete,
+ *                  confidential, budget) stay with the director
+ *   staff          everyone else. They can't sign in, unless they lead or deputise a live project;
+ *                  otherwise they appear only as names (who is responsible for a deadline)
  */
-export type Role = 'admin' | 'executive' | 'programme_head' | 'finance' | 'staff';
+export type Role = 'admin' | 'executive' | 'programme_head' | 'finance' | 'assistant' | 'staff';
 
 /** Role WITHIN one project (set on the project's Team tab). */
 export type ProjectRole = 'lead' | 'deputy' | 'member';
@@ -62,6 +67,10 @@ export interface Person {
   role: Role;
   country: CountryCode;
   active?: boolean;
+  /** secretaries: the people they work for */
+  assists?: string[];
+  /** may this person sign in to the tracker? (from the server) */
+  canSignIn?: boolean;
 }
 
 /** The signed-in person + what they may do. */
@@ -226,6 +235,8 @@ export interface Project {
   access: Access;
   myRole?: ProjectRole;
   can: ProjectPermissions;
+  /** last day anyone changed or updated this project (full access only) */
+  lastUpdatedOn?: ISODate;
 }
 
 /**
@@ -297,6 +308,8 @@ export interface ActivityEntry {
   projectId: string;
   itemId?: string;
   actorId: string;
+  /** set when a secretary made the change: the director it was done for */
+  onBehalfOf?: string;
   at: string; // ISO date-time
   /** what happened: a translation key under "activity." */
   action:

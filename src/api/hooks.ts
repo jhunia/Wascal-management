@@ -105,6 +105,7 @@ export function useLifecycle() {
     removeEvidence: (projectId: string, itemId: string, evidenceId: string) => run(api.removeEvidence(projectId, itemId, evidenceId)),
     updateUser: (id: string, patch: { role?: string; active?: boolean }) => run(api.updateUser(id, patch)),
     setProgrammeHeads: (programmeId: string, userIds: string[]) => run(api.setProgrammeHeads(programmeId, userIds)),
+    setAssists: (userId: string, leaderIds: string[]) => run(api.setAssists(userId, leaderIds)),
   };
 }
 

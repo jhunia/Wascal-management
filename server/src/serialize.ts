@@ -27,6 +27,8 @@ export interface DbProject {
   spentEUR: number;
   /** latest "Update spending" entry, if any */
   spending: { asOf: string; note: string | null; byId: string } | null;
+  /** last day a person changed or updated anything on the project */
+  lastUpdatedOn: string | null;
   countries: string;
   partners: string;
   members: { userId: string; role: string }[];
@@ -72,6 +74,18 @@ export async function loadProjects(id?: string): Promise<DbProject[]> {
   const evs = (await all<{ id: string; itemId: string; label: string; url: string; addedBy: string; date: string }>('SELECT * FROM evidence ORDER BY date, id')).filter((x) =>
     itemIds.has(x.itemId),
   );
+  // FRESHNESS: the newest change by a person (History) or progress update
+  const touched = new Map<string, string>();
+  const note = (pid: string, day: string | null) => {
+    if (day && day.slice(0, 10) > (touched.get(pid) ?? '')) touched.set(pid, day.slice(0, 10));
+  };
+  for (const r of await all<{ projectId: string; at: string }>(
+    `SELECT projectId, MAX(at) AS at FROM activity WHERE actorId <> 'system' ${id ? 'AND projectId = ?' : ''} GROUP BY projectId`,
+    ...args,
+  )) note(r.projectId, r.at);
+  for (const r of await all<{ projectId: string; d: string }>(`SELECT projectId, MAX(date) AS d FROM updates ${where2} GROUP BY projectId`, ...args)) {
+    note(r.projectId, r.d);
+  }
 
   return projects.map((p) => ({
     id: p.id,
@@ -88,6 +102,7 @@ export async function loadProjects(id?: string): Promise<DbProject[]> {
     budgetEUR: p.budgetEUR,
     spentEUR: p.spentEUR,
     spending: spends.filter((x) => x.projectId === p.id).pop() ?? null, // newest last
+    lastUpdatedOn: touched.get(p.id) ?? null,
     countries: p.countries,
     partners: p.partners,
     members: members.filter((m) => m.projectId === p.id).map(({ userId, role }) => ({ userId, role })),
@@ -176,6 +191,7 @@ export function toProject(db: DbProject, v: Viewer): Project | null {
     spentAsOf: can.seeBudget ? db.spending?.asOf : undefined,
     spentNote: can.seeBudget ? (db.spending?.note ?? undefined) : undefined,
     spentBy: can.seeBudget ? db.spending?.byId : undefined,
+    lastUpdatedOn: db.lastUpdatedOn ?? undefined,
     workPackages: db.workPackages.map((w) => ({ id: w.id, code: w.code, title: w.title, leadId: w.leadId, start: w.start, end: w.end })),
     deliverables: db.items
       .filter((i) => i.itemType === 'deliverable')

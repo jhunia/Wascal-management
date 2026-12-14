@@ -153,7 +153,16 @@ CREATE TABLE IF NOT EXISTS activity (
   at        TEXT NOT NULL,
   action    TEXT NOT NULL,
   detail    TEXT,
-  targetId  TEXT
+  targetId  TEXT,
+  onBehalfOf TEXT          -- a secretary's change: the director it was done for
+);
+
+-- SECRETARIES (role 'assistant'): which directors / heads each one works for.
+-- They update the tracker ON BEHALF of these people (see server/src/access.ts).
+CREATE TABLE IF NOT EXISTS assistants (
+  assistantId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  leaderId    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (assistantId, leaderId)
 );
 
 -- "Spent so far" updates from finance (Update spending): one row per update,
